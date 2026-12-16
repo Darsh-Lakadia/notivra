@@ -1,0 +1,26 @@
+# ADR-0005: Python realtime gateway (pycrdt + pycrdt-websocket)
+
+- **Status:** Accepted, **subject to Spike S1** (Phase 3)
+- **Date:** 2026-12-16
+
+## Context
+The mandated backend is Python. Yjs needs a server that speaks the y-websocket sync and awareness protocol, persists updates and fans them out across instances. The most proven Yjs server, Hocuspocus, is written in Node.
+
+## Decision
+- A FastAPI WebSocket gateway built on `pycrdt` and `pycrdt-websocket` (y-websocket protocol), running as its own `realtime` process.
+- Updates are persisted to PostgreSQL **before** they are acknowledged, and fanned out over Valkey pub/sub.
+- A second channel, `/ws/events`, carries typed workspace events.
+- Socket.IO is not used.
+
+## Spike S1 exit criteria
+1. TipTap and `y-websocket` interoperate with the Python server: sync, awareness, reconnect.
+2. 50 concurrent editors on one document and 500 open rooms on 1 vCPU, with p95 fan-out under 300 ms.
+3. Killing the process mid-edit loses no acknowledged update.
+4. A 20k-block document loads and syncs within the NFR-PERF-03 budget.
+
+## Alternatives considered
+- **Hocuspocus as a Node sidecar.** The fallback if S1 fails. That would be an architecture change and needs owner approval.
+- **python-socketio.** Its extra protocol layer doesn't help, because Yjs has its own protocol.
+
+## Consequences
+Single-language backend with shared authorization code. The risk is maturity, which the spike mitigates.
