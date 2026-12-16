@@ -1,6 +1,6 @@
 # Notivra
 
-> **Working name.** The final product name will be chosen after naming and trademark checks. It may change before release.
+> **Working name.** The final product name will be chosen after naming and trademark checks ([research](docs/NAMING_RESEARCH.md)). It is expected to change: another notes app already uses this name. Code identifiers are brand-neutral, so a rename is a configuration change.
 
 Notivra is a web app for notes and knowledge management, in the style of Notion. It gives you one workspace in the cloud where you can write, organize, search and share as many pages as you need, from any device with a browser.
 
@@ -12,12 +12,12 @@ There are no limits in the app on how many notes, blocks or pages you create, or
 
 | Phase | Status |
 | --- | --- |
-| Phase 0: Requirements analysis | IN PROGRESS |
-| Phase 1: System architecture | NOT STARTED |
-| Phase 2: Development roadmap | NOT STARTED |
+| Phase 0: Requirements analysis | COMPLETED |
+| Phase 1: System architecture | IN REVIEW |
+| Phase 2: Development roadmap | IN REVIEW |
 | Phases 3–12: Implementation | NOT STARTED |
 
-The project is still in planning. No application code exists yet. Each phase is implemented only after the architecture, tech stack, database choice and roadmap are approved. See `PROJECT_STATUS.md` (added in Phase 3) for detailed progress.
+The project is still in planning, and no application code exists yet. The architecture, tech stack, database choice and roadmap have been approved, and the planning documents are in review. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
 
 ---
 
@@ -91,7 +91,8 @@ The project is still in planning. No application code exists yet. Each phase is 
 | Client state | Zustand (only where global state is needed) |
 | Editor | TipTap / ProseMirror |
 | Tables | TanStack Table |
-| Real-time | WebSocket client (Yjs provider) |
+| Real-time | Yjs with `y-websocket` provider and `y-indexeddb` (offline) |
+| API client | Generated from OpenAPI (`@hey-api/openapi-ts`) |
 
 ### Backend
 | Concern | Choice |
@@ -99,19 +100,20 @@ The project is still in planning. No application code exists yet. Each phase is 
 | Language and framework | Python, FastAPI |
 | Validation | Pydantic |
 | ORM and migrations | SQLAlchemy 2.x, Alembic |
-| Database | PostgreSQL |
-| Cache and coordination | Redis |
-| Background jobs | Celery (or an equivalent worker queue) |
-| Real-time | WebSockets |
+| Database | PostgreSQL 18 (`ltree`, `pg_trgm`, full-text search) |
+| Cache and coordination | Valkey (BSD-licensed, Redis-protocol compatible) |
+| Background jobs | Celery |
+| Real-time | WebSockets, with a Yjs CRDT server (`pycrdt-websocket`) |
 
 ### Infrastructure
 | Concern | Choice |
 | --- | --- |
-| Object storage | S3-compatible (MinIO for local development) |
+| Object storage | S3-compatible (SeaweedFS for local development; R2, B2 or Tigris in the cloud) |
 | Local environment | Docker and Docker Compose |
-| Deployment | Self-hosted or free and low-cost cloud tiers. Providers must be portable to avoid vendor lock-in. |
+| Reverse proxy | Caddy (automatic HTTPS) |
+| Deployment | Self-hosted or free and low-cost cloud tiers. The provider is not chosen yet, and everything must stay portable. |
 
-All core dependencies are free and open source. Hosting choices, with their real free-tier limits on storage, bandwidth, connections and backups, are compared in `SYSTEM_ARCHITECTURE.md` during Phase 1.
+All core dependencies are free and open source with permissive licenses. Hosting options, with their real free-tier limits on storage, bandwidth, connections and backups, are compared in [`docs/HOSTING_EVALUATION.md`](docs/HOSTING_EVALUATION.md).
 
 ---
 
@@ -125,48 +127,42 @@ All core dependencies are free and open source. Hosting choices, with their real
 - **Structured logging** and configuration by environment. No secrets in code.
 - **Measured performance.** Profile before optimizing, index tables for the actual queries, paginate, and avoid N+1 queries.
 
-### Planned repository layout
+### Repository layout
+
+The code is organized by feature and domain module ([ADR-0003](docs/adr/0003-monorepo-feature-based-structure.md)):
 
 ```
-notivra/
-├── frontend/
-│   └── src/
-│       ├── app/          # Next.js App Router routes
-│       ├── components/   # Shared UI components
-│       ├── features/     # Feature modules (pages, editor, databases, ...)
-│       ├── hooks/
-│       ├── services/     # API clients
-│       ├── lib/
-│       ├── stores/
-│       ├── schemas/      # Zod schemas
-│       ├── types/
-│       ├── providers/
-│       └── config/
-├── backend/
-│   ├── app/
-│   │   ├── api/          # Versioned routers (thin)
-│   │   ├── core/         # Config, security, logging
-│   │   ├── models/       # SQLAlchemy models
-│   │   ├── schemas/      # Pydantic schemas
-│   │   ├── repositories/
-│   │   ├── services/     # Business logic
-│   │   ├── domain/
-│   │   ├── middleware/
-│   │   ├── workers/      # Background jobs
-│   │   ├── integrations/ # Storage, email, etc.
-│   │   └── utils/
-│   ├── migrations/       # Alembic
-│   └── tests/
-└── docs/
+/
+├── apps/
+│   ├── web/                      # Next.js
+│   │   └── src/
+│   │       ├── app/              # routing only (route groups, layouts)
+│   │       ├── features/         # auth, workspaces, page-tree, editor, databases, search, ...
+│   │       │   └── <feature>/    # components, hooks, api, schemas, stores, index.ts
+│   │       ├── components/ui/    # shadcn/ui primitives
+│   │       ├── lib/              # generated API client, env, query client
+│   │       └── hooks/            # generic hooks only
+│   └── api/                      # FastAPI
+│       ├── app/
+│       │   ├── core/             # config, db, logging, errors, security, authz
+│       │   ├── modules/          # auth, workspaces, pages, documents, databases, ...
+│       │   │   └── <module>/     # router, schemas, models, repository, service, tasks
+│       │   ├── realtime/         # Yjs + events WebSocket gateway
+│       │   ├── workers/          # Celery app and schedules
+│       │   └── integrations/     # S3 storage, email
+│       ├── migrations/           # Alembic
+│       └── tests/
+├── infra/                        # Docker Compose, Caddy, backup scripts
+└── docs/                         # architecture, schema, roadmap, ADRs, reports
 ```
 
-This layout may change once the architecture is approved.
+The full trees and boundary rules are in [`docs/SYSTEM_ARCHITECTURE.md` §4](docs/SYSTEM_ARCHITECTURE.md#4-repository-structure).
 
 ---
 
 ## Development roadmap
 
-Each phase is delivered and verified separately, and the next phase starts only after approval.
+Each phase is delivered and verified separately, and the next phase starts only after approval. Milestones, acceptance criteria and risks are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 | # | Phase | Scope |
 | --- | --- | --- |
@@ -205,21 +201,24 @@ The project follows OWASP guidance. It uses strong password hashing, secure cook
 
 ## Documentation
 
-These documents will be added and kept up to date as the project moves forward:
-
-| Document | Purpose |
-| --- | --- |
-| `SYSTEM_ARCHITECTURE.md` | System design, diagrams, hosting evaluation |
-| `DATABASE_SCHEMA.md` | Data model, ERD, indexes |
-| `API_DOCUMENTATION.md` | Versioned API reference |
-| `DEVELOPMENT_GUIDE.md` | Local setup and conventions |
-| `DEPLOYMENT_GUIDE.md` | Production deployment and remote access |
-| `TESTING_GUIDE.md` | Test strategy and commands |
-| `SECURITY_GUIDE.md` | Security controls and practices |
-| `PROJECT_STATUS.md` | Current progress tracking |
-| `ARCHITECTURE_DECISIONS.md` | Architecture decision records |
-| `CHANGELOG.md` | Notable changes |
-| `BRAND_IDENTITY.md` | Name, positioning and visual direction (after the name is approved) |
+| Document | Purpose | Status |
+| --- | --- | --- |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | Current progress tracking | Available |
+| [`ARCHITECTURE_DECISIONS.md`](ARCHITECTURE_DECISIONS.md) | Index of architecture decision records (`docs/adr/`) | Available |
+| [`CHANGELOG.md`](CHANGELOG.md) | Notable changes | Available |
+| [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Functional and non-functional requirements, scope | Available |
+| [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) | System design and diagrams ([PDF](docs/reports/SYSTEM_ARCHITECTURE.pdf)) | Available |
+| [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) | Data model, ERD, indexes | Available |
+| [`docs/HOSTING_EVALUATION.md`](docs/HOSTING_EVALUATION.md) | Hosting options and limits, all in one document | Available |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones, acceptance criteria, risks | Available |
+| [`docs/NAMING_RESEARCH.md`](docs/NAMING_RESEARCH.md) | Product name research | Available |
+| [`docs/reports/`](docs/reports/) | Phase reports (PDF) | Planning report available |
+| `docs/API_DOCUMENTATION.md` | Versioned API reference | Phase 3 |
+| `docs/DEVELOPMENT_GUIDE.md` | Local setup and conventions | Phase 3 |
+| `docs/TESTING_GUIDE.md` | Test strategy and commands | Phase 3 |
+| `docs/SECURITY_GUIDE.md` | Security controls and practices | Phase 4 |
+| `docs/DEPLOYMENT_GUIDE.md` | Production deployment and remote access | Phase 4 |
+| `docs/BRAND_IDENTITY.md` | Name, positioning and visual direction | After the name is approved |
 
 ## Contributing
 
@@ -229,4 +228,4 @@ These documents will be added and kept up to date as the project moves forward:
 
 ## License
 
-To be decided.
+Open source. The license hasn't been chosen yet ([ADR-0018](docs/adr/0018-project-license.md)).
