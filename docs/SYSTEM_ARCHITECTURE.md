@@ -738,6 +738,7 @@ These are the latest stable versions as of 2026-12-16. Exact versions are pinned
 |---|---|---|---|
 | Runtime | Node.js LTS | 24 | MIT |
 | Runtime | Python | 3.14 (uv-managed) | PSF |
+| Frontend | TypeScript (strict mode) | 6.0 (7.x once `typescript-eslint` and `eslint-config-next` support it) | Apache-2.0 |
 | Frontend | Next.js / React | 16.5 / 19.3 | MIT |
 | Frontend | Tailwind CSS / shadcn/ui | 4.3 / CLI 4.24 | MIT |
 | Frontend | TipTap (open-source extensions only) / Yjs / y-prosemirror | 3.35 / 13.6 / 1.3 | MIT |

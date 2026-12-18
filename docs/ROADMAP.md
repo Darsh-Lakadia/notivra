@@ -82,8 +82,9 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 - **Risks:** the async-bridge design for Celery. It gets an early test.
 
 ### M3.3 Frontend foundation (M)
-- **Objective:** a Next.js 16 skeleton following ADR-0003.
+- **Objective:** a Next.js 16 skeleton in TypeScript, following ADR-0003.
 - **Technical:**
+  - TypeScript in strict mode for all application code, with `allowJs: false`. Pinned to 6.0.x until the ESLint tooling supports 7.x.
   - App Router with route groups; Tailwind 4 with design tokens.
   - shadcn/ui init; light and dark themes.
   - Zod-validated `env.ts`; TanStack Query provider with hydration helpers.
