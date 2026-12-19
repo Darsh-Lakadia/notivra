@@ -1,0 +1,87 @@
+diff --git a/dist/index.js b/dist/index.js
+index ca14b7aeed222ffacf3ac4a176db7e042c1123c4..4c8c2ea76b5d97355a1be967ad9163eb784d3741 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -48,9 +48,27 @@ const createRelativePosition = (type, item) => {
+ //#endregion
+ //#region src/lib/utils/positions/absolutePositionToRelativePosition.ts
+ /** Converts a ProseMirror position to a Yjs relative position. */
+-const absolutePositionToRelativePosition = (pos, type, mapping) => {
++const childLists = /* @__PURE__ */ new WeakMap();
++/** The child at an index, from a cached list: Yjs walks its linked list on every get(). */
++const childAt = (type, index) => {
++	let children = childLists.get(type);
++	const child = children && children.length === type.length ? children[index] : void 0;
++	if (child && !child._item.deleted) return child;
++	children = type.toArray();
++	childLists.set(type, children);
++	return children[index];
++};
++const blockAt = (doc, pos, type, mapping) => {
++	if (!doc || doc.childCount !== type.length || pos >= doc.content.size) return null;
++	const { index, offset } = doc.content.findIndex(pos);
++	if (pos === offset || index > 0 && mapping.get(childAt(type, index - 1)) !== doc.child(index - 1)) return null;
++	return { n: childAt(type, index), pos: pos - offset };
++};
++const absolutePositionToRelativePosition = (pos, type, mapping, doc) => {
+ 	if (pos === 0) return Y.createRelativePositionFromTypeIndex(type, 0, -1);
+ 	let n = getYType(type._first);
++	const block = blockAt(doc, pos, type, mapping);
++	if (block !== null) ({ n, pos } = block);
+ 	while (n !== null && type !== n) {
+ 		if (n instanceof Y.XmlText) {
+ 			if (n._length >= pos) return Y.createRelativePositionFromTypeIndex(n, pos, -1);
+@@ -403,8 +421,8 @@ const yCursorPlugin = (awareness, { awarenessStateFilter = defaultAwarenessState
+ 					return;
+ 				}
+ 				const selection = getSelection(editorView.state);
+-				const anchor = absolutePositionToRelativePosition(selection.anchor, ystate.type, ystate.binding.mapping);
+-				const head = absolutePositionToRelativePosition(selection.head, ystate.type, ystate.binding.mapping);
++				const anchor = absolutePositionToRelativePosition(selection.anchor, ystate.type, ystate.binding.mapping, editorView.state.doc);
++				const head = absolutePositionToRelativePosition(selection.head, ystate.type, ystate.binding.mapping, editorView.state.doc);
+ 				const cursor = current[cursorStateField];
+ 				if (cursor === publishedCursor && isSameSelection(cursor, {
+ 					anchor,
+@@ -623,8 +641,8 @@ const getRelativeSelection = (pmbinding, state) => {
+ 	return {
+ 		type,
+ 		depth: type === "nodeRange" && "depth" in selection && typeof selection.depth === "number" ? selection.depth : void 0,
+-		anchor: absolutePositionToRelativePosition(state.selection.anchor, pmbinding.type, pmbinding.mapping),
+-		head: absolutePositionToRelativePosition(state.selection.head, pmbinding.type, pmbinding.mapping),
++		anchor: absolutePositionToRelativePosition(state.selection.anchor, pmbinding.type, pmbinding.mapping, state.doc),
++		head: absolutePositionToRelativePosition(state.selection.head, pmbinding.type, pmbinding.mapping, state.doc),
+ 		absAnchor: state.selection.anchor,
+ 		absHead: state.selection.head
+ 	};
+@@ -1153,11 +1171,31 @@ const updateYElementAttributes = (element, node, mapped) => {
+ //#endregion
+ //#region src/lib/utils/reconciliation/updateYFragment.ts
+ /** Updates a Yjs XML fragment to match a ProseMirror node while preserving mapped children. */
++const onlyChangedChild = (before, after, yDomFragment, meta) => {
++	if (!(before instanceof Node) || before.childCount !== after.childCount || after.inlineContent || yDomFragment.length !== after.childCount) return null;
++	const a = before.content.content;
++	const b = after.content.content;
++	let index = -1;
++	for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) {
++		if (index !== -1) return null;
++		index = i;
++	}
++	if (index === -1) return null;
++	const yChild = childAt(yDomFragment, index);
++	if (!(yChild instanceof Y.XmlElement) || meta.mapping.get(yChild) !== a[index] || !matchNodeName(yChild, b[index])) return null;
++	return { yChild, pChild: b[index] };
++};
+ const updateYFragment = (y, yDomFragment, pNode, meta) => {
+ 	if (yDomFragment instanceof Y.XmlElement && yDomFragment.nodeName !== pNode.type.name) throw new Error("node name mismatch!");
+ 	const mapped = meta.mapping.get(yDomFragment);
+ 	meta.mapping.set(yDomFragment, pNode);
+ 	if (yDomFragment instanceof Y.XmlElement) updateYElementAttributes(yDomFragment, pNode, Array.isArray(mapped) ? void 0 : mapped);
++	if (mapped === pNode && pNode instanceof Node && !pNode.inlineContent) return;
++	const changed = onlyChangedChild(mapped, pNode, yDomFragment, meta);
++	if (changed !== null) {
++		updateYFragment(y, changed.yChild, changed.pChild, meta);
++		return;
++	}
+ 	const pChildren = normalizePNodeContent(pNode);
+ 	const pChildCnt = pChildren.length;
+ 	const yChildren = yDomFragment.toArray();

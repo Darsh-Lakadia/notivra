@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spike S1</title>
+    <style>
+      body { margin: 0 auto; max-width: 720px; font: 16px/1.5 system-ui, sans-serif; }
+      .tiptap { padding: 2rem; outline: none; }
+      /* Lets the browser skip layout and paint of blocks that are off screen. */
+      .skip-offscreen .tiptap > * { content-visibility: auto; contain-intrinsic-size: auto 3rem; }
+      .contain-blocks .tiptap > * { contain: layout style paint; }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
