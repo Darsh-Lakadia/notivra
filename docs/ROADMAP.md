@@ -269,7 +269,7 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 - **Testing:** restoring while another user is connected (both converge); the retention-thinning job.
 
 ### M6.7 Long-document performance pass (M)
-- **Objective:** meet NFR-PERF-03 with the techniques in SYSTEM_ARCHITECTURE §5.4.
+- **Objective:** meet NFR-PERF-03 in the full editor with the techniques in SYSTEM_ARCHITECTURE §5.4 and the binding patch from Spike S1 (also offered to TipTap).
 - **Testing:** an automated performance test on the 5k and 20k-block fixtures in CI (trend tracking; it fails on a large regression).
 - **Acceptance:** targets met, or measured limits and mitigations documented and approved.
 

@@ -6,10 +6,9 @@
 
 The foundation works: one command starts the whole stack, and automated checks guard every change. Nothing users can do exists yet; that starts with Phase 4.
 
-**Two points are open:**
+**Typing speed in very long documents missed its original target.** The owner relaxed the target on 2026-12-19 (see the Spike S1 section that follows).
 
-1. **Typing speed in very long documents misses its target.** This needs a decision (see the Spike S1 section that follows).
-2. **CI has never run on GitHub**, because nothing has been pushed. Its commands and its workflow syntax were checked locally.
+**Open:** CI had not yet run on GitHub when this report was written. Its commands and its workflow syntax were checked locally.
 
 ## Delivered
 

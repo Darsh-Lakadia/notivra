@@ -250,7 +250,7 @@ ProseMirror renders the whole document to the DOM and cannot virtualize it the w
 5. Yjs batching: updates are merged for about 50 ms before sending. Undo uses the Y.UndoManager tracked origin.
 6. The editor bundle is loaded with `next/dynamic` and preloaded on sidebar hover.
 
-**Measured in [Spike S1](reports/spike-s1.md):** the target is not met yet at 5k and 20k blocks. Most of the delay is in the TipTap–Yjs binding and can be patched. Technique 1 helps, but has a cost per block of its own.
+**Measured in [Spike S1](reports/spike-s1.md):** the original target was missed at 5k and 20k blocks, so NFR-PERF-03 was relaxed. Most of the delay is in the TipTap–Yjs binding and can be patched. Technique 1 helps, but has a cost per block of its own.
 
 ### 5.5 Offline and reconnection
 

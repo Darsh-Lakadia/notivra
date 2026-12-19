@@ -156,7 +156,7 @@ The IDs here are referenced from [ROADMAP.md](ROADMAP.md) and from tests. Priori
 |---|---|
 | NFR-PERF-01 | API p95 < 200 ms for single-resource CRUD on 2 vCPU |
 | NFR-PERF-02 | Sidebar: each level expands in < 100 ms with 10k+ pages in a workspace |
-| NFR-PERF-03 | Editor typing latency: median < 16 ms at 5k blocks, < 50 ms at 20k blocks (mid-range laptop) |
+| NFR-PERF-03 | Editor typing latency: median < 16 ms up to 2k blocks, < 50 ms at 5k blocks (mid-range laptop). Longer documents work, but typing may feel slower. Relaxed on 2026-12-19 after [Spike S1](reports/spike-s1.md) |
 | NFR-PERF-04 | Remote edit visible to other clients in < 300 ms within the same region |
 | NFR-PERF-05 | Search p95 < 300 ms with about 1M indexed chunks |
 | NFR-PERF-06 | Database view: filter and sort over 100k rows, p95 < 300 ms per page of results |

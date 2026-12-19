@@ -1,6 +1,6 @@
 # ADR-0005: Python realtime gateway (pycrdt + pycrdt-websocket)
 
-- **Status:** Accepted. Spike S1 met criteria 1–3. Criterion 4 (typing speed) is **open and needs an owner decision**
+- **Status:** Accepted. Spike S1 met criteria 1–3. For criterion 4 the owner relaxed the typing target (2026-12-19)
 - **Date:** 2026-12-16
 
 ## Context
@@ -21,7 +21,7 @@ The mandated backend is Python. Yjs needs a server that speaks the y-websocket s
 ## Spike S1 outcome (2026-12-19)
 Details: [spike-s1.md](../reports/spike-s1.md).
 - Criteria 1–3 are met, so the Hocuspocus fallback isn't needed.
-- Criterion 4 is not met: typing at 5k and 20k blocks exceeds NFR-PERF-03. The cause is in the browser, so it doesn't affect this decision.
+- Criterion 4 was not met: typing at 5k and 20k blocks exceeded the original NFR-PERF-03, which the owner then relaxed. The cause is in the browser, so it doesn't affect this decision.
 - The gateway uses `pycrdt` with our own rooms instead of `pycrdt-websocket`, whose rooms broadcast before storing and never acknowledge.
 
 ## Alternatives considered

@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-19
 **Current phase:** Phase 3 IN REVIEW
 **Current milestone:** none. Phase 4 starts after approval
-**Branch:** `feat/phase-3-foundation` (local, not pushed)
+**Branch:** `feat/phase-3-foundation`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -33,8 +33,8 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | M3.2 Backend foundation | COMPLETED | |
 | M3.3 Frontend foundation | COMPLETED | |
 | M3.4 Local environment | COMPLETED | |
-| M3.5 CI pipeline | IN REVIEW | Has never run on GitHub, because nothing is pushed |
-| M3.6 Spike S1 | IN REVIEW | The typing target needs a decision ([report](docs/reports/spike-s1.md)) |
+| M3.5 CI pipeline | IN REVIEW | First run on GitHub pending |
+| M3.6 Spike S1 | COMPLETED | Typing target relaxed by the owner ([report](docs/reports/spike-s1.md)) |
 
 Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-3).
 
@@ -69,13 +69,12 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 
 | Item | Status | Blocks |
 |---|---|---|
-| Typing speed in long documents | Waiting for the owner: relax the target (recommended) or render only part of the document ([options](docs/reports/spike-s1.md#options-for-the-typing-target-owner-decision)) | M6.7 only |
 | Product name | Deferred by the owner. Research in [NAMING_RESEARCH.md](docs/NAMING_RESEARCH.md) | `BRAND_IDENTITY.md`, final branding. Development is **not** blocked (ADR-0016) |
 | Hosting provider | Deferred by the owner. Options in [HOSTING_EVALUATION.md](docs/HOSTING_EVALUATION.md) | M4.5 staging deployment |
 | Open-source license | Proposed (ADR-0018): Apache-2.0 recommended, or AGPL-3.0 | Making the repository public / accepting contributions |
 
 ## Next actions
 
-1. Owner reviews Phase 3 and decides on the typing target.
-2. Owner approves pushing the branch, so that CI can be checked on GitHub.
+1. Get CI green on the pull request.
+2. Owner reviews Phase 3.
 3. On approval, start **Phase 4, M4.1** (registration, verification, login).

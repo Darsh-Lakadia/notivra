@@ -61,7 +61,9 @@ Points 2 and 3 grow with the number of elements on the page. Getting below them 
 - Valkey or PostgreSQL failing during use. If a Valkey message is lost, another instance misses that edit until it reloads the room. M6.1 must repair this from the database.
 - The patch against every editing operation. It passed the interoperability test only.
 
-## Options for the typing target (owner decision)
+## Options for the typing target
+
+**Decision (2026-12-19): option A.**
 
 - **A. Keep the gateway, relax the target (recommended).** New target: median under 16 ms up to 2,000 blocks, under 50 ms at 5,000; longer documents work but feel slower. M6.7 then brings in the patch, offers it to TipTap, and measures again. A typical page has far fewer than 2,000 blocks.
 - **B. Keep the target.** M6.7 must also stop rendering distant blocks. That is a large, risky change to the editor and affects search within the page, selection and accessibility.
