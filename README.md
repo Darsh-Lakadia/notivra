@@ -13,11 +13,26 @@ There are no limits in the app on how many notes, blocks or pages you create, or
 | Phase | Status |
 | --- | --- |
 | Phase 0: Requirements analysis | COMPLETED |
-| Phase 1: System architecture | IN REVIEW |
-| Phase 2: Development roadmap | IN REVIEW |
-| Phases 3–12: Implementation | NOT STARTED |
+| Phase 1: System architecture | COMPLETED |
+| Phase 2: Development roadmap | COMPLETED |
+| Phase 3: Project foundation | IN REVIEW |
+| Phases 4–12 | NOT STARTED |
 
-The project is still in planning, and no application code exists yet. The architecture, tech stack, database choice and roadmap have been approved, and the planning documents are in review. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
+The foundation is in place: the web app, API, background worker, local environment and CI pipeline. It has no product features yet; accounts and workspaces come next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
+
+---
+
+## Getting started
+
+You need Docker, [pnpm](https://pnpm.io/installation) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```sh
+pnpm install
+uv sync --directory apps/api
+pnpm dev
+```
+
+Then open http://localhost:3000. Details are in the [development guide](docs/DEVELOPMENT_GUIDE.md).
 
 ---
 
@@ -103,7 +118,7 @@ The project is still in planning, and no application code exists yet. The archit
 | Database | PostgreSQL 18 (`ltree`, `pg_trgm`, full-text search) |
 | Cache and coordination | Valkey (BSD-licensed, Redis-protocol compatible) |
 | Background jobs | Celery |
-| Real-time | WebSockets, with a Yjs CRDT server (`pycrdt-websocket`) |
+| Real-time | WebSockets, with a Yjs CRDT server (`pycrdt`) |
 
 ### Infrastructure
 | Concern | Choice |
@@ -212,10 +227,10 @@ The project follows OWASP guidance. It uses strong password hashing, secure cook
 | [`docs/HOSTING_EVALUATION.md`](docs/HOSTING_EVALUATION.md) | Hosting options and limits, all in one document | Available |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones, acceptance criteria, risks | Available |
 | [`docs/NAMING_RESEARCH.md`](docs/NAMING_RESEARCH.md) | Product name research | Available |
-| [`docs/reports/`](docs/reports/) | Phase reports (PDF) | Planning report available |
-| `docs/API_DOCUMENTATION.md` | Versioned API reference | Phase 3 |
-| `docs/DEVELOPMENT_GUIDE.md` | Local setup and conventions | Phase 3 |
-| `docs/TESTING_GUIDE.md` | Test strategy and commands | Phase 3 |
+| [`docs/reports/`](docs/reports/) | Phase reports (PDF), [Spike S1](docs/reports/spike-s1.md) | Phases 0–3 available |
+| [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | API conventions and reference | Available |
+| [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md) | Local setup and conventions | Available |
+| [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md) | Test strategy and commands | Available |
 | `docs/SECURITY_GUIDE.md` | Security controls and practices | Phase 4 |
 | `docs/DEPLOYMENT_GUIDE.md` | Production deployment and remote access | Phase 4 |
 | `docs/BRAND_IDENTITY.md` | Name, positioning and visual direction | After the name is approved |

@@ -1,6 +1,6 @@
 # ADR-0005: Python realtime gateway (pycrdt + pycrdt-websocket)
 
-- **Status:** Accepted, **subject to Spike S1** (Phase 3)
+- **Status:** Accepted. Spike S1 met criteria 1–3. Criterion 4 (typing speed) is **open and needs an owner decision**
 - **Date:** 2026-12-16
 
 ## Context
@@ -17,6 +17,12 @@ The mandated backend is Python. Yjs needs a server that speaks the y-websocket s
 2. 50 concurrent editors on one document and 500 open rooms on 1 vCPU, with p95 fan-out under 300 ms.
 3. Killing the process mid-edit loses no acknowledged update.
 4. A 20k-block document loads and syncs within the NFR-PERF-03 budget.
+
+## Spike S1 outcome (2026-12-19)
+Details: [spike-s1.md](../reports/spike-s1.md).
+- Criteria 1–3 are met, so the Hocuspocus fallback isn't needed.
+- Criterion 4 is not met: typing at 5k and 20k blocks exceeds NFR-PERF-03. The cause is in the browser, so it doesn't affect this decision.
+- The gateway uses `pycrdt` with our own rooms instead of `pycrdt-websocket`, whose rooms broadcast before storing and never acknowledge.
 
 ## Alternatives considered
 - **Hocuspocus as a Node sidecar.** The fallback if S1 fails. That would be an architecture change and needs owner approval.

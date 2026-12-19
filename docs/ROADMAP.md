@@ -128,6 +128,19 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 - **Deliverable:** `docs/reports/spike-s1.md` with numbers. If it fails, an architecture-change proposal for a Hocuspocus sidecar, **waiting for approval**.
 - **Risks:** this *is* the risk check.
 
+### Changes made during Phase 3
+| Planned | Done instead | Reason |
+|---|---|---|
+| ESLint 10 | ESLint 9 | Next.js' plugins don't support 10 yet |
+| `proxy.ts` stub (M3.3) | Moved to M4.1 | It would do nothing before login exists |
+| Seed script (M3.4) | Moved to M4.1 | There are no tables to fill yet |
+| WeasyPrint libraries in the API image (M3.4) | Moved to M10.1 | Only exports use them |
+| `realtime` service in Compose (M3.4) | Moved to M6.1 | The gateway is built there |
+| `readyz` checks storage | PostgreSQL and Valkey only until M6.5 | The storage adapter arrives there |
+| CI service containers (M3.5) | testcontainers | The tests run the same way locally and in CI |
+| `sharp` image optimization | Left out, images unoptimized | It bundles an LGPL library (ADR-0014) |
+| `pycrdt-websocket` rooms (M3.6) | Our own rooms on `pycrdt` | The stock room broadcasts before it stores, and never acknowledges |
+
 **Phase 3 report:** `docs/reports/phase-3-report.pdf`.
 
 ---
