@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Accounts: registration, email verification, login and logout, with rate limits, CSRF protection and an audit log.
+- Security guide (`docs/SECURITY_GUIDE.md`) and a script that creates a local account.
 - Monorepo tooling: pnpm and uv workspaces, pre-commit hooks, Renovate, license checks.
 - Backend foundation: FastAPI app with health checks, RFC 9457 errors, structured logging, async SQLAlchemy, Alembic migrations, cursor pagination and a Celery worker.
 - Frontend foundation: Next.js app in strict TypeScript with light and dark themes, a generated API client and a system status page.

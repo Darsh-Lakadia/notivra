@@ -1,9 +1,9 @@
 # Project Status
 
 **Last updated:** 2026-12-19
-**Current phase:** Phase 3 IN REVIEW
-**Current milestone:** none. Phase 4 starts after approval
-**Branch:** `feat/phase-3-foundation`
+**Current phase:** Phase 4 IN PROGRESS
+**Current milestone:** M4.1 done, M4.2 next
+**Branch:** `feat/phase-4-auth`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -14,8 +14,8 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 0 | Requirements analysis | COMPLETED | [REQUIREMENTS.md](docs/REQUIREMENTS.md). Approved 2026-12-16 |
 | 1 | System architecture | COMPLETED | Approved 2026-12-16, signed off by the start of Phase 3: [SYSTEM_ARCHITECTURE](docs/SYSTEM_ARCHITECTURE.md), [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md), [HOSTING_EVALUATION](docs/HOSTING_EVALUATION.md), [ADRs](ARCHITECTURE_DECISIONS.md), PDFs in `docs/reports/` |
 | 2 | Development roadmap | COMPLETED | [ROADMAP.md](docs/ROADMAP.md) |
-| 3 | Project foundation (+ Spike S1) | IN REVIEW | See the milestones below. [Report](docs/reports/phase-3-report.pdf) |
-| 4 | Authentication, workspaces, authorization, staging | NOT STARTED | M4.5 (staging) needs a hosting decision |
+| 3 | Project foundation (+ Spike S1) | COMPLETED | Merged 2026-12-19. [Report](docs/reports/phase-3-report.pdf) |
+| 4 | Authentication, workspaces, authorization, staging | IN PROGRESS | M4.5 (staging) needs a hosting decision |
 | 5 | Page management | NOT STARTED | |
 | 6 | Editor, realtime documents, core files | NOT STARTED | |
 | 7 | Databases | NOT STARTED | |
@@ -25,6 +25,18 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 11 | Performance and security | NOT STARTED | |
 | 12 | Production deployment | NOT STARTED | |
 
+## Phase 4 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M4.1 Registration, verification, login | COMPLETED | Verified locally. CI runs with the pull request |
+| M4.2 Password reset, profile, account, devices | NOT STARTED | |
+| M4.3 Workspaces and membership | NOT STARTED | |
+| M4.4 Authorization engine | NOT STARTED | |
+| M4.5 Staging deployment | BLOCKED | Hosting decision |
+
+Known security gaps are listed in the [security guide](docs/SECURITY_GUIDE.md#known-gaps).
+
 ## Phase 3 milestones
 
 | Milestone | Status | Open point |
@@ -33,25 +45,25 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | M3.2 Backend foundation | COMPLETED | |
 | M3.3 Frontend foundation | COMPLETED | |
 | M3.4 Local environment | COMPLETED | |
-| M3.5 CI pipeline | IN REVIEW | First run on GitHub pending |
+| M3.5 CI pipeline | COMPLETED | Passes on GitHub. Not tried: that a broken pull request fails the right job |
 | M3.6 Spike S1 | COMPLETED | Typing target relaxed by the owner ([report](docs/reports/spike-s1.md)) |
 
 Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-3).
 
 ## Features
 
-- **Completed:** no product features yet. The foundation is in place.
-- **Pending:** every feature in [REQUIREMENTS.md §3](docs/REQUIREMENTS.md#3-functional-requirements), scheduled in [ROADMAP.md](docs/ROADMAP.md).
+- **Completed:** AUTH-01, 02, 03 and 08 (registration, email verification, login and logout, rate limits).
+- **Pending:** every other feature in [REQUIREMENTS.md §3](docs/REQUIREMENTS.md#3-functional-requirements), scheduled in [ROADMAP.md](docs/ROADMAP.md).
 
 ## Test results
 
 | Suite | Result |
 |---|---|
-| API (pytest, real PostgreSQL and Valkey) | 53 passed, 95% coverage |
-| Web (Vitest) | 8 passed |
-| End to end (Playwright on the Compose stack) | 4 passed |
+| API (pytest, real PostgreSQL and Valkey) | 111 passed, 93% coverage |
+| Web (Vitest) | 28 passed |
+| End to end (Playwright on the Compose stack) | 6 passed |
 | Types, lint, import rules, licenses, vulnerabilities | Clean |
-| Lighthouse (production image) | Performance 99–100, other categories 100 |
+| Lighthouse (production image, Phase 3) | Performance 99–100, other categories 100 |
 
 ## Known bugs
 
@@ -75,6 +87,5 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 
 ## Next actions
 
-1. Get CI green on the pull request.
-2. Owner reviews Phase 3.
-3. On approval, start **Phase 4, M4.1** (registration, verification, login).
+1. Start **M4.2** (password reset, profile, account, devices).
+2. Owner chooses a host before M4.5.
