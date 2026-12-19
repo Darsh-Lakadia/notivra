@@ -1,0 +1,101 @@
+[project]
+name = "api"
+version = "0.0.0"
+description = "Backend API, realtime gateway and background workers"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "alembic>=1.20",
+  "asyncpg>=0.32",
+  "celery[redis]>=5.7",
+  "fastapi>=0.168",
+  "pydantic-settings>=2.16",
+  "redis>=6",
+  "sqlalchemy[asyncio]>=2.1",
+  "structlog>=26.1",
+  "uvicorn[standard]>=0.58",
+]
+
+[dependency-groups]
+dev = [
+  "celery-types>=0.26",
+  "httpx>=0.29",
+  "import-linter>=2.18",
+  "mypy>=2.5",
+  "pip-audit>=2.10",
+  "pip-licenses>=6.0",
+  "pytest>=9.2",
+  "pytest-asyncio>=1.5",
+  "pytest-cov>=7.1",
+  "ruff>=0.17",
+  "testcontainers>=4.15",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+  "A", "ARG", "ASYNC", "B", "BLE", "C4", "DTZ", "E", "F", "I", "N", "PT", "PTH",
+  "RET", "RUF", "S", "SIM", "T20", "UP", "W",
+]
+# Domain exceptions read as outcomes: `raise NotFound`.
+ignore = ["N818"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+plugins = ["pydantic.mypy"]
+files = ["app", "migrations", "scripts", "tests"]
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+module = ["testcontainers.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Processes depend on modules, modules on integrations, everything on core"
+type = "layers"
+layers = ["main | workers", "modules", "(integrations)", "core"]
+containers = ["app"]
+
+[[tool.importlinter.contracts]]
+name = "Inside a module: router -> service -> repository -> models"
+type = "layers"
+layers = ["(router)", "(tasks)", "(dependencies)", "(service)", "(repository)", "(models)"]
+containers = ["app.modules.health"]
+
+[[tool.importlinter.contracts]]
+name = "No import cycles between modules"
+type = "acyclic_siblings"
+ancestors = ["app.modules"]
+
+# Allowlist from ADR-0014.
+[tool.pip-licenses]
+partial-match = true
+allow-only = "MIT;BSD;Apache;ISC;Python Software Foundation;PSF;Mozilla Public License 2.0;MPL-2.0;Unlicense;0BSD"

@@ -1,0 +1,129 @@
+# The whole stack for local development: `pnpm dev` at the repository root.
+#
+# Ports are published on 127.0.0.1 only, and use uncommon numbers where a local PostgreSQL or
+# Redis is likely to be running already. The credentials below are for this stack only.
+name: app-dev
+
+x-api: &api
+  image: app-api:dev
+  build:
+    context: ../../apps/api
+    target: dev
+  environment: &api-environment
+    ENVIRONMENT: local
+    APP_NAME: ${APP_NAME:-App}
+    DATABASE_URL: postgresql+asyncpg://app:app@postgres:5432/app
+    VALKEY_URL: redis://valkey:6379/0
+    LOG_JSON: "false"
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      # Over TCP: during initialization PostgreSQL only listens on its socket.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=app"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    ports: ["127.0.0.1:56379:6379"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # S3-compatible object storage.
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024
+    ports: ["127.0.0.1:58333:8333"]
+    volumes: ["storage:/data"]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Catches every outgoing email: http://localhost:58025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports: ["127.0.0.1:58025:8025", "127.0.0.1:51025:1025"]
+
+  migrate:
+    <<: *api
+    command: alembic upgrade head
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *api
+    command: uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --reload --reload-dir app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/readyz')
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    develop: &api-develop
+      watch:
+        - { action: sync, path: ../../apps/api/app, target: /srv/app }
+        - { action: rebuild, path: ../../apps/api/uv.lock }
+
+  worker:
+    <<: *api
+    command: >-
+      watchfiles --filter python
+      "celery -A app.workers.main worker --loglevel INFO --concurrency 2" app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "celery", "-A", "app.workers.main", "inspect", "ping", "--timeout", "5"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+      start_interval: 5s
+    develop: *api-develop
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: dev
+    environment:
+      NEXT_PUBLIC_APP_NAME: ${APP_NAME:-App}
+      API_INTERNAL_URL: http://api:8000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      timeout: 30s
+      retries: 12
+    develop:
+      watch:
+        - { action: sync, path: ../../apps/web/src, target: /srv/apps/web/src }
+        - { action: sync+restart, path: ../../apps/web/next.config.ts, target: /srv/apps/web/next.config.ts }
+        - { action: rebuild, path: ../../pnpm-lock.yaml }
+
+volumes:
+  postgres:
+  storage:

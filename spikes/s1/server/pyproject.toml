@@ -1,0 +1,17 @@
+[project]
+name = "spike-s1"
+version = "0.0.0"
+description = "Throwaway code for Spike S1. Results: docs/reports/spike-s1.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "asyncpg>=0.32",
+  "fastapi>=0.168",
+  "pycrdt>=0.14.13",
+  "pycrdt-websocket>=0.16.9",
+  "redis>=6",
+  "uvicorn[standard]>=0.58",
+  "websockets>=17",
+]
+
+[tool.uv]
+package = false

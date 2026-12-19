@@ -1,0 +1,13 @@
+# Store and check out text files with LF on every platform.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.ico binary
+*.woff2 binary
+
+# Generated files: collapsed in GitHub diffs.
+pnpm-lock.yaml linguist-generated=true
+apps/api/uv.lock linguist-generated=true
+apps/api/openapi.json linguist-generated=true
+apps/web/src/lib/api/generated/** linguist-generated=true

@@ -1,0 +1,21 @@
+{
+  "name": "app",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "web": "pnpm --filter @app/web",
+    "dev": "docker compose -f infra/compose/compose.dev.yaml up --build --watch",
+    "generate": "uv run --directory apps/api python -m scripts.export_openapi && pnpm web generate:api",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "2.3.3"
+  }
+}

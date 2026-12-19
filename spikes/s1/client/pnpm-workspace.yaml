@@ -1,0 +1,7 @@
+# Its own workspace, so that spike dependencies stay out of the real lockfile.
+packages:
+  - .
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+patchedDependencies:
+  '@tiptap/y-tiptap': patches/@tiptap__y-tiptap.patch

@@ -1,0 +1,28 @@
+import path from "node:path";
+
+import type { NextConfig } from "next";
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
+const config: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
+  poweredByHeader: false,
+  typedRoutes: true,
+  // sharp is left out on purpose; see pnpm-workspace.yaml.
+  images: { unoptimized: true },
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // In production Caddy serves the web app and the API from one origin. This does the same for
+  // `next dev`, so cookies behave identically.
+  rewrites: async () =>
+    process.env.NODE_ENV === "development" && process.env.API_INTERNAL_URL
+      ? [{ source: "/api/:path*", destination: `${process.env.API_INTERNAL_URL}/api/:path*` }]
+      : [],
+};
+
+export default config;

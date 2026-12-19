@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project will use [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once releases begin.
+
+## [Unreleased]
+
+### Added
+- Monorepo tooling: pnpm and uv workspaces, pre-commit hooks, Renovate, license checks.
+- Backend foundation: FastAPI app with health checks, RFC 9457 errors, structured logging, async SQLAlchemy, Alembic migrations, cursor pagination and a Celery worker.
+- Frontend foundation: Next.js app in strict TypeScript with light and dark themes, a generated API client and a system status page.
+- Local environment with Docker Compose and live reload (`pnpm dev`).
+- CI pipeline: checks, tests, client drift, licenses, vulnerabilities, images and end-to-end tests.
+- Spike S1: realtime gateway and long-document measurements (`docs/reports/spike-s1.md`).
+- Development, testing and API guides.
+- Requirements specification (`docs/REQUIREMENTS.md`).
+- System architecture (`docs/SYSTEM_ARCHITECTURE.md`) with Mermaid diagrams: high level, API flow, authentication, real-time collaboration, autosave state machine, file uploads, export and import, and deployment.
+- Proposed database schema with ERD, indexes and query patterns (`docs/DATABASE_SCHEMA.md`).
+- Hosting evaluation covering free, paid and usage-based options (`docs/HOSTING_EVALUATION.md`).
+- Detailed development roadmap with milestones and acceptance criteria (`docs/ROADMAP.md`).
+- Product naming research (`docs/NAMING_RESEARCH.md`).
+- Architecture decision records ADR-0001 to ADR-0018 (`docs/adr/`) and their index (`ARCHITECTURE_DECISIONS.md`).
+- Project status tracking (`PROJECT_STATUS.md`).
+- PDF exports of the architecture and the planning report (`docs/reports/`).
+
+### Changed
+- README now describes the approved repository structure and links to the planning documents.
