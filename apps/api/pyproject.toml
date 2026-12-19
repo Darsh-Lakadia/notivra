@@ -5,10 +5,13 @@ description = "Backend API, realtime gateway and background workers"
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "alembic>=1.20",
+  "argon2-cffi>=25.1",
   "asyncpg>=0.32",
   "celery[redis]>=5.7",
   "fastapi>=0.168",
+  "jinja2>=3.1",
   "pydantic-settings>=2.16",
+  "pydantic[email]>=2.12",
   "redis>=6",
   "sqlalchemy[asyncio]>=2.1",
   "structlog>=26.1",
@@ -73,6 +76,8 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 source = ["app"]
 branch = true
+# SQLAlchemy runs async database code in greenlets.
+concurrency = ["thread", "greenlet"]
 
 [tool.importlinter]
 root_package = "app"
@@ -87,8 +92,14 @@ containers = ["app"]
 [[tool.importlinter.contracts]]
 name = "Inside a module: router -> service -> repository -> models"
 type = "layers"
-layers = ["(router)", "(tasks)", "(dependencies)", "(service)", "(repository)", "(models)"]
-containers = ["app.modules.health"]
+layers = [
+  "(router)", "(tasks)", "(dependencies)", "(service)", "(sessions)", "(repository)",
+  "(models)",
+]
+containers = [
+  "app.modules.audit", "app.modules.auth", "app.modules.health",
+  "app.modules.users",
+]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between modules"

@@ -20,6 +20,9 @@ def main() -> None:
             "app_name": "App",
             "database_url": "postgresql+asyncpg://unused@localhost/unused",
             "valkey_url": "redis://localhost",
+            "web_base_url": "http://localhost",
+            "email_from": "unused@example.com",
+            "smtp_host": "localhost",
         }
     )
     document = json.dumps(create_app(settings).openapi(), indent=2, ensure_ascii=False)

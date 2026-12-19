@@ -4,14 +4,18 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 
+from app.core.celery import create_celery
 from app.core.config import Settings, get_settings
+from app.core.csrf import verify_csrf
 from app.core.db import Database
 from app.core.errors import PROBLEM_MEDIA_TYPE, ProblemDetails, register_error_handlers
+from app.core.jobs import Jobs
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.valkey import create_valkey
+from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 
 API_PREFIX = "/api"
@@ -52,10 +56,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Also replaces FastAPI's built-in 422 schema, which this API never sends.
         responses={"default": {"model": ProblemDetails, "description": "Problem details"}},
     )
+    app.state.settings = settings
+    app.state.jobs = Jobs(create_celery(settings))
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health_router)
+    v1 = APIRouter(prefix="/v1", dependencies=[Depends(verify_csrf)])
+    v1.include_router(auth_router)
+    api.include_router(v1)
     app.include_router(api)
     return app

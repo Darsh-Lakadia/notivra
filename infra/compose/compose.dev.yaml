@@ -15,6 +15,15 @@ x-api: &api
     DATABASE_URL: postgresql+asyncpg://app:app@postgres:5432/app
     VALKEY_URL: redis://valkey:6379/0
     LOG_JSON: "false"
+    WEB_BASE_URL: http://localhost:3000
+    EMAIL_FROM: hello@example.com
+    SMTP_HOST: mailpit
+    SMTP_PORT: 1025
+    SMTP_SECURITY: none
+    # Off, so that repeated end-to-end tests are not blocked. The API tests cover the limits.
+    RATE_LIMITS_ENABLED: "false"
+    # The web container forwards requests. Everything that can reach this port is local.
+    FORWARDED_ALLOW_IPS: "*"
 
 services:
   postgres:

@@ -12,6 +12,7 @@ from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
 from app.core.config import Environment, Settings, get_settings
 from app.core.db import Database
+from tests.conftest import WEB_AND_EMAIL
 
 # Keep in step with infra/compose/compose.dev.yaml.
 POSTGRES_IMAGE = "postgres:18-alpine"
@@ -33,6 +34,7 @@ def settings() -> Iterator[Settings]:
                 "valkey_url": (
                     f"redis://{valkey.get_container_host_ip()}:{valkey.get_exposed_port(6379)}/0"
                 ),
+                **WEB_AND_EMAIL,
             }
         )
 
@@ -44,6 +46,8 @@ def alembic_config(settings: Settings) -> Iterator[Config]:
         patch.setenv("ENVIRONMENT", settings.environment)
         patch.setenv("DATABASE_URL", str(settings.database_url))
         patch.setenv("VALKEY_URL", str(settings.valkey_url))
+        for name, value in WEB_AND_EMAIL.items():
+            patch.setenv(name.upper(), value)
         get_settings.cache_clear()
         yield Config("alembic.ini")
     get_settings.cache_clear()

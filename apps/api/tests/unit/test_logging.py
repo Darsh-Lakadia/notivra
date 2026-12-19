@@ -35,6 +35,19 @@ def test_library_logs_use_the_same_json_format(capsys: pytest.CaptureFixture[str
     assert line["logger"] == "some.library"
 
 
+def test_task_arguments_are_not_logged(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging(level="INFO", json=True)
+
+    # What Celery does for every task it receives.
+    logging.getLogger("celery.worker.strategy").info(
+        "Task received", extra={"data": {"args": "('ada@example.com',)"}}
+    )
+
+    [line] = _lines(capsys)
+    assert line["event"] == "Task received"
+    assert "data" not in line
+
+
 def test_credentials_are_redacted(capsys: pytest.CaptureFixture[str]) -> None:
     configure_logging(level="INFO", json=True)
 

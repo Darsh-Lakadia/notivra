@@ -6,10 +6,10 @@ import pytest
 from celery.contrib.testing.worker import start_worker
 from sqlalchemy import text
 
+from app.core.celery import QueueName, create_celery
 from app.core.config import Settings
 from app.core.db import Database
-from app.workers.bridge import AsyncBridge
-from app.workers.celery_app import QueueName, create_celery
+from app.core.worker import AsyncBridge
 
 
 @pytest.mark.parametrize("queue", list(QueueName))
