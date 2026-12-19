@@ -1,0 +1,23 @@
+packages:
+  - apps/web
+
+# Dependencies may not run install scripts unless listed here. The `prepare` script already
+# installs the git hooks, so lefthook's own script is not needed.
+allowBuilds:
+  lefthook: false
+
+# Refuse releases less than a day old: malicious ones are usually removed within hours.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+# Patched versions of packages that @hey-api/openapi-ts pins to vulnerable ones. Remove when
+# `pnpm audit` passes without them.
+overrides:
+  cross-spawn@7: ^7.1.1
+  js-yaml@4: ^4.3.2
+  semver@7: ^7.8.6
+
+# Optional image optimizer of Next.js. It bundles an LGPL library, which ADR-0014 does not allow,
+# and it is not needed: the backend makes the thumbnails (M8.2).
+ignoredOptionalDependencies:
+  - sharp

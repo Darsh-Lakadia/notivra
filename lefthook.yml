@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: web format and lint
+      root: apps/web/
+      glob: "*.{ts,tsx,mjs,css,json}"
+      exclude:
+        - "src/lib/api/generated/**"
+      run: pnpm exec prettier --write {staged_files} && pnpm exec eslint --no-warn-ignored --max-warnings 0 --fix {staged_files}
+      stage_fixed: true
+    - name: api format and lint
+      root: apps/api/
+      glob: "*.py"
+      run: uv run --frozen ruff format {staged_files} && uv run --frozen ruff check --fix {staged_files}
+      stage_fixed: true
