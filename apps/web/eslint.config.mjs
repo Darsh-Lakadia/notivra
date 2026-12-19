@@ -8,7 +8,11 @@ import prettier from "eslint-config-prettier/flat";
 const features = readdirSync(new URL("./src/features", import.meta.url), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
-const publicApis = features.map((feature) => `./${feature}/index.ts`);
+// server.ts is separate, because client components must not import server-only code.
+const publicApis = features.flatMap((feature) => [
+  `./${feature}/index.ts`,
+  `./${feature}/server.ts`,
+]);
 
 // The dependency direction from ADR-0003: app -> features -> components -> hooks, lib.
 const boundaries = [
@@ -20,13 +24,13 @@ const boundaries = [
     target: "./src/app",
     from: "./src/features",
     except: publicApis,
-    message: "Import a feature through its index.ts.",
+    message: "Import a feature through its index.ts or server.ts.",
   },
   ...features.map((feature) => ({
     target: `./src/features/${feature}`,
     from: "./src/features",
     except: [`./${feature}`, ...publicApis],
-    message: "Import another feature through its index.ts.",
+    message: "Import another feature through its index.ts or server.ts.",
   })),
 ];
 

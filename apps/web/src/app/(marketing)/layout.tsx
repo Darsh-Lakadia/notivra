@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { env } from "@/lib/env";
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
@@ -11,7 +12,15 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <Link href="/" className="font-semibold">
           {env.NEXT_PUBLIC_APP_NAME}
         </Link>
-        <ThemeToggle />
+        <nav className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button asChild variant="ghost">
+            <Link href="/login">Log in</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/register">Sign up</Link>
+          </Button>
+        </nav>
       </header>
       <main className="flex flex-1 flex-col justify-center py-16">{children}</main>
       <footer className="flex h-16 items-center text-sm text-muted-foreground">

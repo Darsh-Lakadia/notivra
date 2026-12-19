@@ -3,6 +3,15 @@
 import * as z from 'zod';
 
 /**
+ * CurrentUser
+ */
+export const zCurrentUser = z.object({
+    id: z.uuid(),
+    email: z.string(),
+    display_name: z.string()
+});
+
+/**
  * FieldError
  *
  * One invalid input. `pointer` is a JSON pointer such as `/body/email`.
@@ -18,6 +27,14 @@ export const zFieldError = z.object({
  */
 export const zLiveness = z.object({
     status: z.literal('ok')
+});
+
+/**
+ * LoginRequest
+ */
+export const zLoginRequest = z.object({
+    email: z.email(),
+    password: z.string().min(1).max(128)
 });
 
 /**
@@ -43,6 +60,29 @@ export const zReadiness = z.object({
 });
 
 /**
+ * RegisterRequest
+ */
+export const zRegisterRequest = z.object({
+    email: z.email(),
+    password: z.string().min(12).max(128),
+    display_name: z.string().min(1).max(100)
+});
+
+/**
+ * ResendVerificationRequest
+ */
+export const zResendVerificationRequest = z.object({
+    email: z.email()
+});
+
+/**
+ * VerifyEmailRequest
+ */
+export const zVerifyEmailRequest = z.object({
+    token: z.string().min(1).max(128)
+});
+
+/**
  * Successful Response
  */
 export const zGetLivenessResponse = zLiveness;
@@ -51,3 +91,31 @@ export const zGetLivenessResponse = zLiveness;
  * Successful Response
  */
 export const zGetReadinessResponse = zReadiness;
+
+export const zRegisterBody = zRegisterRequest;
+
+export const zVerifyEmailBody = zVerifyEmailRequest;
+
+/**
+ * Successful Response
+ */
+export const zVerifyEmailResponse = z.void();
+
+export const zResendVerificationBody = zResendVerificationRequest;
+
+export const zLoginBody = zLoginRequest;
+
+/**
+ * Successful Response
+ */
+export const zLoginResponse = zCurrentUser;
+
+/**
+ * Successful Response
+ */
+export const zLogoutResponse = z.void();
+
+/**
+ * Successful Response
+ */
+export const zGetCurrentUserResponse = zCurrentUser;
