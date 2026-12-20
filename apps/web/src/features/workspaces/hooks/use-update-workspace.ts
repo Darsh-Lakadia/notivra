@@ -12,6 +12,8 @@ export function useUpdateWorkspace() {
   const queryClient = useQueryClient();
   return useMutation({
     ...updateWorkspaceMutation(),
+    // One after another. The answer to one change would not contain another that is being saved.
+    scope: { id: "updateWorkspace" },
     onSuccess: (workspace, { path }) => {
       queryClient.setQueryData(getWorkspaceQueryKey({ path }), workspace);
       return queryClient.invalidateQueries({ queryKey: listWorkspacesQueryKey() });
