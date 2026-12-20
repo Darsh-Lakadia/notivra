@@ -66,6 +66,7 @@ class Tab:
         self.awareness: list[bytes] = []
         self.close_code: int | None = None
         self.synced = False
+        self.pongs = 0
         self._changed = asyncio.Event()
         self._socket: ClientConnection
 
@@ -124,6 +125,8 @@ class Tab:
                 self.acknowledged = Decoder(message[1:]).read_var_uint()
             case MessageType.ACCESS:
                 self.access = read_message(message[1:]).decode()
+            case MessageType.PING:
+                self.pongs += 1
 
     def _notify(self) -> None:
         self._changed.set()

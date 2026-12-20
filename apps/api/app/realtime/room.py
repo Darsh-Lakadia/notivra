@@ -185,6 +185,9 @@ class Room:
                 payload = read_message(message[1:])
                 self._awareness[client] = split_awareness(payload, client.awareness_clocks)
                 return True
+            case MessageType.PING:
+                client.send(message)
+                return False
             case _:
                 raise MalformedMessage
 

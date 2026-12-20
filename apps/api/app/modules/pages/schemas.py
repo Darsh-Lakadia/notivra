@@ -64,8 +64,8 @@ class PageNode(PageSummary):
     access: AccessLevel
 
 
-class MoveTarget(PageSummary):
-    """A page that another page can move into."""
+class FoundPage(PageSummary):
+    """A search result."""
 
     # The pages above that the user can see, from the top.
     breadcrumbs: list[PageSummary]

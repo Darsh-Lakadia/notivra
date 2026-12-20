@@ -146,10 +146,10 @@ class WorkspaceService:
         return member
 
     async def list_members(
-        self, actor: Actor, workspace_id: uuid.UUID, params: PageParams
+        self, actor: Actor, workspace_id: uuid.UUID, search: str | None, params: PageParams
     ) -> tuple[list[WorkspaceMember], str | None]:
         await self._access.authorize(actor, workspace_id, WorkspaceAction.VIEW_MEMBERS)
-        return await self._workspaces.list_members(workspace_id, params)
+        return await self._workspaces.list_members(workspace_id, search, params)
 
     async def change_role(
         self,

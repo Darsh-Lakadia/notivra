@@ -250,3 +250,16 @@ async def test_invitations_are_limited(ada: AsyncClient, team: str) -> None:
         (await ada.post(f"/workspaces/{team}/invitations", json=body)).status_code for _ in range(6)
     ]
     assert statuses == [201] * 5 + [429]
+
+
+async def test_members_can_be_searched(ada: AsyncClient, bob: AsyncClient, team: str) -> None:
+    await join(ada, team, bob, "member")
+
+    async def search(text: str) -> list[str]:
+        found = await ada.get(f"/workspaces/{team}/members", params={"q": text, "limit": 10})
+        return [member["user"]["display_name"] for member in found.json()["data"]]
+
+    assert await search("BO") == ["Bob"]
+    assert await search("ada@") == ["Ada"]
+    assert await search("%") == []
+    assert len(await search("")) == 2

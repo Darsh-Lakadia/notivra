@@ -23,7 +23,7 @@ from app.core.ids import new_id
 from app.modules.documents.content import load_document, to_prosemirror
 from app.modules.documents.service import DocumentService
 from app.realtime import gateway as gateway_module
-from app.realtime.protocol import CloseCode
+from app.realtime.protocol import CloseCode, MessageType
 from tests.conftest import WEB_AND_EMAIL
 from tests.integration.browser import Tab, running_gateway
 from tests.integration.conftest import SignIn, join
@@ -138,6 +138,12 @@ async def test_everybody_is_told_when_somebody_leaves(
             await leaving.show_presence(7, b'{"name":"Ada"}')
             await staying.until(lambda tab: any(b"Ada" in entry for entry in tab.awareness))
         await staying.until(lambda tab: any(b"null" in entry for entry in tab.awareness))
+
+
+async def test_answers_pings(gateway: str, ada: AsyncClient, page: str) -> None:
+    async with Tab.open(gateway, page, ada) as tab:
+        await tab.send(bytes([MessageType.PING]))
+        await tab.until(lambda tab: tab.pongs == 1)
 
 
 # --- Titles ---

@@ -977,6 +977,23 @@
               ],
               "title": "Cursor"
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
           }
         ],
         "responses": {
@@ -1660,7 +1677,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/MoveTarget"
+                    "$ref": "#/components/schemas/FoundPage"
                   },
                   "title": "Response Listmovetargets"
                 }
@@ -2248,6 +2265,71 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CursorPage_RecentPage_"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/page-search": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Search Pages",
+        "description": "Pages with this text in their title, the latest changed first.",
+        "operationId": "searchPages",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FoundPage"
+                  },
+                  "title": "Response Searchpages"
                 }
               }
             }
@@ -2910,6 +2992,46 @@
         "title": "FieldError",
         "description": "One invalid input. `pointer` is a JSON pointer such as `/body/email`."
       },
+      "FoundPage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "breadcrumbs": {
+            "items": {
+              "$ref": "#/components/schemas/PageSummary"
+            },
+            "type": "array",
+            "title": "Breadcrumbs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "icon",
+          "breadcrumbs"
+        ],
+        "title": "FoundPage",
+        "description": "A search result."
+      },
       "HiddenPage": {
         "properties": {
           "id": {
@@ -3147,46 +3269,6 @@
           "parent_id"
         ],
         "title": "MovePageRequest"
-      },
-      "MoveTarget": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "icon": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Icon"
-          },
-          "breadcrumbs": {
-            "items": {
-              "$ref": "#/components/schemas/PageSummary"
-            },
-            "type": "array",
-            "title": "Breadcrumbs"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "icon",
-          "breadcrumbs"
-        ],
-        "title": "MoveTarget",
-        "description": "A page that another page can move into."
       },
       "PageNode": {
         "properties": {

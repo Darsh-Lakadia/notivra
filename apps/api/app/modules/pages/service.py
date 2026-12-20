@@ -34,7 +34,7 @@ from app.modules.workspaces.service import WorkspaceAccess
 # How long a deleted page can be restored.
 TRASH_RETENTION = timedelta(days=30)
 MAX_DUPLICATED_PAGES = 2000
-MAX_TARGETS = 20
+MAX_RESULTS = 20
 
 
 @dataclass(frozen=True, slots=True)
@@ -231,12 +231,22 @@ class PageService:
     ) -> list[tuple[Page, list[Page]]]:
         grant = await self._access.authorize(actor, page_id, PageAction.EDIT)
         # Some may turn out to be read-only, so look at more than are needed.
-        pages = await self._pages.list_outside(grant.page, grant.member, search, MAX_TARGETS * 3)
+        pages = await self._pages.search(
+            grant.member, search, MAX_RESULTS * 3, outside_of=grant.page
+        )
         access = await self._access.resolve(grant.member, pages)
         targets = [page for page in pages if page_allows(access[page.id], PageAction.EDIT)]
-        targets = targets[:MAX_TARGETS]
+        targets = targets[:MAX_RESULTS]
         breadcrumbs = await self._load_breadcrumbs(grant.member, targets)
         return [(page, breadcrumbs[page.id]) for page in targets]
+
+    async def search(
+        self, actor: Actor, workspace_id: uuid.UUID, search: str | None
+    ) -> list[tuple[Page, list[Page]]]:
+        member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
+        pages = await self._pages.search(member, search, MAX_RESULTS)
+        breadcrumbs = await self._load_breadcrumbs(member, pages)
+        return [(page, breadcrumbs[page.id]) for page in pages]
 
     async def duplicate(
         self, actor: Actor, page_id: uuid.UUID, *, include_subpages: bool

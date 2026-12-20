@@ -233,6 +233,21 @@ async def test_move_targets(
     assert [item["title"] for item in inside["breadcrumbs"]] == ["Plans", "Plan B"]
 
 
+async def test_search_finds_only_what_the_person_can_see(
+    ada: AsyncClient, bob: AsyncClient, team: str, database: Database
+) -> None:
+    a = await create(ada, team, "Plans")
+    await create(ada, team, "Plan B", a)
+    await create(ada, team, "Notes")
+    private = await create(ada, team, "Private plan")
+    await make_private(database, private)
+
+    path = f"/workspaces/{team}/page-search"
+    assert set(await names(ada, path, q="plan")) == {"Plans", "Plan B", "Private plan"}
+    assert set(await names(bob, path, q="plan")) == {"Plans", "Plan B"}
+    assert len(await names(bob, path)) == 3
+
+
 async def test_moving_takes_everything_below_along(ada: AsyncClient, team: str) -> None:
     a = await create(ada, team, "A")
     b = await create(ada, team, "B", a)

@@ -53,6 +53,7 @@ MATRIX = [
     Rule("GET", f"{W}/pages", EVERYONE),
     Rule("GET", f"{W}/favorites", EVERYONE),
     Rule("GET", f"{W}/recent", EVERYONE),
+    Rule("GET", f"{W}/page-search", EVERYONE),
     Rule("GET", f"{W}/trash", EVERYONE),
     Rule("GET", f"{W}/archive", EVERYONE),
     Rule("POST", "/pages", MEMBERS, {"id": NEW_ID, "workspace_id": "{workspace}"}),

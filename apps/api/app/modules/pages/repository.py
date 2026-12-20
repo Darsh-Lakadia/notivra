@@ -241,15 +241,20 @@ class PageRepository:
             descending=True,
         )
 
-    async def list_outside(
-        self, page: Page, member: WorkspaceMember, search: str | None, limit: int
+    async def search(
+        self,
+        member: WorkspaceMember,
+        search: str | None,
+        limit: int,
+        *,
+        outside_of: Page | None = None,
     ) -> Sequence[Page]:
-        """Pages that are not below this one, the latest changed first."""
+        """The latest changed first. `outside_of` leaves out a page and those below it."""
         result = await self._session.scalars(
             select(Page)
             .where(
-                Page.workspace_id == page.workspace_id,
-                ~_is_below(page.id),
+                Page.workspace_id == member.workspace_id,
+                ~_is_below(outside_of.id) if outside_of else true(),
                 _is_listed(),
                 _matches(search),
                 _is_readable(member),

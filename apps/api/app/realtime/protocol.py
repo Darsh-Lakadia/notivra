@@ -1,7 +1,8 @@
 """The messages between browsers and the gateway.
 
-This is the y-websocket protocol with two additions, which let the editor say "Saved" only when it
-is true, and stop typing when somebody may not edit (any longer).
+This is the y-websocket protocol with three additions. They let the editor say "Saved" only when it
+is true, stop typing when somebody may not edit (any longer), and notice a dead connection.
+The other side is apps/web/src/features/editor/connection.ts.
 """
 
 from collections.abc import Iterable
@@ -19,6 +20,8 @@ class MessageType(IntEnum):
     ACK = 100
     # What the person may do. Sent first, and whenever it changes.
     ACCESS = 101
+    # Sent back as it is.
+    PING = 102
 
 
 class CloseCode(IntEnum):

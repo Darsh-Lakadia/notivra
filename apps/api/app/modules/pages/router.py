@@ -11,10 +11,10 @@ from app.modules.pages.dependencies import PageServiceDep
 from app.modules.pages.schemas import (
     CreatePageRequest,
     DuplicatePageRequest,
+    FoundPage,
     HiddenPage,
     MoveFavoriteRequest,
     MovePageRequest,
-    MoveTarget,
     PageNode,
     PageResponse,
     RecentPage,
@@ -86,10 +86,10 @@ async def list_move_targets(
     actor: ActorDep,
     service: PageServiceDep,
     q: Annotated[str | None, Query(max_length=200)] = None,
-) -> list[MoveTarget]:
+) -> list[FoundPage]:
     """Pages to move this page into, the latest changed first. Search to find more of them."""
     return [
-        MoveTarget.model_validate({**vars(page), "breadcrumbs": breadcrumbs})
+        FoundPage.model_validate({**vars(page), "breadcrumbs": breadcrumbs})
         for page, breadcrumbs in await service.list_move_targets(actor, page_id, q)
     ]
 
@@ -199,6 +199,20 @@ async def list_recent_pages(
         for visit in visits
     ]
     return CursorPage(data=data, next_cursor=cursor)
+
+
+@lists_router.get("/page-search", operation_id="searchPages")
+async def search_pages(
+    workspace_id: uuid.UUID,
+    actor: ActorDep,
+    service: PageServiceDep,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+) -> list[FoundPage]:
+    """Pages with this text in their title, the latest changed first."""
+    return [
+        FoundPage.model_validate({**vars(page), "breadcrumbs": breadcrumbs})
+        for page, breadcrumbs in await service.search(actor, workspace_id, q)
+    ]
 
 
 @lists_router.get("/trash", operation_id="listTrash")
