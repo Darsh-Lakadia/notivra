@@ -18,12 +18,12 @@ pnpm dev                           # the whole stack, with live reload
 |---|---|
 | Web app | http://localhost:3000 (system check: `/status`) |
 | API | http://localhost:8000/api/healthz, docs at `/api/docs` |
-| Email inbox (Mailpit) | http://localhost:58025 |
-| PostgreSQL | `localhost:55432`, user, password and database `app` |
-| Valkey | `localhost:56379` |
-| Object storage (S3) | http://localhost:58333 |
+| Email inbox (Mailpit) | http://localhost:18025 |
+| PostgreSQL | `localhost:15432`, user, password and database `app` |
+| Valkey | `localhost:16379` |
+| Object storage (S3) | http://localhost:18333 |
 
-Ports are open on this machine only. To delete all local data: `docker compose -f infra/compose/compose.dev.yaml down --volumes`.
+Ports are open on this machine only. They stay below 49152, because Windows reserves random blocks above it. To delete all local data: `docker compose -f infra/compose/compose.dev.yaml down --volumes`.
 
 To run one app outside Docker, copy its `.env.example` (`apps/api/.env`, `apps/web/.env.local`). Both apps refuse to start when a required variable is missing or invalid.
 

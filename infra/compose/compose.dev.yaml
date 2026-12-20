@@ -32,7 +32,7 @@ services:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
-    ports: ["127.0.0.1:55432:5432"]
+    ports: ["127.0.0.1:15432:5432"]
     volumes: ["postgres:/var/lib/postgresql"]
     healthcheck:
       # Over TCP: during initialization PostgreSQL only listens on its socket.
@@ -43,7 +43,7 @@ services:
 
   valkey:
     image: valkey/valkey:9-alpine
-    ports: ["127.0.0.1:56379:6379"]
+    ports: ["127.0.0.1:16379:6379"]
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 2s
@@ -54,7 +54,7 @@ services:
   storage:
     image: chrislusf/seaweedfs:4.58
     command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024
-    ports: ["127.0.0.1:58333:8333"]
+    ports: ["127.0.0.1:18333:8333"]
     volumes: ["storage:/data"]
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8333/healthz"]
@@ -62,10 +62,10 @@ services:
       timeout: 5s
       retries: 30
 
-  # Catches every outgoing email: http://localhost:58025
+  # Catches every outgoing email: http://localhost:18025
   mailpit:
     image: axllent/mailpit:v1.35
-    ports: ["127.0.0.1:58025:8025", "127.0.0.1:51025:1025"]
+    ports: ["127.0.0.1:18025:8025", "127.0.0.1:11025:1025"]
 
   migrate:
     <<: *api
