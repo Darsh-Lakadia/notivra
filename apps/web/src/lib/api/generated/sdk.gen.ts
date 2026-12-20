@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -326,3 +326,152 @@ export const acceptInvitation = <ThrowOnError extends boolean = false>(options: 
  * Decline Invitation
  */
 export const declineInvitation = <ThrowOnError extends boolean = false>(options: Options<DeclineInvitationData, ThrowOnError>): RequestResult<DeclineInvitationResponses, DeclineInvitationErrors, ThrowOnError> => (options.client ?? client).post<DeclineInvitationResponses, DeclineInvitationErrors, ThrowOnError>({ url: '/api/v1/invitations/{invitation_id}/decline', ...options });
+
+/**
+ * Create Page
+ *
+ * Add a page at the end. Repeating the request returns the page that exists by then.
+ */
+export const createPage = <ThrowOnError extends boolean = false>(options: Options<CreatePageData, ThrowOnError>): RequestResult<CreatePageResponses, CreatePageErrors, ThrowOnError> => (options.client ?? client).post<CreatePageResponses, CreatePageErrors, ThrowOnError>({
+    url: '/api/v1/pages',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Trash Page
+ *
+ * Move the page and everything below it to the trash, for 30 days.
+ */
+export const trashPage = <ThrowOnError extends boolean = false>(options: Options<TrashPageData, ThrowOnError>): RequestResult<TrashPageResponses, TrashPageErrors, ThrowOnError> => (options.client ?? client).delete<TrashPageResponses, TrashPageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}', ...options });
+
+/**
+ * Get Page
+ */
+export const getPage = <ThrowOnError extends boolean = false>(options: Options<GetPageData, ThrowOnError>): RequestResult<GetPageResponses, GetPageErrors, ThrowOnError> => (options.client ?? client).get<GetPageResponses, GetPageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}', ...options });
+
+/**
+ * Update Page
+ */
+export const updatePage = <ThrowOnError extends boolean = false>(options: Options<UpdatePageData, ThrowOnError>): RequestResult<UpdatePageResponses, UpdatePageErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePageResponses, UpdatePageErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Move Page
+ */
+export const movePage = <ThrowOnError extends boolean = false>(options: Options<MovePageData, ThrowOnError>): RequestResult<MovePageResponses, MovePageErrors, ThrowOnError> => (options.client ?? client).post<MovePageResponses, MovePageErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/move',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Move Targets
+ *
+ * Pages to move this page into, the latest changed first. Search to find more of them.
+ */
+export const listMoveTargets = <ThrowOnError extends boolean = false>(options: Options<ListMoveTargetsData, ThrowOnError>): RequestResult<ListMoveTargetsResponses, ListMoveTargetsErrors, ThrowOnError> => (options.client ?? client).get<ListMoveTargetsResponses, ListMoveTargetsErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/move-targets', ...options });
+
+/**
+ * Duplicate Page
+ */
+export const duplicatePage = <ThrowOnError extends boolean = false>(options: Options<DuplicatePageData, ThrowOnError>): RequestResult<DuplicatePageResponses, DuplicatePageErrors, ThrowOnError> => (options.client ?? client).post<DuplicatePageResponses, DuplicatePageErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/duplicate',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Archive Page
+ */
+export const archivePage = <ThrowOnError extends boolean = false>(options: Options<ArchivePageData, ThrowOnError>): RequestResult<ArchivePageResponses, ArchivePageErrors, ThrowOnError> => (options.client ?? client).post<ArchivePageResponses, ArchivePageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/archive', ...options });
+
+/**
+ * Unarchive Page
+ */
+export const unarchivePage = <ThrowOnError extends boolean = false>(options: Options<UnarchivePageData, ThrowOnError>): RequestResult<UnarchivePageResponses, UnarchivePageErrors, ThrowOnError> => (options.client ?? client).post<UnarchivePageResponses, UnarchivePageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/unarchive', ...options });
+
+/**
+ * Restore Page
+ */
+export const restorePage = <ThrowOnError extends boolean = false>(options: Options<RestorePageData, ThrowOnError>): RequestResult<RestorePageResponses, RestorePageErrors, ThrowOnError> => (options.client ?? client).post<RestorePageResponses, RestorePageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/restore', ...options });
+
+/**
+ * Delete Page
+ *
+ * Delete a page that is in the trash. This cannot be undone.
+ */
+export const deletePage = <ThrowOnError extends boolean = false>(options: Options<DeletePageData, ThrowOnError>): RequestResult<DeletePageResponses, DeletePageErrors, ThrowOnError> => (options.client ?? client).delete<DeletePageResponses, DeletePageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/permanent', ...options });
+
+/**
+ * Remove Favorite
+ */
+export const removeFavorite = <ThrowOnError extends boolean = false>(options: Options<RemoveFavoriteData, ThrowOnError>): RequestResult<RemoveFavoriteResponses, RemoveFavoriteErrors, ThrowOnError> => (options.client ?? client).delete<RemoveFavoriteResponses, RemoveFavoriteErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/favorite', ...options });
+
+/**
+ * Add Favorite
+ */
+export const addFavorite = <ThrowOnError extends boolean = false>(options: Options<AddFavoriteData, ThrowOnError>): RequestResult<AddFavoriteResponses, AddFavoriteErrors, ThrowOnError> => (options.client ?? client).put<AddFavoriteResponses, AddFavoriteErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/favorite', ...options });
+
+/**
+ * Move Favorite
+ */
+export const moveFavorite = <ThrowOnError extends boolean = false>(options: Options<MoveFavoriteData, ThrowOnError>): RequestResult<MoveFavoriteResponses, MoveFavoriteErrors, ThrowOnError> => (options.client ?? client).post<MoveFavoriteResponses, MoveFavoriteErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/favorite/move',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Visit Page
+ *
+ * Remember that the user opened this page, for the list of recent pages.
+ */
+export const visitPage = <ThrowOnError extends boolean = false>(options: Options<VisitPageData, ThrowOnError>): RequestResult<VisitPageResponses, VisitPageErrors, ThrowOnError> => (options.client ?? client).post<VisitPageResponses, VisitPageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/visit', ...options });
+
+/**
+ * List Pages
+ *
+ * One level of the page tree, in order.
+ */
+export const listPages = <ThrowOnError extends boolean = false>(options: Options<ListPagesData, ThrowOnError>): RequestResult<ListPagesResponses, ListPagesErrors, ThrowOnError> => (options.client ?? client).get<ListPagesResponses, ListPagesErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/pages', ...options });
+
+/**
+ * List Favorites
+ */
+export const listFavorites = <ThrowOnError extends boolean = false>(options: Options<ListFavoritesData, ThrowOnError>): RequestResult<ListFavoritesResponses, ListFavoritesErrors, ThrowOnError> => (options.client ?? client).get<ListFavoritesResponses, ListFavoritesErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/favorites', ...options });
+
+/**
+ * List Recent Pages
+ */
+export const listRecentPages = <ThrowOnError extends boolean = false>(options: Options<ListRecentPagesData, ThrowOnError>): RequestResult<ListRecentPagesResponses, ListRecentPagesErrors, ThrowOnError> => (options.client ?? client).get<ListRecentPagesResponses, ListRecentPagesErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/recent', ...options });
+
+/**
+ * List Trash
+ *
+ * Deleted pages, the latest first. Pages that were deleted with their parent are left out.
+ */
+export const listTrash = <ThrowOnError extends boolean = false>(options: Options<ListTrashData, ThrowOnError>): RequestResult<ListTrashResponses, ListTrashErrors, ThrowOnError> => (options.client ?? client).get<ListTrashResponses, ListTrashErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/trash', ...options });
+
+/**
+ * List Archive
+ */
+export const listArchive = <ThrowOnError extends boolean = false>(options: Options<ListArchiveData, ThrowOnError>): RequestResult<ListArchiveResponses, ListArchiveErrors, ThrowOnError> => (options.client ?? client).get<ListArchiveResponses, ListArchiveErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/archive', ...options });

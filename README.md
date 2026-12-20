@@ -17,9 +17,10 @@ There are no limits in the app on how many notes, blocks or pages you create, or
 | Phase 2: Development roadmap | COMPLETED |
 | Phase 3: Project foundation | COMPLETED |
 | Phase 4: Accounts, workspaces, staging | IN PROGRESS |
-| Phases 5–12 | NOT STARTED |
+| Phase 5: Pages | COMPLETED |
+| Phases 6–12 | NOT STARTED |
 
-The foundation is in place: the web app, API, background worker, local environment and CI pipeline. People can create an account, manage it and their devices, and share workspaces with roles and invitations. Pages come next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
+The foundation is in place: the web app, API, background worker, local environment and CI pipeline. People can create an account, manage it and their devices, and share workspaces with roles and invitations. Pages can be nested, dragged, duplicated, archived, deleted and restored. The editor for their content comes next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
 
 ---
 
@@ -116,7 +117,7 @@ Then open http://localhost:3000. Details are in the [development guide](docs/DEV
 | Language and framework | Python, FastAPI |
 | Validation | Pydantic |
 | ORM and migrations | SQLAlchemy 2.x, Alembic |
-| Database | PostgreSQL 18 (`ltree`, `pg_trgm`, full-text search) |
+| Database | PostgreSQL 18 (`pg_trgm`, full-text search) |
 | Cache and coordination | Valkey (BSD-licensed, Redis-protocol compatible) |
 | Background jobs | Celery |
 | Real-time | WebSockets, with a Yjs CRDT server (`pycrdt`) |

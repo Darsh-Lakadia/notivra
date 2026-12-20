@@ -10,7 +10,8 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from tests.integration.conftest import SignIn
+from app.core.ids import new_id
+from tests.integration.conftest import SignIn, join
 
 ROLES = ("owner", "admin", "member", "guest")
 
@@ -25,11 +26,16 @@ class Rule:
     body: dict[str, Any] | None = None
     # Answers other than 2xx that prove the request got past the permission check.
     accepted: tuple[int, ...] = field(default=())
+    # Guests get 404 as well: they have no access to a page that is not shared with them.
+    page: bool = False
 
 
 EVERYONE = ROLES
 MANAGERS = ("owner", "admin")
+MEMBERS = ("owner", "admin", "member")
 W = "/workspaces/{workspace}"
+P = "/pages/{page}"
+NEW_ID = "01a28dd5-c262-7634-b59b-7adf84468eb0"
 
 MATRIX = [
     Rule("GET", W, EVERYONE),
@@ -44,6 +50,25 @@ MATRIX = [
     Rule("GET", f"{W}/invitations", MANAGERS),
     Rule("POST", f"{W}/invitations", MANAGERS, {"email": "x@example.com", "role": "admin"}),
     Rule("DELETE", f"{W}/invitations/{{invitation}}", MANAGERS),
+    Rule("GET", f"{W}/pages", EVERYONE),
+    Rule("GET", f"{W}/favorites", EVERYONE),
+    Rule("GET", f"{W}/recent", EVERYONE),
+    Rule("GET", f"{W}/trash", EVERYONE),
+    Rule("GET", f"{W}/archive", EVERYONE),
+    Rule("POST", "/pages", MEMBERS, {"id": NEW_ID, "workspace_id": "{workspace}"}),
+    Rule("GET", P, MEMBERS, page=True),
+    Rule("PATCH", P, MEMBERS, {"title": "New"}, page=True),
+    Rule("DELETE", P, MEMBERS, page=True),
+    Rule("POST", f"{P}/move", MEMBERS, {"parent_id": None, "after_id": None}, page=True),
+    Rule("GET", f"{P}/move-targets", MEMBERS, page=True),
+    Rule("POST", f"{P}/duplicate", MEMBERS, {}, page=True),
+    Rule("POST", f"{P}/archive", MEMBERS, page=True),
+    Rule("POST", f"{P}/unarchive", MEMBERS, page=True),
+    Rule("POST", f"{P}/restore", MEMBERS, page=True),
+    Rule("DELETE", f"{P}/permanent", MANAGERS, accepted=(409,), page=True),
+    Rule("PUT", f"{P}/favorite", MEMBERS, page=True),
+    Rule("POST", f"{P}/favorite/move", MEMBERS, {"after_id": None}, accepted=(404,), page=True),
+    Rule("POST", f"{P}/visit", MEMBERS, page=True),
 ]
 
 # Endpoints without a workspace role: for everyone who is signed in, about their own account.
@@ -63,6 +88,8 @@ PERSONAL = {
     ("GET", "/invitations"),
     ("POST", "/invitations/{invitation_id}/accept"),
     ("POST", "/invitations/{invitation_id}/decline"),
+    # Also possible after losing access to the page.
+    ("DELETE", "/pages/{page_id}/favorite"),
 }
 
 PUBLIC = {
@@ -122,20 +149,25 @@ async def test_matrix(sign_in: SignIn, rule: Rule, person: str) -> None:
     for name, role in {"target": "member", person: person}.items():
         if name in ("owner", "outsider"):
             continue
-        body = {"email": f"{name}@example.com", "role": role}
-        invitation = (await owner.post(invitations, json=body)).json()["id"]
-        assert (await people[name].post(f"/invitations/{invitation}/accept")).is_success
+        await join(owner, workspace, people[name], role)
+    page = {"id": str(new_id()), "workspace_id": workspace, "title": "Page"}
+    assert (await owner.post("/pages", json=page)).is_success
     body = {"email": "someone@example.com", "role": "member"}
     ids = {
         "workspace": workspace,
+        "page": page["id"],
         "invitation": (await owner.post(invitations, json=body)).json()["id"],
         "target": (await people["target"].get("/users/me")).json()["id"],
         "self": (await people[person].get("/users/me")).json()["id"],
     }
 
-    response = await people[person].request(rule.method, rule.path.format(**ids), json=rule.body)
+    request_body = rule.body and {
+        name: value.format(**ids) if isinstance(value, str) else value
+        for name, value in rule.body.items()
+    }
+    response = await people[person].request(rule.method, rule.path.format(**ids), json=request_body)
 
-    if person == "outsider":
+    if person == "outsider" or (person == "guest" and rule.page):
         assert response.status_code == 404
     elif person in rule.allowed:
         assert response.is_success or response.status_code in rule.accepted, response.text

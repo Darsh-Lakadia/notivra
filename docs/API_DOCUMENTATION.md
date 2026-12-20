@@ -25,6 +25,15 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `/api/v1/workspaces/{id}/members` | List, change a role, remove. Giving someone the role `owner` transfers the workspace. Removing yourself is leaving |
 | `/api/v1/workspaces/{id}/invitations` | List, invite, withdraw |
 | `GET /api/v1/invitations`, `POST …/{id}/accept`, `/decline` | Invitations to the signed-in user's address |
+| `GET /api/v1/workspaces/{id}/pages` | One level of the page tree. `?parent_id=` for the pages in a page |
+| `GET /api/v1/workspaces/{id}/favorites`, `/recent`, `/trash`, `/archive` | The other lists of pages. The last two can be searched with `?q=` |
+| `POST /api/v1/pages` | Add a page. The client chooses the ID, so the request can be repeated |
+| `GET`, `PATCH /api/v1/pages/{id}` | A page with its breadcrumbs and the user's access; change the title or icon |
+| `POST /api/v1/pages/{id}/move`, `GET …/move-targets` | Change the place; find pages to move it into |
+| `POST /api/v1/pages/{id}/duplicate`, `/archive`, `/unarchive` | With or without the pages inside; leave the sidebar and come back |
+| `DELETE /api/v1/pages/{id}`, `POST …/restore`, `DELETE …/permanent` | To the trash, back, or gone for good |
+| `PUT`, `DELETE /api/v1/pages/{id}/favorite`, `POST …/favorite/move` | The user's own list |
+| `POST /api/v1/pages/{id}/visit` | Remember that the user opened the page |
 
 ## Authentication
 
@@ -59,11 +68,11 @@ Clients decide by `code`, never by the text. Rejected values are left out, becau
 | 422 | `validation_failed` |
 | 429 | `rate_limited` (`Retry-After` says how many seconds to wait) |
 
-Authentication adds `invalid_credentials` (401), `email_not_verified` (403), `csrf_failed` (403), `invalid_token` (422) and `wrong_password` (403). Workspaces add these `409` codes: `already_member`, `personal_workspace`, `workspace_needs_owner` and `owns_shared_workspace`.
+Authentication adds `invalid_credentials` (401), `email_not_verified` (403), `csrf_failed` (403), `invalid_token` (422) and `wrong_password` (403). Workspaces add these `409` codes: `already_member`, `personal_workspace`, `workspace_needs_owner` and `owns_shared_workspace`. Pages add `id_taken`, `page_cycle`, `other_workspace`, `page_in_trash`, `parent_in_trash`, `not_in_trash` and `too_many_pages`.
 
 ## Collections
 
-Collections return `{"data": [...], "next_cursor": "…"}`. Pass `next_cursor` back as `?cursor=` for the next page; it is `null` on the last one. `limit` is 50 by default and at most 100. Cursors are opaque: don't build or store them.
+Collections return `{"data": [...], "next_cursor": "…"}`. Pass `next_cursor` back as `?cursor=` for the next page; it is `null` on the last one. `limit` is 50 by default and at most 100, or 500 for a level of the page tree. Cursors are opaque: don't build or store them.
 
 ## Web client
 

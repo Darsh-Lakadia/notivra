@@ -1,5 +1,12 @@
-import { WorkspaceHome } from "@/features/shell";
+import { ShellHeader, WorkspaceHome } from "@/features/shell";
 
 export default function WorkspacePage() {
-  return <WorkspaceHome />;
+  return (
+    <>
+      <ShellHeader />
+      <main className="flex-1 overflow-y-auto">
+        <WorkspaceHome />
+      </main>
+    </>
+  );
 }

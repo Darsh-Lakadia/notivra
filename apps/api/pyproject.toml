@@ -23,6 +23,7 @@ dependencies = [
 dev = [
   "celery-types>=0.26",
   "httpx>=0.29",
+  "hypothesis>=6.177.1",
   "import-linter>=2.18",
   "mypy>=2.5",
   "pip-audit>=2.10",
@@ -99,7 +100,8 @@ layers = [
 ]
 containers = [
   "app.modules.audit", "app.modules.auth", "app.modules.health",
-  "app.modules.sessions", "app.modules.users", "app.modules.workspaces",
+  "app.modules.pages", "app.modules.sessions", "app.modules.users",
+  "app.modules.workspaces",
 ]
 
 [[tool.importlinter.contracts]]

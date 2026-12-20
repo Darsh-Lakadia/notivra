@@ -32,6 +32,19 @@ export const zChangePasswordRequest = z.object({
 });
 
 /**
+ * CreatePageRequest
+ *
+ * The client chooses the ID, so it can show the page at once and repeat a failed request.
+ */
+export const zCreatePageRequest = z.object({
+    id: z.uuid(),
+    workspace_id: z.uuid(),
+    parent_id: z.uuid().nullish(),
+    title: z.string().max(2000).optional().default(''),
+    icon: z.string().min(1).max(32).nullish()
+});
+
+/**
  * CreateWorkspaceRequest
  */
 export const zCreateWorkspaceRequest = z.object({
@@ -58,6 +71,13 @@ export const zDeleteAccountRequest = z.object({
 });
 
 /**
+ * DuplicatePageRequest
+ */
+export const zDuplicatePageRequest = z.object({
+    include_subpages: z.boolean().optional().default(true)
+});
+
+/**
  * EmailRequest
  */
 export const zEmailRequest = z.object({
@@ -73,6 +93,27 @@ export const zFieldError = z.object({
     pointer: z.string(),
     code: z.string(),
     message: z.string()
+});
+
+/**
+ * HiddenPage
+ *
+ * A page in the trash or the archive.
+ */
+export const zHiddenPage = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    hidden_at: z.iso.datetime(),
+    access: zAccessLevel
+});
+
+/**
+ * CursorPage[HiddenPage]
+ */
+export const zCursorPageHiddenPage = z.object({
+    data: z.array(zHiddenPage),
+    next_cursor: z.string().nullish()
 });
 
 /**
@@ -112,6 +153,64 @@ export const zLoginRequest = z.object({
 });
 
 /**
+ * MoveFavoriteRequest
+ */
+export const zMoveFavoriteRequest = z.object({
+    after_id: z.uuid().nullable()
+});
+
+/**
+ * MovePageRequest
+ */
+export const zMovePageRequest = z.object({
+    parent_id: z.uuid().nullable(),
+    after_id: z.uuid().nullish()
+});
+
+/**
+ * PageNode
+ *
+ * A page in the sidebar.
+ */
+export const zPageNode = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    parent_id: z.uuid().nullable(),
+    has_children: z.boolean(),
+    access: zAccessLevel
+});
+
+/**
+ * CursorPage[PageNode]
+ */
+export const zCursorPagePageNode = z.object({
+    data: z.array(zPageNode),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * PageSummary
+ */
+export const zPageSummary = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable()
+});
+
+/**
+ * MoveTarget
+ *
+ * A page that another page can move into.
+ */
+export const zMoveTarget = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    breadcrumbs: z.array(zPageSummary)
+});
+
+/**
  * ProblemDetails
  */
 export const zProblemDetails = z.object({
@@ -131,6 +230,24 @@ export const zProblemDetails = z.object({
 export const zReadiness = z.object({
     status: z.enum(['ok', 'failed']),
     checks: z.record(z.string(), z.enum(['ok', 'failed']))
+});
+
+/**
+ * RecentPage
+ */
+export const zRecentPage = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    visited_at: z.iso.datetime()
+});
+
+/**
+ * CursorPage[RecentPage]
+ */
+export const zCursorPageRecentPage = z.object({
+    data: z.array(zRecentPage),
+    next_cursor: z.string().nullish()
 });
 
 /**
@@ -226,6 +343,16 @@ export const zUpdateMemberRequest = z.object({
 });
 
 /**
+ * UpdatePageRequest
+ *
+ * Fields that are left out do not change. The icon can be removed with `null`.
+ */
+export const zUpdatePageRequest = z.object({
+    title: z.string().max(2000).nullish(),
+    icon: z.string().min(1).max(32).nullish()
+});
+
+/**
  * UpdateProfileRequest
  *
  * Fields that are left out do not change. `null` goes back to the browser's setting.
@@ -279,6 +406,25 @@ export const zMemberResponse = z.object({
 export const zCursorPageMemberResponse = z.object({
     data: z.array(zMemberResponse),
     next_cursor: z.string().nullish()
+});
+
+/**
+ * PageResponse
+ */
+export const zPageResponse = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    workspace_id: z.uuid(),
+    parent_id: z.uuid().nullable(),
+    access: zAccessLevel,
+    is_favorite: z.boolean(),
+    breadcrumbs: z.array(zPageSummary),
+    creator: zUserSummary.nullable(),
+    created_at: z.iso.datetime(),
+    updated_at: z.iso.datetime(),
+    archived_at: z.iso.datetime().nullable(),
+    deleted_at: z.iso.datetime().nullable()
 });
 
 /**
@@ -578,3 +724,223 @@ export const zDeclineInvitationPath = z.object({
  * Successful Response
  */
 export const zDeclineInvitationResponse = z.void();
+
+export const zCreatePageBody = zCreatePageRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreatePageResponse = zPageNode;
+
+export const zTrashPagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zTrashPageResponse = z.void();
+
+export const zGetPagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetPageResponse = zPageResponse;
+
+export const zUpdatePageBody = zUpdatePageRequest;
+
+export const zUpdatePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdatePageResponse = zPageNode;
+
+export const zMovePageBody = zMovePageRequest;
+
+export const zMovePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zMovePageResponse = zPageNode;
+
+export const zListMoveTargetsPath = z.object({
+    page_id: z.uuid()
+});
+
+export const zListMoveTargetsQuery = z.object({
+    q: z.string().max(200).nullish()
+});
+
+/**
+ * Response Listmovetargets
+ *
+ * Successful Response
+ */
+export const zListMoveTargetsResponse = z.array(zMoveTarget);
+
+export const zDuplicatePageBody = zDuplicatePageRequest;
+
+export const zDuplicatePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDuplicatePageResponse = zPageNode;
+
+export const zArchivePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zArchivePageResponse = z.void();
+
+export const zUnarchivePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUnarchivePageResponse = z.void();
+
+export const zRestorePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRestorePageResponse = z.void();
+
+export const zDeletePagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeletePageResponse = z.void();
+
+export const zRemoveFavoritePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRemoveFavoriteResponse = z.void();
+
+export const zAddFavoritePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zAddFavoriteResponse = z.void();
+
+export const zMoveFavoriteBody = zMoveFavoriteRequest;
+
+export const zMoveFavoritePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zMoveFavoriteResponse = z.void();
+
+export const zVisitPagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zVisitPageResponse = z.void();
+
+export const zListPagesPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListPagesQuery = z.object({
+    limit: z.int().gte(1).lte(500).optional().default(50),
+    cursor: z.string().max(1024).nullish(),
+    parent_id: z.uuid().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListPagesResponse = zCursorPagePageNode;
+
+export const zListFavoritesPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListFavoritesQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListFavoritesResponse = zCursorPagePageNode;
+
+export const zListRecentPagesPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListRecentPagesQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListRecentPagesResponse = zCursorPageRecentPage;
+
+export const zListTrashPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListTrashQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish(),
+    q: z.string().max(200).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListTrashResponse = zCursorPageHiddenPage;
+
+export const zListArchivePath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListArchiveQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish(),
+    q: z.string().max(200).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListArchiveResponse = zCursorPageHiddenPage;

@@ -1,13 +1,23 @@
 "use client";
 
-import { House, type LucideIcon, Settings, UserPlus } from "lucide-react";
+import {
+  Archive,
+  House,
+  type LucideIcon,
+  Settings,
+  SquarePen,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
+import { HiddenPages, SidebarPages, useCreatePage } from "@/features/pages";
 import { useSettings } from "@/features/settings";
-import { canInvite, useWorkspace, WorkspaceSwitcher } from "@/features/workspaces";
+import { canCreatePages, canInvite, useWorkspace, WorkspaceSwitcher } from "@/features/workspaces";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -20,12 +30,29 @@ interface SidebarProps {
 export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
   const workspace = useWorkspace();
   const openSettings = useSettings((state) => state.open);
+  const { createPage, isPending } = useCreatePage();
 
   return (
     <div className="flex h-full flex-col text-sidebar-foreground">
       <div className="flex items-center gap-1 p-2">
         <WorkspaceSwitcher />
         {closeButton}
+        {canCreatePages(workspace.role) && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground"
+            title="New page"
+            aria-label="New page"
+            disabled={isPending}
+            onClick={() => {
+              onNavigate?.();
+              createPage(null);
+            }}
+          >
+            <SquarePen />
+          </Button>
+        )}
       </div>
       <nav aria-label="Workspace" className="flex flex-col gap-px px-2">
         <SidebarLink href={`/w/${workspace.id}` as Route} icon={House} onClick={onNavigate}>
@@ -52,20 +79,30 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
           </SidebarButton>
         )}
       </nav>
+      <SidebarPages onNavigate={onNavigate} />
+      <div className="flex flex-col gap-px border-t border-sidebar-border p-2">
+        <HiddenPages kind="archive" onNavigate={onNavigate}>
+          <SidebarButton icon={Archive}>Archive</SidebarButton>
+        </HiddenPages>
+        <HiddenPages kind="trash" onNavigate={onNavigate}>
+          <SidebarButton icon={Trash2}>Trash</SidebarButton>
+        </HiddenPages>
+      </div>
     </div>
   );
 }
 
 const rowStyle =
-  "flex h-7.5 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+  "flex h-7.5 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring aria-expanded:bg-sidebar-accent";
 
-interface SidebarItemProps {
+interface SidebarLinkProps {
+  href: Route;
   icon: LucideIcon;
   children: string;
   onClick: (() => void) | undefined;
 }
 
-function SidebarLink({ icon: Icon, children, href, onClick }: SidebarItemProps & { href: Route }) {
+function SidebarLink({ icon: Icon, children, href, onClick }: SidebarLinkProps) {
   const isCurrent = usePathname() === href;
 
   return (
@@ -81,9 +118,13 @@ function SidebarLink({ icon: Icon, children, href, onClick }: SidebarItemProps &
   );
 }
 
-function SidebarButton({ icon: Icon, children, onClick }: SidebarItemProps) {
+function SidebarButton({
+  icon: Icon,
+  children,
+  ...props
+}: ComponentProps<"button"> & { icon: LucideIcon }) {
   return (
-    <button type="button" className={rowStyle} onClick={onClick}>
+    <button type="button" className={rowStyle} {...props}>
       <Icon aria-hidden className="size-4.5 shrink-0" />
       {children}
     </button>

@@ -32,9 +32,12 @@ test("the server and the browser both reach the API", async ({ page, request }) 
   expect(await (await request.get("/status")).text()).toContain("All systems are working.");
 
   await page.goto("/status");
-  const response = page.waitForResponse("**/api/readyz");
-  await page.getByRole("button", { name: "Check again" }).click();
-  expect((await response).status()).toBe(200);
+  // React mounts everything twice in development, which cancels the request of a very early click.
+  await expect(async () => {
+    const response = page.waitForResponse("**/api/readyz", { timeout: 2000 });
+    await page.getByRole("button", { name: "Check again" }).click();
+    expect((await response).status()).toBe(200);
+  }).toPass();
   await expect(page.getByRole("status")).toHaveText("All systems are working.");
 });
 

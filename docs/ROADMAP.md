@@ -235,7 +235,23 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 - **API:** `PUT/DELETE /pages/{id}/favorite`, `POST /favorites/reorder`, `GET /me/recent?workspace_id=`.
 - **Acceptance:** favorites are ordered per user and per workspace. Recent pages are throttled (one write per minute per page).
 
-**Phase 5 report.**
+### Changes made during Phase 5
+
+| Planned | Now | Why |
+|---|---|---|
+| `ltree` path with a GiST index | `uuid[]` with a GIN index ([ADR-0006](adr/0006-page-hierarchy-ltree-fractional-index.md)) | `ltree` failed at about 50 levels. 1,000 are required |
+| Fractional indexing in TypeScript and Python | On the server only. The client sends `after_id` | One implementation cannot disagree with itself |
+| `PATCH /pages/{id}` with If-Match | Without. Each request changes only the fields it contains | Two people changing the title and the icon do not conflict. Titles become part of the shared document in Phase 6 |
+| `cover`, `is_full_width`, `is_locked`, `kind` columns | Come with M6.5 and Phase 7 | Nothing reads them yet |
+| Duplicating large pages in the background | At once, up to 2,000 pages | One insert statement is fast enough |
+| `POST /favorites/reorder` | `POST /pages/{id}/favorite/move {after_id}` | The same shape as moving a page |
+| `GET /me/recent?workspace_id=` | `GET /workspaces/{id}/recent` | Next to the other lists of a workspace |
+| Keyboard dragging with dnd-kit | Alt+Shift+arrow keys | Moves in one step, also to lines that are not on the screen |
+| RTL tests for keyboard navigation | Unit tests for the logic, and an end-to-end test in a real browser | The list depends on real sizes, which the test DOM does not have |
+
+Guests see a shared page in their sidebar only when it is at the top of the workspace. A "Shared" section comes with sharing itself (M9.1). Until then they can open it by its address.
+
+**Phase 5 report:** `docs/reports/phase-5-report.pdf`.
 
 ---
 

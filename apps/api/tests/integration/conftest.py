@@ -168,3 +168,13 @@ async def sign_in(
     yield sign_in
     for browser in clients:
         await browser.aclose()
+
+
+async def join(owner: AsyncClient, workspace: str, person: AsyncClient, role: str) -> None:
+    """Invite someone to a workspace and accept for them."""
+    email = (await person.get("/users/me")).json()["email"]
+    body = {"email": email, "role": role}
+    invitation = await owner.post(f"/workspaces/{workspace}/invitations", json=body)
+    assert invitation.status_code == 201, invitation.text
+    accepted = await person.post(f"/invitations/{invitation.json()['id']}/accept")
+    assert accepted.status_code == 200, accepted.text

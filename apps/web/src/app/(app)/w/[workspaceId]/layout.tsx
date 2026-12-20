@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/features/auth/server";
+import { favoritesKey, levelKey } from "@/features/pages";
+import { getSidebarPages } from "@/features/pages/server";
 import { AppShell, SIDEBAR_COOKIE } from "@/features/shell";
 import { getWorkspaces } from "@/features/workspaces/server";
 import {
@@ -32,7 +34,9 @@ export default async function WorkspaceLayout({
   const user = await requireUser();
   const workspace = (await findWorkspace((await params).workspaceId)) ?? notFound();
 
-  // What the hooks useCurrentUser and useWorkspace read.
+  const { topLevel, favorites } = await getSidebarPages(workspace.id);
+
+  // What the hooks useCurrentUser and useWorkspace and the sidebar read.
   const queryClient = getQueryClient();
   queryClient.setQueryData(getCurrentUserQueryKey(), user);
   queryClient.setQueryData(listWorkspacesQueryKey(), await getWorkspaces());
@@ -40,6 +44,8 @@ export default async function WorkspaceLayout({
     getWorkspaceQueryKey({ path: { workspace_id: workspace.id } }),
     workspace,
   );
+  queryClient.setQueryData(levelKey(workspace.id, null), topLevel);
+  queryClient.setQueryData(favoritesKey(workspace.id), favorites);
   const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== "closed";
 
   return (

@@ -12,13 +12,16 @@ from app.core.worker import close_worker
 
 settings = get_settings()
 celery = create_celery(settings)
-celery.autodiscover_tasks(["app.modules.auth", "app.modules.sessions", "app.modules.workspaces"])
+celery.autodiscover_tasks(
+    ["app.modules.auth", "app.modules.pages", "app.modules.sessions", "app.modules.workspaces"]
+)
 celery.conf.beat_schedule = {
     name: {"task": name, "schedule": schedule, "options": {"queue": QueueName.MAINTENANCE.value}}
     for name, schedule in {
         "auth.delete_ended_tokens": crontab(minute="10", hour="*"),
         "sessions.delete_ended": crontab(minute="20", hour="*"),
         "workspaces.delete_trashed": crontab(minute="30", hour="3"),
+        "pages.delete_trashed": crontab(minute="40", hour="3"),
     }.items()
 }
 

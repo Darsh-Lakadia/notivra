@@ -10,6 +10,7 @@ from app.core.db import Base
 # Every module with tables, so that autogenerate and `alembic check` see them.
 from app.modules.audit import models as audit_models  # noqa: F401
 from app.modules.auth import models as auth_models  # noqa: F401
+from app.modules.pages import models as page_models  # noqa: F401
 from app.modules.sessions import models as session_models  # noqa: F401
 from app.modules.users import models as user_models  # noqa: F401
 from app.modules.workspaces import models as workspace_models  # noqa: F401

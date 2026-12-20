@@ -1,0 +1,431 @@
+import uuid
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from datetime import datetime, timedelta
+from typing import Any
+
+from sqlalchemy import (
+    ColumnElement,
+    and_,
+    delete,
+    exists,
+    func,
+    insert,
+    literal,
+    or_,
+    select,
+    true,
+    update,
+)
+from sqlalchemy.dialects.postgresql import array
+from sqlalchemy.dialects.postgresql import insert as upsert
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased, joinedload
+
+from app.core.authz import AccessLevel, PageRule, Role
+from app.core.ids import new_id
+from app.core.pagination import PageParams, fetch_page
+from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit
+from app.modules.workspaces.models import WorkspaceMember
+
+_VISIT_INTERVAL = timedelta(minutes=1)
+
+
+class PageRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    def add(self, item: Page | Favorite) -> None:
+        self._session.add(item)
+
+    async def get(self, page_id: uuid.UUID) -> Page | None:
+        return await self._session.get(Page, page_id, options=[joinedload(Page.creator)])
+
+    async def get_workspace_id(self, page_id: uuid.UUID) -> uuid.UUID | None:
+        return await self._session.scalar(select(Page.workspace_id).where(Page.id == page_id))
+
+    async def list_summaries(self, page_ids: Collection[uuid.UUID]) -> Sequence[Page]:
+        return (await self._session.scalars(select(Page).where(Page.id.in_(page_ids)))).all()
+
+    async def load_rules(
+        self, page_ids: Collection[uuid.UUID], member: WorkspaceMember
+    ) -> dict[uuid.UUID, PageRule]:
+        """What each of these pages says about the member's access."""
+        rows = await self._session.execute(
+            select(
+                Page.id,
+                Page.inherit_permissions,
+                func.array_remove(func.array_agg(PagePermission.access_level), None),
+            )
+            .outerjoin(
+                PagePermission, and_(PagePermission.page_id == Page.id, _is_shared_with(member))
+            )
+            .where(Page.id.in_(page_ids))
+            .group_by(Page.id)
+        )
+        return {
+            page_id: PageRule(
+                inherits=inherits,
+                granted=max(
+                    map(AccessLevel, levels),
+                    key=lambda level: level.rank,
+                    default=AccessLevel.NONE,
+                ),
+            )
+            for page_id, inherits, levels in rows
+        }
+
+    async def list_children(
+        self,
+        workspace_id: uuid.UUID,
+        parent_id: uuid.UUID | None,
+        member: WorkspaceMember,
+        params: PageParams,
+    ) -> tuple[list[Page], str | None]:
+        """Pages right below a page that the member can see, or at the top of the workspace."""
+        return await fetch_page(
+            self._session,
+            select(Page).where(
+                Page.workspace_id == workspace_id,
+                Page.parent_id == parent_id,
+                _is_listed(),
+                _is_readable_child(Page, member, at_top=parent_id is None),
+            ),
+            keys=[Page.position, Page.id],
+            params=params,
+        )
+
+    async def filter_parents(
+        self, page_ids: Collection[uuid.UUID], member: WorkspaceMember
+    ) -> set[uuid.UUID]:
+        """Those of the pages that have something below them for this member."""
+        child = aliased(Page)
+        rows = await self._session.scalars(
+            select(Page.id).where(
+                Page.id.in_(page_ids),
+                exists().where(
+                    child.parent_id == Page.id,
+                    child.deleted_at.is_(None),
+                    child.archived_at.is_(None),
+                    _is_readable_child(child, member, at_top=False),
+                ),
+            )
+        )
+        return set(rows)
+
+    async def get_position(
+        self, workspace_id: uuid.UUID, parent_id: uuid.UUID | None, page_id: uuid.UUID
+    ) -> str | None:
+        return await self._session.scalar(
+            select(Page.position).where(
+                Page.id == page_id, Page.workspace_id == workspace_id, Page.parent_id == parent_id
+            )
+        )
+
+    async def get_neighbor_position(
+        self, workspace_id: uuid.UUID, parent_id: uuid.UUID | None, after: str | None
+    ) -> str | None:
+        """The first position after `after`. It can belong to a page in the trash or archive."""
+        return await self._session.scalar(
+            select(Page.position)
+            .where(
+                Page.workspace_id == workspace_id,
+                Page.parent_id == parent_id,
+                Page.position > after if after is not None else true(),
+            )
+            .order_by(Page.position)
+            .limit(1)
+        )
+
+    async def get_last_position(
+        self, workspace_id: uuid.UUID, parent_id: uuid.UUID | None
+    ) -> str | None:
+        return await self._session.scalar(
+            select(Page.position)
+            .where(Page.workspace_id == workspace_id, Page.parent_id == parent_id)
+            .order_by(Page.position.desc())
+            .limit(1)
+        )
+
+    async def move_subtree(self, page: Page, new_parent_path: Sequence[uuid.UUID]) -> None:
+        """Replace the part of every path that lies above the page."""
+        # PostgreSQL counts from 1, and SQLAlchemy needs to be told where the slice ends.
+        kept = Page.path[len(page.path) : func.cardinality(Page.path)]
+        await self._session.execute(
+            update(Page)
+            .where(_is_below(page.id))
+            .values(path=func.array_cat(literal(list(new_parent_path), Page.path.type), kept))
+            .execution_options(synchronize_session=False)
+        )
+        await self._session.refresh(page, ["path"])
+
+    async def trash(self, page_id: uuid.UUID, now: datetime) -> None:
+        """Pages below that are in the trash already keep their own entry there."""
+        await self._session.execute(
+            update(Page)
+            .where(_is_below(page_id), Page.deleted_at.is_(None))
+            .values(deleted_at=now, trash_root_id=page_id)
+            .execution_options(synchronize_session=False)
+        )
+
+    async def restore(self, page_id: uuid.UUID) -> None:
+        await self._session.execute(
+            update(Page)
+            .where(Page.trash_root_id == page_id)
+            .values(deleted_at=None, trash_root_id=None)
+            .execution_options(synchronize_session=False)
+        )
+
+    async def delete_subtree(self, page_id: uuid.UUID) -> None:
+        # In one statement. A cascade from the top would go down one nested trigger per level.
+        await self._session.execute(
+            delete(Page).where(_is_below(page_id)).execution_options(synchronize_session=False)
+        )
+
+    async def delete_trashed(self, before: datetime) -> None:
+        root = aliased(Page)
+        old = (
+            select(Page.id)
+            .join(root, Page.path.contains(array([root.id])))
+            .where(root.trash_root_id == root.id, root.deleted_at < before)
+        )
+        await self._session.execute(
+            delete(Page).where(Page.id.in_(old)).execution_options(synchronize_session=False)
+        )
+
+    async def list_trash(
+        self, member: WorkspaceMember, search: str | None, params: PageParams
+    ) -> tuple[list[Page], str | None]:
+        return await fetch_page(
+            self._session,
+            select(Page).where(
+                Page.workspace_id == member.workspace_id,
+                Page.trash_root_id == Page.id,
+                _matches(search),
+                _is_readable(member),
+            ),
+            keys=[Page.deleted_at, Page.id],
+            params=params,
+            descending=True,
+        )
+
+    async def list_archive(
+        self, member: WorkspaceMember, search: str | None, params: PageParams
+    ) -> tuple[list[Page], str | None]:
+        return await fetch_page(
+            self._session,
+            select(Page).where(
+                Page.workspace_id == member.workspace_id,
+                Page.archived_at.is_not(None),
+                Page.deleted_at.is_(None),
+                _matches(search),
+                _is_readable(member),
+            ),
+            keys=[Page.archived_at, Page.id],
+            params=params,
+            descending=True,
+        )
+
+    async def list_outside(
+        self, page: Page, member: WorkspaceMember, search: str | None, limit: int
+    ) -> Sequence[Page]:
+        """Pages that are not below this one, the latest changed first."""
+        result = await self._session.scalars(
+            select(Page)
+            .where(
+                Page.workspace_id == page.workspace_id,
+                ~_is_below(page.id),
+                _is_listed(),
+                _matches(search),
+                _is_readable(member),
+            )
+            .order_by(Page.updated_at.desc(), Page.id)
+            .limit(limit)
+        )
+        return result.all()
+
+    async def list_subtree(
+        self, page_id: uuid.UUID, member: WorkspaceMember, limit: int
+    ) -> Sequence[Page]:
+        """The page and all pages below it that are listed in the sidebar. Parents come first."""
+        result = await self._session.scalars(
+            select(Page)
+            .where(_is_below(page_id), or_(Page.id == page_id, _is_listed()), _is_readable(member))
+            .order_by(func.cardinality(Page.path))
+            .limit(limit)
+        )
+        return result.all()
+
+    async def list_permissions(self, page_ids: Iterable[uuid.UUID]) -> Sequence[PagePermission]:
+        result = await self._session.scalars(
+            select(PagePermission).where(PagePermission.page_id.in_(page_ids))
+        )
+        return result.all()
+
+    async def grant(self, page: Page, user_id: uuid.UUID, access: AccessLevel) -> None:
+        """Share a page with one person, or change what was shared with them before."""
+        statement = upsert(PagePermission).values(
+            id=new_id(),
+            workspace_id=page.workspace_id,
+            page_id=page.id,
+            user_id=user_id,
+            access_level=access,
+        )
+        await self._session.execute(
+            statement.on_conflict_do_update(
+                index_elements=[PagePermission.page_id, PagePermission.user_id],
+                set_={"access_level": access},
+            )
+        )
+
+    async def insert_all(
+        self, pages: Sequence[Mapping[str, Any]], permissions: Sequence[Mapping[str, Any]]
+    ) -> None:
+        await self._session.execute(insert(Page), pages)
+        if permissions:
+            await self._session.execute(insert(PagePermission), permissions)
+
+    # --- What one person keeps about pages ---
+
+    async def get_favorite(self, user_id: uuid.UUID, page_id: uuid.UUID) -> Favorite | None:
+        return await self._session.get(Favorite, (user_id, page_id))
+
+    async def remove_favorite(self, user_id: uuid.UUID, page_id: uuid.UUID) -> None:
+        await self._session.execute(
+            delete(Favorite).where(Favorite.user_id == user_id, Favorite.page_id == page_id)
+        )
+
+    async def list_favorites(
+        self, member: WorkspaceMember, params: PageParams
+    ) -> tuple[list[Favorite], str | None]:
+        return await fetch_page(
+            self._session,
+            select(Favorite)
+            .join(Favorite.page)
+            .where(_owned_by(Favorite, member), Page.deleted_at.is_(None), _is_readable(member))
+            .options(joinedload(Favorite.page)),
+            keys=[Favorite.position, Favorite.page_id],
+            params=params,
+        )
+
+    async def get_last_favorite_position(self, member: WorkspaceMember) -> str | None:
+        return await self._session.scalar(
+            select(Favorite.position)
+            .where(_owned_by(Favorite, member))
+            .order_by(Favorite.position.desc())
+            .limit(1)
+        )
+
+    async def get_neighbor_favorite_position(
+        self, member: WorkspaceMember, after: str | None
+    ) -> str | None:
+        return await self._session.scalar(
+            select(Favorite.position)
+            .where(
+                _owned_by(Favorite, member),
+                Favorite.position > after if after is not None else true(),
+            )
+            .order_by(Favorite.position)
+            .limit(1)
+        )
+
+    async def record_visit(self, member: WorkspaceMember, page_id: uuid.UUID) -> None:
+        """At most one write per minute, however often the page is opened."""
+        statement = upsert(PageVisit).values(
+            user_id=member.user_id, page_id=page_id, workspace_id=member.workspace_id
+        )
+        await self._session.execute(
+            statement.on_conflict_do_update(
+                index_elements=[PageVisit.user_id, PageVisit.page_id],
+                set_={"visited_at": func.now()},
+                where=PageVisit.visited_at < func.now() - _VISIT_INTERVAL,
+            )
+        )
+
+    async def list_recent(
+        self, member: WorkspaceMember, params: PageParams
+    ) -> tuple[list[PageVisit], str | None]:
+        return await fetch_page(
+            self._session,
+            select(PageVisit)
+            .join(PageVisit.page)
+            .where(_owned_by(PageVisit, member), Page.deleted_at.is_(None), _is_readable(member))
+            .options(joinedload(PageVisit.page)),
+            keys=[PageVisit.visited_at, PageVisit.page_id],
+            params=params,
+            descending=True,
+        )
+
+
+def _owned_by(
+    model: type[Favorite] | type[PageVisit], member: WorkspaceMember
+) -> ColumnElement[bool]:
+    return and_(model.workspace_id == member.workspace_id, model.user_id == member.user_id)
+
+
+def _matches(search: str | None) -> ColumnElement[bool]:
+    return Page.title.icontains(search, autoescape=True) if search else true()
+
+
+def _is_below(page_id: uuid.UUID) -> ColumnElement[bool]:
+    """The page itself counts too."""
+    return Page.path.contains([page_id])
+
+
+def _is_listed() -> ColumnElement[bool]:
+    return and_(Page.deleted_at.is_(None), Page.archived_at.is_(None))
+
+
+# --- The rules of app/core/authz.py as SQL conditions, for lists ---
+
+
+def _is_manager(member: WorkspaceMember) -> bool:
+    return member.role in (Role.OWNER, Role.ADMIN)
+
+
+def _is_shared_with(member: WorkspaceMember) -> ColumnElement[bool]:
+    to_member = PagePermission.user_id == member.user_id
+    if member.role == Role.GUEST:
+        return to_member
+    return or_(to_member, PagePermission.user_id.is_(None))
+
+
+def _is_readable_child(
+    child: type[Page], member: WorkspaceMember, *, at_top: bool
+) -> ColumnElement[bool]:
+    """For pages whose parent the member can see, which makes the answer simple."""
+    if _is_manager(member):
+        return true()
+    shared = exists().where(PagePermission.page_id == child.id, _is_shared_with(member))
+    if at_top and member.role == Role.GUEST:
+        return shared
+    return or_(child.inherit_permissions, shared)
+
+
+def _is_readable(member: WorkspaceMember) -> ColumnElement[bool]:
+    """For any page of the workspace."""
+    if _is_manager(member):
+        return true()
+    source, blocker, boundary = aliased(Page), aliased(Page), aliased(Page)
+    stopped = (
+        exists()
+        .where(
+            blocker.id == func.any(Page.path),
+            blocker.inherit_permissions.is_(False),
+            func.cardinality(blocker.path) > func.cardinality(source.path),
+        )
+        # Without this, the innermost query would look at all pages instead of this one.
+        .correlate_except(blocker)
+    )
+    # Shared on the page or above it, and no page in between stops the inheritance.
+    shared = exists().where(
+        PagePermission.page_id == source.id,
+        _is_shared_with(member),
+        source.id == func.any(Page.path),
+        ~stopped,
+    )
+    if member.role == Role.GUEST:
+        return shared
+    restricted = exists().where(
+        boundary.id == func.any(Page.path), boundary.inherit_permissions.is_(False)
+    )
+    return or_(~restricted, shared)

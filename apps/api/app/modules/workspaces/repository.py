@@ -70,9 +70,10 @@ class WorkspaceRepository:
         )
 
     async def lock(self, workspace_id: uuid.UUID) -> None:
-        """Make other changes to the members wait until this transaction ends."""
+        """Make other changes to the members or the page tree wait until this transaction ends."""
+        # FOR NO KEY UPDATE: new rows that refer to the workspace do not have to wait.
         await self._session.execute(
-            select(Workspace.id).where(Workspace.id == workspace_id).with_for_update()
+            select(Workspace.id).where(Workspace.id == workspace_id).with_for_update(key_share=True)
         )
 
     async def get_member(

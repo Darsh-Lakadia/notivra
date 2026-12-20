@@ -28,7 +28,6 @@
 
 | Extension | Purpose |
 |---|---|
-| `ltree` | Materialized page paths |
 | `pg_trgm` | Fuzzy title search and suggestions |
 | `btree_gin` | Composite GIN `(workspace_id, title gin_trgm_ops)` |
 | `unaccent` | Accent-insensitive search, through an immutable wrapper function |
@@ -159,47 +158,42 @@ Indexes: unique `(workspace_id, email) WHERE closed_at IS NULL`, and `(email)` f
 **`pages`**
 | Column | Type | Notes |
 |---|---|---|
-| id | uuid PK | |
-| workspace_id | uuid FK NOT NULL | |
-| parent_id | uuid FK → pages | NULL = workspace root level |
-| path | ltree NOT NULL | Ancestor IDs plus self, as hex labels |
+| id | uuid PK | Chosen by the client, so a repeated request does not create a second page |
+| workspace_id | uuid FK → workspaces ON DELETE CASCADE | |
+| parent_id | uuid FK → pages ON DELETE CASCADE | NULL = top of the workspace |
+| path | uuid[] NOT NULL | IDs of all pages above, from the top, then its own. `CHECK` that the last one is `id` |
 | position | text COLLATE "C" NOT NULL | Fractional index among siblings |
-| kind | text CHECK IN ('page','database','database_row') | |
-| title | text NOT NULL DEFAULT '' | Mirror of the Y.Doc title, ≤ 2,000 chars |
-| icon | text | Emoji or object key |
-| cover_file_id | uuid FK → files | |
-| cover_offset | real | Vertical crop position |
+| title | text NOT NULL DEFAULT '' | ≤ 2,000 characters |
+| icon | text | An emoji |
 | inherit_permissions | boolean NOT NULL DEFAULT true | false = permission boundary |
-| is_full_width, is_locked | boolean | Display settings |
-| created_by, updated_by | uuid FK → users | |
+| created_by | uuid FK → users ON DELETE SET NULL | |
 | created_at, updated_at | timestamptz | |
-| archived_at | timestamptz | Hidden from the tree, still searchable with a filter |
-| deleted_at, deleted_by | timestamptz, uuid | Trash |
-| trash_root_id | uuid | Root of the trashed subtree this row belongs to |
-| version | integer | |
+| archived_at | timestamptz | Left out of the tree, with everything below it |
+| deleted_at | timestamptz | In the trash |
+| trash_root_id | uuid | The page that was deleted, for every page that went with it. Set exactly when `deleted_at` is |
+
+Added later: `kind` (Phase 7); cover, width and lock (Phase 6); the title index for search (Phase 8).
 
 **Indexes and the queries they serve:**
 | Index | Serves |
 |---|---|
-| `ix_pages_children (workspace_id, parent_id, position) WHERE deleted_at IS NULL AND archived_at IS NULL` | Sidebar children, the has-children `EXISTS` check |
-| `ix_pages_path GIST (path)` | Subtree operations (`<@`), ancestor lookups (`@>`) |
-| `ix_pages_title_trgm GIN (workspace_id, title gin_trgm_ops)` | Title suggestions |
-| `ix_pages_trash (workspace_id, deleted_at DESC) WHERE deleted_at IS NOT NULL` | Trash list |
-| `ix_pages_trash_root (trash_root_id) WHERE trash_root_id IS NOT NULL` | Restore |
-| `ix_pages_updated (workspace_id, updated_at DESC)` | "Recently edited" filters |
+| `ix_pages_children (workspace_id, parent_id, position, id)` | One level of the sidebar, neighbors when moving |
+| `ix_pages_parent_id (parent_id)` | Has-children check, foreign key |
+| `ix_pages_path GIN (path)` | Everything below a page |
+| `ix_pages_trash (workspace_id, deleted_at) WHERE trash_root_id = id` | Trash list |
+| `ix_pages_trash_root_id (trash_root_id) WHERE trash_root_id IS NOT NULL` | Restore |
+| `ix_pages_archive (workspace_id, archived_at) WHERE archived_at IS NOT NULL` | Archive list |
 
 **`page_permissions`**
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
-| workspace_id | uuid FK | |
+| workspace_id | uuid FK → workspaces ON DELETE CASCADE | |
 | page_id | uuid FK → pages ON DELETE CASCADE | |
-| principal_type | text CHECK IN ('user','workspace') | 'workspace' = all members |
-| principal_id | uuid | user_id; NULL when principal_type = 'workspace' |
-| access_level | text CHECK IN ('full_access','can_edit','can_comment','can_view','none') | |
-| created_by, created_at | | |
+| user_id | uuid | NULL = all members, without guests |
+| access_level | text CHECK IN ('can_view','can_comment','can_edit','full_access') | |
 
-Indexes: unique `(page_id, principal_type, COALESCE(principal_id, '00000000-0000-0000-0000-000000000000'))`; `(workspace_id, principal_id)`, which lists the pages shared with a user.
+Unique `(page_id, user_id)` with `NULLS NOT DISTINCT`; index `(workspace_id, user_id)`. The pair `(workspace_id, user_id)` refers to `workspace_members`, so access ends with the membership.
 
 **`share_links`**
 | Column | Type | Notes |
@@ -213,9 +207,11 @@ Indexes: unique `(page_id, principal_type, COALESCE(principal_id, '00000000-0000
 | expires_at, revoked_at, created_at | timestamptz | |
 | created_by | uuid FK → users | |
 
-**`favorites`**: PK `(user_id, page_id)`. Columns: `workspace_id`, `position text COLLATE "C"`, `created_at`. Index `(user_id, workspace_id, position)`.
+**`favorites`**: PK `(user_id, page_id)`. Columns: `workspace_id`, `position text COLLATE "C"`. Index `(workspace_id, user_id, position)`.
 
-**`page_visits`**: PK `(user_id, page_id)`. Columns: `workspace_id`, `visited_at`. It is an upsert, written at most once per minute per user and page (throttled in Valkey). Index `(user_id, workspace_id, visited_at DESC)`.
+**`page_visits`**: PK `(user_id, page_id)`. Columns: `workspace_id`, `visited_at`. An upsert that changes the row at most once per minute. Index `(workspace_id, user_id, visited_at)`.
+
+Both refer to `workspace_members` like `page_permissions`.
 
 ### 3.4 Documents and history
 

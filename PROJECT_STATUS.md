@@ -1,9 +1,9 @@
 # Project Status
 
 **Last updated:** 2026-12-20
-**Current phase:** Phase 4 IN PROGRESS
-**Current milestone:** M4.1 to M4.4 done. M4.5 waits for a host, so Phase 5 is next
-**Branch:** `feat/phase-4-accounts-workspaces`
+**Current phase:** Phase 5 COMPLETED, Phase 6 next
+**Current milestone:** M5.1 to M5.4 done. M4.5 waits for a host
+**Branch:** `feat/phase-5-pages`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -16,7 +16,7 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 2 | Development roadmap | COMPLETED | [ROADMAP.md](docs/ROADMAP.md) |
 | 3 | Project foundation (+ Spike S1) | COMPLETED | Merged 2026-12-19. [Report](docs/reports/phase-3-report.pdf) |
 | 4 | Authentication, workspaces, authorization, staging | IN PROGRESS | M4.5 (staging) needs a hosting decision |
-| 5 | Page management | NOT STARTED | |
+| 5 | Page management | COMPLETED | [Report](docs/reports/phase-5-report.pdf) |
 | 6 | Editor, realtime documents, core files | NOT STARTED | |
 | 7 | Databases | NOT STARTED | |
 | 8 | Search and files completion | NOT STARTED | |
@@ -25,6 +25,15 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 11 | Performance and security | NOT STARTED | |
 | 12 | Production deployment | NOT STARTED | |
 
+## Phase 5 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M5.1 Page hierarchy core | COMPLETED | |
+| M5.2 Sidebar tree | COMPLETED | Changes by other people appear after a refetch. Live updates come in Phase 9 |
+| M5.3 Trash, archive, duplicate | COMPLETED | |
+| M5.4 Favorites, recent pages, icons, breadcrumbs | COMPLETED | Image icons and covers come with M6.5 |
+
 ## Phase 4 milestones
 
 | Milestone | Status | Open point |
@@ -32,7 +41,7 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | M4.1 Registration, verification, login | COMPLETED | |
 | M4.2 Password reset, profile, account, devices | COMPLETED | Avatar upload comes with file storage (M6.5) |
 | M4.3 Workspaces and membership | COMPLETED | |
-| M4.4 Authorization engine | COMPLETED | Page access is added in M5.1 |
+| M4.4 Authorization engine | COMPLETED | |
 | M4.5 Staging deployment | BLOCKED | Hosting decision |
 
 Known security gaps are listed in the [security guide](docs/SECURITY_GUIDE.md#known-gaps).
@@ -48,20 +57,21 @@ Known security gaps are listed in the [security guide](docs/SECURITY_GUIDE.md#kn
 | M3.5 CI pipeline | COMPLETED | Passes on GitHub. Not tried: that a broken pull request fails the right job |
 | M3.6 Spike S1 | COMPLETED | Typing target relaxed by the owner ([report](docs/reports/spike-s1.md)) |
 
-Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-4).
+Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-5).
 
 ## Features
 
-- **Completed:** AUTH-01 to 08 (accounts, sessions, devices) except avatar upload, and WS-01 to 06 (workspaces, members, invitations).
+- **Completed:** AUTH-01 to 08 (accounts, sessions, devices) except avatar upload, WS-01 to 06 (workspaces, members, invitations), and PG-01 to 10 (pages) except image icons and covers.
 - **Pending:** every other feature in [REQUIREMENTS.md §3](docs/REQUIREMENTS.md#3-functional-requirements), scheduled in [ROADMAP.md](docs/ROADMAP.md).
 
 ## Test results
 
 | Suite | Result |
 |---|---|
-| API (pytest, real PostgreSQL and Valkey) | 207 passed |
-| Web (Vitest) | 41 passed |
-| End to end (Playwright on the Compose stack) | 12 passed |
+| API (pytest, real PostgreSQL and Valkey) | 361 passed |
+| Web (Vitest) | 71 passed |
+| End to end (Playwright on the Compose stack) | 17 passed |
+| Sidebar level with 20,000 pages (NFR-PERF-02, target 100 ms) | 4 to 12 ms median, 80 ms at most |
 | Types, lint, import rules, licenses, vulnerabilities | Clean |
 | Lighthouse (production image, Phase 3) | Performance 99–100, other categories 100 |
 
@@ -73,7 +83,7 @@ None.
 
 See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018). Highlights:
 - Yjs CRDT for documents (ADR-0004), with a Python realtime gateway, validated by Spike S1 (ADR-0005).
-- `ltree` + fractional indexing for the page tree (ADR-0006). Typed value table for databases (ADR-0007).
+- Materialized paths (`uuid[]`) + fractional indexing for the page tree (ADR-0006). Typed value table for databases (ADR-0007).
 - Opaque server-side sessions (ADR-0009). RBAC + inherited page ACL (ADR-0010).
 - Valkey, SeaweedFS and pdfplumber instead of AGPL or archived alternatives (ADR-0014).
 
@@ -87,5 +97,5 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 
 ## Next actions
 
-1. Start **Phase 5** (pages).
+1. Start **Phase 6** (editor, realtime documents, files).
 2. Owner chooses a host for M4.5.

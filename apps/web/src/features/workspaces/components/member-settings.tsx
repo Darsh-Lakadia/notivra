@@ -3,6 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { LoadMore } from "@/components/shared/load-more";
 import { SettingGroup } from "@/components/shared/setting";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -127,23 +128,5 @@ function InvitationList() {
       </ul>
       <LoadMore query={invitations} />
     </SettingGroup>
-  );
-}
-
-interface LoadMoreProps {
-  query: { hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage: () => unknown };
-}
-
-function LoadMore({ query }: LoadMoreProps) {
-  if (!query.hasNextPage) return null;
-  return (
-    <Button
-      variant="ghost"
-      className="self-start"
-      disabled={query.isFetchingNextPage}
-      onClick={() => query.fetchNextPage()}
-    >
-      Show more
-    </Button>
   );
 }
