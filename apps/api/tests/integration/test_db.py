@@ -12,7 +12,7 @@ from sqlalchemy import ForeignKey, MetaData, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.core.config import Settings
-from app.core.db import Database, SessionDep
+from app.core.db import Database, SessionDep, after_commit
 from app.core.errors import Conflict
 from app.core.ids import new_id
 from app.core.pagination import CursorPage, PageParams, fetch_page
@@ -86,6 +86,30 @@ async def test_success_commits(client: AsyncClient, database: Database) -> None:
 async def test_domain_error_rolls_back(client: AsyncClient, database: Database) -> None:
     assert (await client.post("/items/conflict")).status_code == 409
     assert await _count(database) == 0
+
+
+@pytest.mark.parametrize("fails", [False, True])
+async def test_follow_up_work_runs_only_after_a_commit(database: Database, *, fails: bool) -> None:
+    visible: list[int] = []
+
+    async def look() -> None:
+        visible.append(await _count(database))
+
+    async def work() -> None:
+        async with database.unit_of_work() as session:
+            session.add(Item(rank=1))
+            after_commit(session, look)
+            assert visible == []
+            if fails:
+                raise Conflict
+
+    if fails:
+        with pytest.raises(Conflict):
+            await work()
+    else:
+        await work()
+
+    assert visible == ([] if fails else [1])
 
 
 async def test_failed_commit_is_never_reported_as_success(

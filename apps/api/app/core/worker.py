@@ -1,12 +1,16 @@
-"""Runs async code inside synchronous Celery tasks."""
+"""What a Celery worker process shares between its tasks."""
 
 import asyncio
 from collections.abc import Coroutine
+from functools import lru_cache
 from typing import Any
+
+from app.core.config import get_settings
+from app.core.db import Database
 
 
 class AsyncBridge:
-    """One event loop per worker process.
+    """Runs async code inside synchronous tasks, on one event loop per worker process.
 
     Connection pools are tied to the loop that created them, so `asyncio.run` per task would
     break them. A worker process runs one task at a time, so one loop is enough.
@@ -37,3 +41,16 @@ class AsyncBridge:
 
 # The instance that tasks use: `bridge.run(service.do_work())`.
 bridge = AsyncBridge()
+
+
+@lru_cache(maxsize=1)
+def get_worker_database() -> Database:
+    """Created on first use, which is after Celery has forked its worker processes."""
+    return Database(get_settings())
+
+
+def close_worker() -> None:
+    if get_worker_database.cache_info().currsize:
+        bridge.run(get_worker_database().dispose())
+        get_worker_database.cache_clear()
+    bridge.close()

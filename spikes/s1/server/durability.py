@@ -16,7 +16,7 @@ from pycrdt import Array, Doc, merge_updates
 
 GATEWAY = "s1-gateway"
 URL = "ws://127.0.0.1:58100/ws/doc/"
-DATABASE = "postgresql://app:app@127.0.0.1:55432/spike"
+DATABASE = "postgresql://app:app@127.0.0.1:15432/spike"
 
 
 def docker(*arguments: str) -> None:

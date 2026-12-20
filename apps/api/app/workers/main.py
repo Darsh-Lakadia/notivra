@@ -4,13 +4,14 @@ from typing import Any
 
 from celery.signals import setup_logging, worker_process_shutdown
 
+from app.core.celery import create_celery
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.workers.bridge import bridge
-from app.workers.celery_app import create_celery
+from app.core.worker import close_worker
 
 settings = get_settings()
 celery = create_celery(settings)
+celery.autodiscover_tasks(["app.modules.auth"])
 
 
 # Connecting to this signal also stops Celery from installing its own log handlers.
@@ -20,5 +21,5 @@ def _configure_logging(**_: Any) -> None:
 
 
 @worker_process_shutdown.connect
-def _close_bridge(**_: Any) -> None:
-    bridge.close()
+def _close_worker(**_: Any) -> None:
+    close_worker()

@@ -8,9 +8,11 @@ from app.main import create_app
 from tests.conftest import UNREACHABLE
 
 
-@pytest.mark.parametrize("missing", ["environment", "database_url", "valkey_url"])
+@pytest.mark.parametrize(
+    "missing",
+    ["environment", "database_url", "valkey_url", "web_base_url", "email_from", "smtp_host"],
+)
 def test_required_settings_have_no_default(missing: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(Settings.model_config, "env_file", None)
     for name in UNREACHABLE:
         monkeypatch.delenv(name.upper(), raising=False)
         if name != missing:
@@ -35,8 +37,30 @@ def test_invalid_settings_are_rejected(override: dict[str, Any]) -> None:
         Settings.model_validate(UNREACHABLE | override)
 
 
+DEPLOYED = UNREACHABLE | {
+    "environment": Environment.PRODUCTION,
+    "web_base_url": "https://app.example.com",
+}
+
+
+@pytest.mark.parametrize("environment", [Environment.STAGING, Environment.PRODUCTION])
+@pytest.mark.parametrize(
+    "insecure",
+    [
+        {"web_base_url": "http://app.example.com"},
+        {"smtp_security": "none"},
+        {"rate_limits_enabled": False},
+    ],
+)
+def test_deployments_must_be_secure(environment: Environment, insecure: dict[str, Any]) -> None:
+    Settings.model_validate(DEPLOYED | {"environment": environment})
+
+    with pytest.raises(ValidationError, match=next(iter(insecure))):
+        Settings.model_validate(DEPLOYED | {"environment": environment} | insecure)
+
+
 def test_api_docs_are_hidden_in_production() -> None:
-    production = Settings.model_validate(UNREACHABLE | {"environment": Environment.PRODUCTION})
+    production = Settings.model_validate(DEPLOYED)
 
     app = create_app(production)
 

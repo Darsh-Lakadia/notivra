@@ -187,6 +187,13 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 - **Acceptance:** register, log in and create a workspace from a **phone on mobile data** and from another network over HTTPS.
 - **Risks:** the decision is blocked until you pick a host. Development continues locally in the meantime.
 
+### Changes made during Phase 4
+
+| Planned | Now | Why |
+|---|---|---|
+| All columns of `users`, `user_sessions` and `auth_tokens` (M4.1) | Only those in use. `avatar_key`, `locale`, `timezone`, `is_active`, `deleted_at`, `device_label`, `payload` and the other token purposes come with M4.2 | Nothing reads them yet |
+| Append-only `audit_logs` enforced by the database (M4.1) | Moved to M4.5 | It needs a separate database role, which is set up with the deployment |
+
 **Phase 4 report:** `docs/reports/phase-4-report.pdf`.
 
 ---

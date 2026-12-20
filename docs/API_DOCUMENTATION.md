@@ -8,8 +8,16 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 |---|---|
 | `GET /api/healthz` | The process runs. Checks no dependencies |
 | `GET /api/readyz` | PostgreSQL and Valkey answer. `503` if one doesn't |
+| `POST /api/v1/auth/register` | Create an account and send the verification email. Always `202` |
+| `POST /api/v1/auth/verify-email` | Verify the address with the token from the email |
+| `POST /api/v1/auth/resend-verification` | Send the email again. Always `202` |
+| `POST /api/v1/auth/login` | Start a session: sets the `sid` and `csrf` cookies |
+| `POST /api/v1/auth/logout` | End the session |
+| `GET /api/v1/auth/me` | The signed-in user |
 
-Product endpoints start in Phase 4, under `/api/v1`.
+## Authentication
+
+The session is in the `sid` cookie. Requests that change something also need an `Origin` (or `Referer`) header with the web app's address and, with a session, the value of the `csrf` cookie in `X-CSRF-Token`. The web client does this by itself. The reasons are in the [security guide](SECURITY_GUIDE.md).
 
 ## Errors
 
@@ -38,7 +46,9 @@ Clients decide by `code`, never by the text. Rejected values are left out, becau
 | 409 | `conflict` |
 | 412 | `version_mismatch` (`If-Match` didn't match) |
 | 422 | `validation_failed` |
-| 429 | `rate_limited` |
+| 429 | `rate_limited` (`Retry-After` says how many seconds to wait) |
+
+Authentication adds `invalid_credentials` (401), `email_not_verified` (403), `csrf_failed` (403) and `invalid_token` (422).
 
 ## Collections
 

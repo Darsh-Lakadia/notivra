@@ -8,10 +8,18 @@ import type { CreateClientConfig } from "./generated/client.gen";
 export const createClientConfig: CreateClientConfig = (config) => ({
   ...config,
   baseUrl: "",
-  fetch: typeof window === "undefined" ? fetchFromServer : undefined,
+  fetch: typeof window === "undefined" ? fetchFromServer : fetchFromBrowser,
 });
 
 const fetchFromServer: typeof fetch = (input, init) => {
   if (typeof input !== "string") throw new TypeError("The generated client passes URL strings.");
   return fetch(new URL(input, process.env.API_INTERNAL_URL), init);
+};
+
+/** Proves to the API that the request comes from this app: other sites cannot read the cookie. */
+const fetchFromBrowser: typeof fetch = (input, init) => {
+  const token = /(?:^|; )csrf=([^;]+)/.exec(document.cookie)?.[1];
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("X-CSRF-Token", token);
+  return fetch(input, { ...init, headers });
 };

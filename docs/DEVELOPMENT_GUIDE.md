@@ -18,12 +18,12 @@ pnpm dev                           # the whole stack, with live reload
 |---|---|
 | Web app | http://localhost:3000 (system check: `/status`) |
 | API | http://localhost:8000/api/healthz, docs at `/api/docs` |
-| Email inbox (Mailpit) | http://localhost:58025 |
-| PostgreSQL | `localhost:55432`, user, password and database `app` |
-| Valkey | `localhost:56379` |
-| Object storage (S3) | http://localhost:58333 |
+| Email inbox (Mailpit) | http://localhost:18025 |
+| PostgreSQL | `localhost:15432`, user, password and database `app` |
+| Valkey | `localhost:16379` |
+| Object storage (S3) | http://localhost:18333 |
 
-Ports are open on this machine only. To delete all local data: `docker compose -f infra/compose/compose.dev.yaml down --volumes`.
+Ports are open on this machine only. They stay below 49152, because Windows reserves random blocks above it. To delete all local data: `docker compose -f infra/compose/compose.dev.yaml down --volumes`.
 
 To run one app outside Docker, copy its `.env.example` (`apps/api/.env`, `apps/web/.env.local`). Both apps refuse to start when a required variable is missing or invalid.
 
@@ -34,6 +34,7 @@ To run one app outside Docker, copy its `.env.example` (`apps/api/.env`, `apps/w
 | Regenerate the API client | `pnpm generate` (after any change to an endpoint or schema; commit the result) |
 | New migration | in `apps/api`: `uv run alembic revision --autogenerate -m "add pages"` |
 | Apply migrations | in `apps/api`: `uv run alembic upgrade head` (`pnpm dev` does this at startup) |
+| Create a local account | in `apps/api`: `uv run python -m scripts.seed` (prints the login; needs `.env`) |
 | Add a UI primitive | in `apps/web`: `pnpm dlx shadcn@latest add dialog` |
 | Web checks | `pnpm web lint`, `typecheck`, `format:check` |
 | API checks | in `apps/api`: `uv run ruff check .`, `uv run mypy`, `uv run lint-imports` |
@@ -44,10 +45,10 @@ Tests are described in [TESTING_GUIDE.md](TESTING_GUIDE.md).
 
 The full rules are in [SYSTEM_ARCHITECTURE §4](SYSTEM_ARCHITECTURE.md#4-repository-structure). ESLint and import-linter enforce them.
 
-- **Web:** `src/app` contains routing only. A feature lives in `src/features/<name>` and is imported through its `index.ts`. Features don't import each other's internals.
+- **Web:** `src/app` contains routing only. A feature lives in `src/features/<name>` and is imported through its `index.ts`, or `server.ts` for server-only code. Features don't import each other's internals.
 - **API:** a module is `app/modules/<name>` with router → service → repository → models. Business rules belong in services. Services raise the exceptions in `app/core/errors.py` and never build HTTP responses.
 - **Transactions:** use `SessionDep`. It commits before the response is sent, so a client is never told that a failed write succeeded.
-- **Background tasks:** Celery tasks are plain functions that run async code through the worker's bridge (`app/workers/bridge.py`).
+- **Background tasks:** start them with `Jobs.enqueue`, which waits for the commit. Celery tasks are plain functions that run async code through the worker's bridge (`app/core/worker.py`).
 - **Names:** use neutral identifiers (`app`, `@app/web`), never the product name. It is expected to change ([ADR-0016](adr/0016-brand-neutral-identifiers.md)).
 
 ## Commits

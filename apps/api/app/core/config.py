@@ -2,9 +2,18 @@
 
 from enum import StrEnum
 from functools import lru_cache
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import Field, PostgresDsn, RedisDsn, UrlConstraints
+from pydantic import (
+    EmailStr,
+    Field,
+    HttpUrl,
+    PostgresDsn,
+    RedisDsn,
+    SecretStr,
+    UrlConstraints,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AsyncPostgresDsn = Annotated[
@@ -31,8 +40,40 @@ class Settings(BaseSettings):
 
     valkey_url: RedisDsn
 
+    # The address people use in their browser. Email links point to it, and only requests from it
+    # may change data.
+    web_base_url: HttpUrl
+
+    email_from: EmailStr
+    smtp_host: str
+    smtp_port: int = 587
+    smtp_security: Literal["none", "starttls", "tls"] = "starttls"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+
+    rate_limits_enabled: bool = True
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
+
+    @model_validator(mode="after")
+    def _require_security_when_deployed(self) -> Self:
+        if self.environment in (Environment.STAGING, Environment.PRODUCTION):
+            if self.web_base_url.scheme != "https":
+                raise ValueError("web_base_url must use https")
+            if self.smtp_security == "none":
+                raise ValueError("smtp_security must not be none")
+            if not self.rate_limits_enabled:
+                raise ValueError("rate_limits_enabled must be true")
+        return self
+
+    @property
+    def web_origin(self) -> str:
+        return str(self.web_base_url).rstrip("/")
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.web_base_url.scheme == "https"
 
     @property
     def expose_api_docs(self) -> bool:

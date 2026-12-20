@@ -15,10 +15,11 @@ There are no limits in the app on how many notes, blocks or pages you create, or
 | Phase 0: Requirements analysis | COMPLETED |
 | Phase 1: System architecture | COMPLETED |
 | Phase 2: Development roadmap | COMPLETED |
-| Phase 3: Project foundation | IN REVIEW |
-| Phases 4–12 | NOT STARTED |
+| Phase 3: Project foundation | COMPLETED |
+| Phase 4: Accounts, workspaces, staging | IN PROGRESS |
+| Phases 5–12 | NOT STARTED |
 
-The foundation is in place: the web app, API, background worker, local environment and CI pipeline. It has no product features yet; accounts and workspaces come next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
+The foundation is in place: the web app, API, background worker, local environment and CI pipeline. People can register, verify their email address and log in. Password reset and workspaces come next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
 
 ---
 
@@ -231,7 +232,7 @@ The project follows OWASP guidance. It uses strong password hashing, secure cook
 | [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | API conventions and reference | Available |
 | [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md) | Local setup and conventions | Available |
 | [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md) | Test strategy and commands | Available |
-| `docs/SECURITY_GUIDE.md` | Security controls and practices | Phase 4 |
+| [`docs/SECURITY_GUIDE.md`](docs/SECURITY_GUIDE.md) | Security controls and known gaps | Available |
 | `docs/DEPLOYMENT_GUIDE.md` | Production deployment and remote access | Phase 4 |
 | `docs/BRAND_IDENTITY.md` | Name, positioning and visual direction | After the name is approved |
 

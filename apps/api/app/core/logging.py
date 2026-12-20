@@ -18,9 +18,12 @@ def redact_sensitive(_logger: WrappedLogger, _method: str, event_dict: EventDict
     return event_dict
 
 
-def _drop_color_message(_logger: WrappedLogger, _method: str, event_dict: EventDict) -> EventDict:
-    """Uvicorn attaches a second copy of each message, with terminal colour codes."""
+def _drop_library_extras(_logger: WrappedLogger, _method: str, event_dict: EventDict) -> EventDict:
+    """Uvicorn attaches a second copy of each message, with terminal colour codes. Celery attaches
+    the task's arguments, which include email addresses."""
     event_dict.pop("color_message", None)
+    if str(event_dict.get("logger", "")).startswith("celery."):
+        event_dict.pop("data", None)
     return event_dict
 
 
@@ -30,7 +33,7 @@ def configure_logging(*, level: str, json: bool) -> None:
         structlog.stdlib.add_logger_name,
         structlog.stdlib.add_log_level,
         structlog.stdlib.ExtraAdder(),
-        _drop_color_message,
+        _drop_library_extras,
         structlog.processors.TimeStamper(fmt="iso", utc=True),
         structlog.processors.StackInfoRenderer(),
         redact_sensitive,

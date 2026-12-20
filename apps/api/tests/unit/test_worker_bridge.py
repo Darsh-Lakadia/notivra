@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.workers.bridge import AsyncBridge
+from app.core.worker import AsyncBridge
 
 
 class TimeLimitExceeded(SystemExit):

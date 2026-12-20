@@ -10,6 +10,8 @@ async def running_client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     """An HTTP client for the app, with startup and shutdown executed around it."""
     async with (
         app.router.lifespan_context(app),
-        AsyncClient(transport=ASGITransport(app), base_url="http://test") as client,
+        AsyncClient(
+            transport=ASGITransport(app), base_url="http://test", headers={"Origin": "http://test"}
+        ) as client,
     ):
         yield client
