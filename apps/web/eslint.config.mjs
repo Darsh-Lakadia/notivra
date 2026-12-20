@@ -34,6 +34,16 @@ const boundaries = [
   })),
 ];
 
+// The preset tries Node's resolution first, which knows neither "@/" nor TypeScript. Asking only
+// the TypeScript resolver gives the same answers in a fraction of the time.
+const next = nextVitals.map((config) => {
+  const resolvers = Object.entries(config.settings?.["import/resolver"] ?? {});
+  if (resolvers.length === 0) return config;
+  const typescript = resolvers.filter(([name]) => name.includes("resolver-typescript"));
+  const settings = { ...config.settings, "import/resolver": Object.fromEntries(typescript) };
+  return { ...config, settings };
+});
+
 export default defineConfig(
   globalIgnores([
     ".next/**",
@@ -42,7 +52,7 @@ export default defineConfig(
     "playwright-report/**",
     "test-results/**",
   ]),
-  nextVitals,
+  next,
   nextTypescript,
   {
     files: ["**/*.{ts,tsx}"],
@@ -61,9 +71,11 @@ export default defineConfig(
     },
   },
   {
-    settings: { "import/resolver": { typescript: { project: "./tsconfig.json" } } },
+    // Files do not move during a run, so nothing has to be looked up twice.
+    settings: { "import/cache": { lifetime: Infinity } },
     rules: {
-      "import/no-cycle": "error",
+      // Following packages as well takes minutes, and they cannot import this app.
+      "import/no-cycle": ["error", { ignoreExternal: true }],
       "import/no-restricted-paths": ["error", { zones: boundaries }],
       "import/order": [
         "error",

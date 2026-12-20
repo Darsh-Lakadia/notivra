@@ -1,14 +1,6 @@
-import uuid
-from typing import Annotated
+from pydantic import BaseModel, EmailStr, Field
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
-
-from app.modules.users.models import MAX_DISPLAY_NAME
-
-Password = Annotated[str, Field(min_length=12, max_length=128)]
-DisplayName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_DISPLAY_NAME)
-]
+from app.modules.users.schemas import DisplayName, ExistingPassword, Password
 
 
 class RegisterRequest(BaseModel):
@@ -17,23 +9,34 @@ class RegisterRequest(BaseModel):
     display_name: DisplayName
 
 
-class VerifyEmailRequest(BaseModel):
+class TokenRequest(BaseModel):
+    """The token from a link in an email."""
+
     token: str = Field(min_length=1, max_length=128)
 
 
-class ResendVerificationRequest(BaseModel):
+class EmailRequest(BaseModel):
     email: EmailStr
+
+
+class ResetPasswordRequest(TokenRequest):
+    password: Password
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    # No minimum: the rules for new passwords must not lock out older accounts.
-    password: str = Field(min_length=1, max_length=128)
+    password: ExistingPassword
 
 
-class CurrentUser(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class ChangePasswordRequest(BaseModel):
+    current_password: ExistingPassword
+    new_password: Password
 
-    id: uuid.UUID
-    email: str
-    display_name: str
+
+class ChangeEmailRequest(BaseModel):
+    email: EmailStr
+    password: ExistingPassword
+
+
+class DeleteAccountRequest(BaseModel):
+    password: ExistingPassword

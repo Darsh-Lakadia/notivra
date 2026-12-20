@@ -192,6 +192,13 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 | Planned | Now | Why |
 |---|---|---|
 | All columns of `users`, `user_sessions` and `auth_tokens` (M4.1) | Only those in use. `avatar_key`, `locale`, `timezone`, `is_active`, `deleted_at`, `device_label`, `payload` and the other token purposes come with M4.2 | Nothing reads them yet |
+| `is_active`, `deleted_at` on users, `device_label`, `payload` (M4.2) | Left out. The new address has its own column, `new_email` | Nothing needs them: accounts are deleted at once, and the web app names devices |
+| `DELETE /users/me` (M4.2) | `POST /users/me/delete` | It needs the password, and a `DELETE` with a body is not reliable |
+| `GET /auth/me` (M4.1) | `GET /users/me` | One address for reading and changing the profile |
+| `POST /invitations/{token}/accept` (M4.3) | `POST /invitations/{id}/accept`, without a token | Only the invited, verified address can accept, so a forwarded email gives no access |
+| Valkey cache with a permission epoch (M4.4) | Not built | The role is one primary-key lookup. M5.1 measures page access |
+| Property-based tests with Hypothesis (M4.4) | Moved to M5.1 | Role rules have few combinations, and the matrix tests all of them. Inherited page access has many |
+| Avatar upload (M4.2) | Moved to M6.5 | It needs file storage. Initials on a color are shown until then |
 | Append-only `audit_logs` enforced by the database (M4.1) | Moved to M4.5 | It needs a separate database role, which is set up with the deployment |
 
 **Phase 4 report:** `docs/reports/phase-4-report.pdf`.

@@ -6,7 +6,8 @@ const isCI = Boolean(process.env.CI);
 export default defineConfig({
   testDir: "./tests/e2e",
   // The dev server compiles each page on its first visit.
-  timeout: 90_000,
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

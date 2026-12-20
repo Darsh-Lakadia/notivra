@@ -12,9 +12,9 @@ import { TextField } from "@/components/shared/text-field";
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { loginMutation } from "@/lib/api/generated/@tanstack/react-query.gen";
 import { getProblem } from "@/lib/api/problem";
+import { showError } from "@/lib/form-errors";
 
 import { loginSchema } from "../schemas";
-import { showError } from "../utils/form-errors";
 
 import { AuthHeading } from "./auth-heading";
 import { PasswordField } from "./password-field";
@@ -75,6 +75,12 @@ export function LoginForm({ next }: { next: Route }) {
             {...form.register("password")}
           />
           <FieldError>{errors.root?.message}</FieldError>
+          <Link
+            href="/forgot-password"
+            className="-mt-2 w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Forgot password?
+          </Link>
           <SubmitButton pending={logIn.isPending || logIn.isSuccess}>Log in</SubmitButton>
         </FieldGroup>
       </form>

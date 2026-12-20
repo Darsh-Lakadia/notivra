@@ -15,6 +15,7 @@ dependencies = [
   "redis>=6",
   "sqlalchemy[asyncio]>=2.1",
   "structlog>=26.1",
+  "tzdata>=2026.6",
   "uvicorn[standard]>=0.58",
 ]
 
@@ -93,12 +94,12 @@ containers = ["app"]
 name = "Inside a module: router -> service -> repository -> models"
 type = "layers"
 layers = [
-  "(router)", "(tasks)", "(dependencies)", "(service)", "(sessions)", "(repository)",
-  "(models)",
+  "(router)", "(tasks)", "(dependencies)", "(service)", "(repository)",
+  "(schemas)", "(models)",
 ]
 containers = [
   "app.modules.audit", "app.modules.auth", "app.modules.health",
-  "app.modules.users",
+  "app.modules.sessions", "app.modules.users", "app.modules.workspaces",
 ]
 
 [[tool.importlinter.contracts]]

@@ -19,7 +19,7 @@ There are no limits in the app on how many notes, blocks or pages you create, or
 | Phase 4: Accounts, workspaces, staging | IN PROGRESS |
 | Phases 5–12 | NOT STARTED |
 
-The foundation is in place: the web app, API, background worker, local environment and CI pipeline. People can register, verify their email address and log in. Password reset and workspaces come next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
+The foundation is in place: the web app, API, background worker, local environment and CI pipeline. People can create an account, manage it and their devices, and share workspaces with roles and invitations. Pages come next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
 
 ---
 
@@ -228,7 +228,7 @@ The project follows OWASP guidance. It uses strong password hashing, secure cook
 | [`docs/HOSTING_EVALUATION.md`](docs/HOSTING_EVALUATION.md) | Hosting options and limits, all in one document | Available |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones, acceptance criteria, risks | Available |
 | [`docs/NAMING_RESEARCH.md`](docs/NAMING_RESEARCH.md) | Product name research | Available |
-| [`docs/reports/`](docs/reports/) | Phase reports (PDF), [Spike S1](docs/reports/spike-s1.md) | Phases 0–3 available |
+| [`docs/reports/`](docs/reports/) | Phase reports (PDF), [Spike S1](docs/reports/spike-s1.md) | Phases 0–4 available |
 | [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | API conventions and reference | Available |
 | [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md) | Local setup and conventions | Available |
 | [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md) | Test strategy and commands | Available |

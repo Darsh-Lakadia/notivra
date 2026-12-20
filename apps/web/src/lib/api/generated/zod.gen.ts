@@ -3,12 +3,65 @@
 import * as z from 'zod';
 
 /**
+ * AccessLevel
+ *
+ * What a person may do with one page.
+ */
+export const zAccessLevel = z.enum([
+    'none',
+    'can_view',
+    'can_comment',
+    'can_edit',
+    'full_access'
+]);
+
+/**
+ * ChangeEmailRequest
+ */
+export const zChangeEmailRequest = z.object({
+    email: z.email(),
+    password: z.string().min(1).max(128)
+});
+
+/**
+ * ChangePasswordRequest
+ */
+export const zChangePasswordRequest = z.object({
+    current_password: z.string().min(1).max(128),
+    new_password: z.string().min(12).max(128)
+});
+
+/**
+ * CreateWorkspaceRequest
+ */
+export const zCreateWorkspaceRequest = z.object({
+    name: z.string().min(1).max(100),
+    icon: z.string().min(1).max(32).nullish()
+});
+
+/**
  * CurrentUser
  */
 export const zCurrentUser = z.object({
     id: z.uuid(),
     email: z.string(),
-    display_name: z.string()
+    display_name: z.string(),
+    locale: z.string().nullable(),
+    timezone: z.string().nullable()
+});
+
+/**
+ * DeleteAccountRequest
+ */
+export const zDeleteAccountRequest = z.object({
+    password: z.string().min(1).max(128)
+});
+
+/**
+ * EmailRequest
+ */
+export const zEmailRequest = z.object({
+    email: z.email()
 });
 
 /**
@@ -20,6 +73,27 @@ export const zFieldError = z.object({
     pointer: z.string(),
     code: z.string(),
     message: z.string()
+});
+
+/**
+ * InviteRequest
+ */
+export const zInviteRequest = z.object({
+    email: z.email(),
+    role: z.enum([
+        'admin',
+        'member',
+        'guest'
+    ])
+});
+
+/**
+ * InvitedWorkspace
+ */
+export const zInvitedWorkspace = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    icon: z.string().nullable()
 });
 
 /**
@@ -69,17 +143,187 @@ export const zRegisterRequest = z.object({
 });
 
 /**
- * ResendVerificationRequest
+ * ResetPasswordRequest
  */
-export const zResendVerificationRequest = z.object({
-    email: z.email()
+export const zResetPasswordRequest = z.object({
+    token: z.string().min(1).max(128),
+    password: z.string().min(12).max(128)
 });
 
 /**
- * VerifyEmailRequest
+ * Role
+ *
+ * What a person is in one workspace.
  */
-export const zVerifyEmailRequest = z.object({
+export const zRole = z.enum([
+    'owner',
+    'admin',
+    'member',
+    'guest'
+]);
+
+/**
+ * InvitationResponse
+ *
+ * An open invitation as the workspace's members see it.
+ */
+export const zInvitationResponse = z.object({
+    id: z.uuid(),
+    email: z.string(),
+    role: zRole,
+    expires_at: z.iso.datetime()
+});
+
+/**
+ * CursorPage[InvitationResponse]
+ */
+export const zCursorPageInvitationResponse = z.object({
+    data: z.array(zInvitationResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * SessionResponse
+ *
+ * A device where the user is signed in.
+ */
+export const zSessionResponse = z.object({
+    id: z.uuid(),
+    user_agent: z.string().nullable(),
+    ip: z.union([
+        z.ipv4(),
+        z.ipv6()
+    ]).nullable(),
+    created_at: z.iso.datetime(),
+    last_seen_at: z.iso.datetime(),
+    is_current: z.boolean()
+});
+
+/**
+ * CursorPage[SessionResponse]
+ */
+export const zCursorPageSessionResponse = z.object({
+    data: z.array(zSessionResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * TokenRequest
+ *
+ * The token from a link in an email.
+ */
+export const zTokenRequest = z.object({
     token: z.string().min(1).max(128)
+});
+
+/**
+ * UpdateMemberRequest
+ *
+ * Giving someone the `owner` role transfers the workspace. The old owner becomes an admin.
+ */
+export const zUpdateMemberRequest = z.object({
+    role: zRole
+});
+
+/**
+ * UpdateProfileRequest
+ *
+ * Fields that are left out do not change. `null` goes back to the browser's setting.
+ */
+export const zUpdateProfileRequest = z.object({
+    display_name: z.string().min(1).max(100).nullish(),
+    locale: z.string().max(35).regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).nullish(),
+    timezone: z.string().nullish()
+});
+
+/**
+ * UpdateWorkspaceRequest
+ *
+ * Fields that are left out do not change. Only the icon can be removed, with `null`.
+ */
+export const zUpdateWorkspaceRequest = z.object({
+    name: z.string().min(1).max(100).nullish(),
+    icon: z.string().min(1).max(32).nullish(),
+    member_default_access: z.enum([
+        'can_view',
+        'can_comment',
+        'can_edit',
+        'full_access'
+    ]).nullish(),
+    members_can_invite: z.boolean().nullish()
+});
+
+/**
+ * UserSummary
+ *
+ * What other members of a workspace see.
+ */
+export const zUserSummary = z.object({
+    id: z.uuid(),
+    email: z.string(),
+    display_name: z.string()
+});
+
+/**
+ * MemberResponse
+ */
+export const zMemberResponse = z.object({
+    user: zUserSummary,
+    role: zRole,
+    joined_at: z.iso.datetime()
+});
+
+/**
+ * CursorPage[MemberResponse]
+ */
+export const zCursorPageMemberResponse = z.object({
+    data: z.array(zMemberResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * ReceivedInvitationResponse
+ *
+ * An open invitation as the invited person sees it.
+ */
+export const zReceivedInvitationResponse = z.object({
+    id: z.uuid(),
+    role: zRole,
+    workspace: zInvitedWorkspace,
+    inviter: zUserSummary.nullable(),
+    expires_at: z.iso.datetime()
+});
+
+/**
+ * CursorPage[ReceivedInvitationResponse]
+ */
+export const zCursorPageReceivedInvitationResponse = z.object({
+    data: z.array(zReceivedInvitationResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * WorkspaceResponse
+ *
+ * A workspace as one of its members sees it.
+ */
+export const zWorkspaceResponse = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    icon: z.string().nullable(),
+    is_personal: z.boolean(),
+    member_default_access: zAccessLevel,
+    members_can_invite: z.boolean(),
+    role: zRole,
+    deleted_at: z.iso.datetime().nullable()
+});
+
+/**
+ * CursorPage[WorkspaceResponse]
+ */
+export const zCursorPageWorkspaceResponse = z.object({
+    data: z.array(zWorkspaceResponse),
+    next_cursor: z.string().nullish()
 });
 
 /**
@@ -94,14 +338,30 @@ export const zGetReadinessResponse = zReadiness;
 
 export const zRegisterBody = zRegisterRequest;
 
-export const zVerifyEmailBody = zVerifyEmailRequest;
+export const zVerifyEmailBody = zTokenRequest;
 
 /**
  * Successful Response
  */
 export const zVerifyEmailResponse = z.void();
 
-export const zResendVerificationBody = zResendVerificationRequest;
+export const zResendVerificationBody = zEmailRequest;
+
+export const zForgotPasswordBody = zEmailRequest;
+
+export const zResetPasswordBody = zResetPasswordRequest;
+
+/**
+ * Successful Response
+ */
+export const zResetPasswordResponse = z.void();
+
+export const zConfirmEmailChangeBody = zTokenRequest;
+
+/**
+ * Successful Response
+ */
+export const zConfirmEmailChangeResponse = z.void();
 
 export const zLoginBody = zLoginRequest;
 
@@ -118,4 +378,203 @@ export const zLogoutResponse = z.void();
 /**
  * Successful Response
  */
+export const zRevokeOtherSessionsResponse = z.void();
+
+/**
+ * Successful Response
+ */
+export const zListSessionsResponse = zCursorPageSessionResponse;
+
+export const zRevokeSessionPath = z.object({
+    session_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRevokeSessionResponse = z.void();
+
+/**
+ * Successful Response
+ */
 export const zGetCurrentUserResponse = zCurrentUser;
+
+export const zUpdateCurrentUserBody = zUpdateProfileRequest;
+
+/**
+ * Successful Response
+ */
+export const zUpdateCurrentUserResponse = zCurrentUser;
+
+export const zChangePasswordBody = zChangePasswordRequest;
+
+/**
+ * Successful Response
+ */
+export const zChangePasswordResponse = z.void();
+
+export const zChangeEmailBody = zChangeEmailRequest;
+
+export const zDeleteAccountBody = zDeleteAccountRequest;
+
+/**
+ * Successful Response
+ */
+export const zDeleteAccountResponse = z.void();
+
+export const zListWorkspacesQuery = z.object({
+    deleted: z.boolean().optional().default(false)
+});
+
+/**
+ * Successful Response
+ */
+export const zListWorkspacesResponse = zCursorPageWorkspaceResponse;
+
+export const zCreateWorkspaceBody = zCreateWorkspaceRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateWorkspaceResponse = zWorkspaceResponse;
+
+export const zDeleteWorkspacePath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteWorkspaceResponse = z.void();
+
+export const zGetWorkspacePath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetWorkspaceResponse = zWorkspaceResponse;
+
+export const zUpdateWorkspaceBody = zUpdateWorkspaceRequest;
+
+export const zUpdateWorkspacePath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateWorkspaceResponse = zWorkspaceResponse;
+
+export const zRestoreWorkspacePath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRestoreWorkspaceResponse = zWorkspaceResponse;
+
+export const zOpenWorkspacePath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zOpenWorkspaceResponse = z.void();
+
+export const zListMembersPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListMembersQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListMembersResponse = zCursorPageMemberResponse;
+
+export const zRemoveMemberPath = z.object({
+    workspace_id: z.uuid(),
+    user_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRemoveMemberResponse = z.void();
+
+export const zUpdateMemberBody = zUpdateMemberRequest;
+
+export const zUpdateMemberPath = z.object({
+    workspace_id: z.uuid(),
+    user_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateMemberResponse = zMemberResponse;
+
+export const zListInvitationsPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListInvitationsQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListInvitationsResponse = zCursorPageInvitationResponse;
+
+export const zInviteMemberBody = zInviteRequest;
+
+export const zInviteMemberPath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zInviteMemberResponse = zInvitationResponse;
+
+export const zWithdrawInvitationPath = z.object({
+    workspace_id: z.uuid(),
+    invitation_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zWithdrawInvitationResponse = z.void();
+
+/**
+ * Successful Response
+ */
+export const zListReceivedInvitationsResponse = zCursorPageReceivedInvitationResponse;
+
+export const zAcceptInvitationPath = z.object({
+    invitation_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zAcceptInvitationResponse = zWorkspaceResponse;
+
+export const zDeclineInvitationPath = z.object({
+    invitation_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeclineInvitationResponse = z.void();

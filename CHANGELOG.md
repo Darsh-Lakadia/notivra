@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Settings for the profile, date format, time zone, theme, password, email address and account deletion.
+- Password reset by email, and a list of devices where sessions can be ended.
+- Workspaces with a switcher, an emoji icon, settings, members, four roles, invitations by email, ownership transfer and restore after deletion.
+- App shell in a Notion-like design: a sidebar that can be hidden (Ctrl+\), and slides over the page on phones.
+- Scheduled cleanup of ended sessions, used email links and deleted workspaces.
 - Accounts: registration, email verification, login and logout, with rate limits, CSRF protection and an audit log.
 - Security guide (`docs/SECURITY_GUIDE.md`) and a script that creates a local account.
 - Monorepo tooling: pnpm and uv workspaces, pre-commit hooks, Renovate, license checks.

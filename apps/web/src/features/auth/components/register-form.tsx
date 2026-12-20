@@ -9,9 +9,9 @@ import { SubmitButton } from "@/components/shared/submit-button";
 import { TextField } from "@/components/shared/text-field";
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { registerMutation } from "@/lib/api/generated/@tanstack/react-query.gen";
+import { showError } from "@/lib/form-errors";
 
 import { registerSchema } from "../schemas";
-import { showError } from "../utils/form-errors";
 
 import { AuthHeading } from "./auth-heading";
 import { PasswordField } from "./password-field";

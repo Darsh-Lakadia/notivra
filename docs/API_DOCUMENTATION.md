@@ -13,7 +13,18 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `POST /api/v1/auth/resend-verification` | Send the email again. Always `202` |
 | `POST /api/v1/auth/login` | Start a session: sets the `sid` and `csrf` cookies |
 | `POST /api/v1/auth/logout` | End the session |
-| `GET /api/v1/auth/me` | The signed-in user |
+| `POST /api/v1/auth/forgot-password`, `/reset-password` | Send a reset link (always `202`), and use it |
+| `POST /api/v1/auth/confirm-email-change` | Use the link sent to a new address |
+| `GET`, `DELETE /api/v1/auth/sessions` | List the devices; log out all others |
+| `DELETE /api/v1/auth/sessions/{id}` | Log out one device |
+| `GET`, `PATCH /api/v1/users/me` | The signed-in user: name, date format, time zone |
+| `POST /api/v1/users/me/password`, `/email`, `/delete` | Change the password or address, or delete the account. All need the password |
+| `GET`, `POST /api/v1/workspaces` | The user's workspaces, last opened first. `?deleted=true` lists those that can be restored |
+| `GET`, `PATCH`, `DELETE /api/v1/workspaces/{id}` | One workspace and its settings |
+| `POST /api/v1/workspaces/{id}/restore`, `/open` | Restore it; remember it as the last one used |
+| `/api/v1/workspaces/{id}/members` | List, change a role, remove. Giving someone the role `owner` transfers the workspace. Removing yourself is leaving |
+| `/api/v1/workspaces/{id}/invitations` | List, invite, withdraw |
+| `GET /api/v1/invitations`, `POST …/{id}/accept`, `/decline` | Invitations to the signed-in user's address |
 
 ## Authentication
 
@@ -48,7 +59,7 @@ Clients decide by `code`, never by the text. Rejected values are left out, becau
 | 422 | `validation_failed` |
 | 429 | `rate_limited` (`Retry-After` says how many seconds to wait) |
 
-Authentication adds `invalid_credentials` (401), `email_not_verified` (403), `csrf_failed` (403) and `invalid_token` (422).
+Authentication adds `invalid_credentials` (401), `email_not_verified` (403), `csrf_failed` (403), `invalid_token` (422) and `wrong_password` (403). Workspaces add these `409` codes: `already_member`, `personal_workspace`, `workspace_needs_owner` and `owns_shared_workspace`.
 
 ## Collections
 

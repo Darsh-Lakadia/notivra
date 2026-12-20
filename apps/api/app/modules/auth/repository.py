@@ -1,44 +1,20 @@
 import uuid
-from datetime import datetime
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.auth.models import AuthToken, TokenPurpose, UserSession
-
-
-class SessionRepository:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
-    def add(self, user_session: UserSession) -> None:
-        self._session.add(user_session)
-
-    async def get_active(self, token_hash: bytes) -> UserSession | None:
-        return await self._session.scalar(
-            select(UserSession).where(
-                UserSession.token_hash == token_hash,
-                UserSession.revoked_at.is_(None),
-                UserSession.expires_at > func.now(),
-            )
-        )
+from app.modules.auth.models import AuthToken, TokenPurpose
 
 
 class TokenRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    def add(
-        self, *, user_id: uuid.UUID, purpose: TokenPurpose, token_hash: bytes, expires_at: datetime
-    ) -> None:
-        self._session.add(
-            AuthToken(
-                user_id=user_id, purpose=purpose, token_hash=token_hash, expires_at=expires_at
-            )
-        )
+    def add(self, token: AuthToken) -> None:
+        self._session.add(token)
 
-    async def consume(self, token_hash: bytes, purpose: TokenPurpose) -> uuid.UUID | None:
-        """Return the token's user. One statement, so a token cannot be used twice at once."""
+    async def consume(self, token_hash: bytes, purpose: TokenPurpose) -> AuthToken | None:
+        """One statement, so a token cannot be used twice at once."""
         return await self._session.scalar(
             update(AuthToken)
             .where(
@@ -48,10 +24,17 @@ class TokenRepository:
                 AuthToken.expires_at > func.now(),
             )
             .values(consumed_at=func.now())
-            .returning(AuthToken.user_id)
+            .returning(AuthToken)
         )
 
     async def delete_all(self, user_id: uuid.UUID, purpose: TokenPurpose) -> None:
         await self._session.execute(
             delete(AuthToken).where(AuthToken.user_id == user_id, AuthToken.purpose == purpose)
+        )
+
+    async def delete_ended(self) -> None:
+        await self._session.execute(
+            delete(AuthToken).where(
+                or_(AuthToken.consumed_at.is_not(None), AuthToken.expires_at <= func.now())
+            )
         )

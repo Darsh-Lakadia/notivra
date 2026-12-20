@@ -14,7 +14,7 @@ export function ResendButton({ email }: { email: string }) {
     <div className="flex flex-col items-start gap-3">
       <Button
         variant="outline"
-        className="h-11 px-4"
+        className="h-9 px-4"
         disabled={resend.isPending}
         onClick={() => resend.mutate({ body: { email } })}
       >

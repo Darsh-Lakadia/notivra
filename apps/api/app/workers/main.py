@@ -2,16 +2,25 @@
 
 from typing import Any
 
+from celery.schedules import crontab
 from celery.signals import setup_logging, worker_process_shutdown
 
-from app.core.celery import create_celery
+from app.core.celery import QueueName, create_celery
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.worker import close_worker
 
 settings = get_settings()
 celery = create_celery(settings)
-celery.autodiscover_tasks(["app.modules.auth"])
+celery.autodiscover_tasks(["app.modules.auth", "app.modules.sessions", "app.modules.workspaces"])
+celery.conf.beat_schedule = {
+    name: {"task": name, "schedule": schedule, "options": {"queue": QueueName.MAINTENANCE.value}}
+    for name, schedule in {
+        "auth.delete_ended_tokens": crontab(minute="10", hour="*"),
+        "sessions.delete_ended": crontab(minute="20", hour="*"),
+        "workspaces.delete_trashed": crontab(minute="30", hour="3"),
+    }.items()
+}
 
 
 # Connecting to this signal also stops Celery from installing its own log handlers.

@@ -9,6 +9,7 @@ from app.core.config import Environment, get_settings
 from app.core.db import Database
 from app.core.security import hash_password
 from app.modules.users.service import UserService
+from app.modules.workspaces.service import create_personal_workspace
 
 EMAIL = "demo@example.com"
 PASSWORD = "local development"  # noqa: S105
@@ -25,7 +26,9 @@ async def main() -> None:
             email=EMAIL, password_hash=await hash_password(PASSWORD), display_name="Demo"
         )
         if user_id is not None:
-            await users.mark_email_verified(user_id)
+            user = await users.require(user_id)
+            users.mark_email_verified(user)
+            await create_personal_workspace(session, user)
     await database.dispose()
     print(f"Log in with {EMAIL} / {PASSWORD}")  # noqa: T201
 

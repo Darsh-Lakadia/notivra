@@ -111,6 +111,14 @@ services:
       start_interval: 5s
     develop: *api-develop
 
+  # Starts the scheduled jobs. There must be exactly one.
+  beat:
+    <<: *api
+    command: celery -A app.workers.main beat --loglevel INFO --schedule /tmp/beat-schedule
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+
   web:
     build:
       context: ../..

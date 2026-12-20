@@ -3,11 +3,15 @@
 import hashlib
 import math
 from dataclasses import dataclass
+from typing import Annotated
 
+from fastapi import Depends, Request
 from redis.asyncio import Redis
 
+from app.core.config import Settings
 from app.core.errors import RateLimited
 from app.core.ids import new_id
+from app.core.valkey import get_valkey
 
 # Keeps the time of each attempt in a sorted set. For "5 per minute", the fifth most recent
 # attempt decides: while it is less than a minute old, the next one is refused.
@@ -66,3 +70,11 @@ class RateLimiter:
         # Hashed, so that email addresses do not end up in Valkey.
         digest = hashlib.sha256("\0".join(subject).encode()).hexdigest()
         return f"rate:{limit.name}:{digest}"
+
+
+def get_limiter(request: Request, valkey: Annotated[Redis, Depends(get_valkey)]) -> RateLimiter:
+    settings: Settings = request.app.state.settings
+    return RateLimiter(valkey, enabled=settings.rate_limits_enabled)
+
+
+LimiterDep = Annotated[RateLimiter, Depends(get_limiter)]

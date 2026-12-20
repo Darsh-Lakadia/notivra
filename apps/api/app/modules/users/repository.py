@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,4 +32,12 @@ class UserRepository:
                 where=User.email_verified_at.is_(None),
             )
             .returning(User.id)
+        )
+
+    async def delete(self, user_id: uuid.UUID) -> None:
+        await self._session.execute(delete(User).where(User.id == user_id))
+
+    async def delete_unverified(self, email: str) -> None:
+        await self._session.execute(
+            delete(User).where(User.email == email, User.email_verified_at.is_(None))
         )
