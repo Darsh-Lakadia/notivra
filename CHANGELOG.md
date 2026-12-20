@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Pages that can be nested without a limit, with an emoji icon, a title and breadcrumbs.
+- Page tree in the sidebar: drag and drop, full keyboard control, and fast with thousands of pages.
+- Trash with search and restore for 30 days, archive, duplicate, move to another page, favorites and recent pages.
 - Settings for the profile, date format, time zone, theme, password, email address and account deletion.
 - Password reset by email, and a list of devices where sessions can be ended.
 - Workspaces with a switcher, an emoji icon, settings, members, four roles, invitations by email, ownership transfer and restore after deletion.
@@ -30,6 +33,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Architecture decision records ADR-0001 to ADR-0018 (`docs/adr/`) and their index (`ARCHITECTURE_DECISIONS.md`).
 - Project status tracking (`PROJECT_STATUS.md`).
 - PDF exports of the architecture and the planning report (`docs/reports/`).
+
+### Fixed
+- Changing a workspace's icon and name quickly after each other no longer shows the old icon.
 
 ### Changed
 - README now describes the approved repository structure and links to the planning documents.

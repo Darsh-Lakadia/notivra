@@ -11,7 +11,7 @@ This is the log of the project's significant architecture decisions. Each one is
 | [0003](docs/adr/0003-monorepo-feature-based-structure.md) | Monorepo (`apps/web`, `apps/api`), organized by feature and domain | Accepted | 2026-12-16 |
 | [0004](docs/adr/0004-yjs-crdt-document-model.md) | Yjs CRDT is the source of truth for document content | Accepted | 2026-12-16 |
 | [0005](docs/adr/0005-python-realtime-gateway.md) | Python realtime gateway (pycrdt-websocket); Hocuspocus as fallback | Accepted, subject to Spike S1 | 2026-12-16 |
-| [0006](docs/adr/0006-page-hierarchy-ltree-fractional-index.md) | Page tree: `parent_id` + `ltree` path + fractional index | Accepted | 2026-12-16 |
+| [0006](docs/adr/0006-page-hierarchy-ltree-fractional-index.md) | Page tree: `parent_id` + materialized path (`uuid[]`) + fractional index | Accepted, amended | 2026-12-16 |
 | [0007](docs/adr/0007-database-typed-value-table.md) | Database properties in a typed value table; formulas evaluated on the server only | Accepted | 2026-12-16 |
 | [0008](docs/adr/0008-postgres-full-text-search.md) | PostgreSQL full-text search with chunking and trigrams; `SearchPort` for later | Accepted | 2026-12-16 |
 | [0009](docs/adr/0009-opaque-server-side-sessions.md) | Opaque server-side sessions in httpOnly cookies (not JWT) | Accepted | 2026-12-16 |

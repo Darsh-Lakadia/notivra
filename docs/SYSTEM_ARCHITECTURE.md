@@ -69,7 +69,7 @@ flowchart LR
     VK[("Valkey<br/>cache, broker,<br/>pub/sub, rate limits")]
   end
 
-  PG[("PostgreSQL 18<br/>ltree, pg_trgm, FTS")]
+  PG[("PostgreSQL 18<br/>pg_trgm, FTS")]
   S3[("S3-compatible<br/>object storage")]
   MAIL["Email provider<br/>SMTP or HTTP API"]
 
@@ -304,7 +304,7 @@ sequenceDiagram
   W->>A: GET /api/v1/pages/456 (cookie forwarded, internal URL)
   A->>A: resolve session → actor
   A->>A: authorize(actor, page.read, 456)
-  A->>D: SELECT page and breadcrumbs (single query via ltree)
+  A->>D: SELECT page and breadcrumbs (single query via the path)
   A-->>W: 200 page JSON
   W-->>B: streamed HTML + dehydrated query cache
   B->>B: hydrate, then dynamic import of the editor
@@ -387,13 +387,13 @@ effective(user, page):
               or the workspace root if there is none
   base := (boundary is root) ? workspace_default(role) : none
   grants := all page_permissions for (user OR workspace-wide principal)
-            on pages from boundary down to page (inclusive), using the ltree path
+            on pages from boundary down to page (inclusive), using the path
   return max(base, max(grants))
 ```
 
-- **One query:** all grants on the ancestor chain are fetched together (`path @> ancestors`) and evaluated in memory.
-- **Caching:** none so far. The membership is one primary-key lookup. If measurements of page access show a need, results can go into Valkey with a **workspace permission epoch** in the key, which invalidates everything at once in O(1).
-- **Lists and search** apply the same rule in SQL. A CTE builds the set of boundaries the user can access, and queries filter by it, so we never filter after pagination.
+- **One query:** all grants on the ancestor chain are fetched together (`id = ANY(path)`) and evaluated in memory.
+- **Caching:** none. With 20,000 pages, loading a level of the sidebar with its access rules takes 4 to 12 ms (median). If that changes, results can go into Valkey with a **workspace permission epoch** in the key, which invalidates everything at once in O(1).
+- **Lists and search** apply the same rule as an SQL condition, so we never filter after pagination. A test compares both versions of the rule on random trees.
 - **Share links** (`share_links`) give `can_view`, `can_comment` or `can_edit` to anyone holding the token. Public links are view-only unless `requires_login` is set. Edit links always require login.
 - **Enforcement points:** every service method calls `authorize(actor, action, resource)`, and every WebSocket room join and message type is checked. Postgres row-level security is kept as possible future defense in depth.
 
@@ -487,19 +487,20 @@ Titles, icons, tree position, database cells and settings are relational and use
 
 ([ADR-0006](adr/0006-page-hierarchy-ltree-fractional-index.md))
 
-- **Columns:** `parent_id` (adjacency), `path ltree` (materialized ancestor path of UUID hex labels), and `position` (a fractional-index string, `COLLATE "C"`).
+- **Columns:** `parent_id` (adjacency), `path uuid[]` (materialized ancestor path, including the page), and `position` (a fractional-index string, `COLLATE "C"`).
 
 | Operation | Query | Cost |
 |---|---|---|
 | Sidebar children | `WHERE workspace_id=$1 AND parent_id=$2 AND deleted_at IS NULL ORDER BY position` | Index range scan |
 | Has-children flag | `EXISTS` on the same index | Index-only |
-| Breadcrumbs | `WHERE id = ANY(ltree_to_ids(path))` | One query |
-| Subtree (trash, export, permissions) | `WHERE path <@ $root_path` | GiST index |
+| Breadcrumbs | `WHERE id = ANY(path)` | One query |
+| Subtree (trash, export, permissions) | `WHERE path @> ARRAY[$root]` | GIN index |
 | Reorder | Update one row's `position` | O(1) |
-| Move | One `UPDATE ... SET path = new_prefix \|\| subpath(path, nlevel(old_prefix))` | O(subtree) in one statement |
+| Move | One `UPDATE ... SET path = new_prefix \|\| path[old_depth:]` | O(subtree) in one statement |
 
 - **No recursive CTEs** on hot paths.
-- **Fractional keys** follow the standard "fractional indexing" algorithm. They're generated on the client for optimistic updates, validated on the server, and occasionally re-spread by a background job if they grow long.
+- **Fractional keys** follow the standard "fractional indexing" algorithm. The server calculates them from "after this page", which is all the client sends.
+- **Concurrency:** changes to the tree of one workspace run one after another, by locking the workspace row. Two people moving A into B and B into A can therefore not create a loop.
 - **Trash:** deleting a page marks the whole subtree with `deleted_at` and `trash_root_id`. Restoring clears the marks only where `trash_root_id` equals the restored root. Pages trashed separately inside the subtree stay in the trash.
 
 ## 12. Database (Notion-style) module

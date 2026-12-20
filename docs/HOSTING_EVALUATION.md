@@ -16,7 +16,7 @@
 | **Long-lived WebSockets** (hours) | Yjs collaboration and the save-status/presence channel. Hosts that cut connections after 5 or 60 minutes force constant reconnects |
 | **An always-on background worker** | Exports, imports, document data derivation, thumbnails, email |
 | **Redis-protocol broker and cache** | Celery, pub/sub fan-out, rate limits. Hosts that bill per command are a poor fit for Celery's polling |
-| **PostgreSQL with `ltree`, `pg_trgm`, `btree_gin`, `unaccent`, `citext`** | Core schema ([DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
+| **PostgreSQL with `ltree`, `pg_trgm`, `btree_gin`, `unaccent`, `citext`** | Core schema ([DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)). `ltree` only while migrations run |
 | **S3-compatible object storage** | Files, exports, backups |
 | **Transactional email** | Verification, password reset, invitations |
 | **No sleeping** | Cold starts of about a minute break the "works from any device" experience |
