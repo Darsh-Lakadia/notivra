@@ -15,8 +15,13 @@ from app.core.jobs import Jobs
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.valkey import create_valkey
+from app.modules.auth.router import account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.sessions.router import me_router
+from app.modules.sessions.router import router as sessions_router
+from app.modules.workspaces.router import invitations_router
+from app.modules.workspaces.router import router as workspaces_router
 
 API_PREFIX = "/api"
 
@@ -64,7 +69,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health_router)
     v1 = APIRouter(prefix="/v1", dependencies=[Depends(verify_csrf)])
-    v1.include_router(auth_router)
+    for router in (
+        auth_router,
+        sessions_router,
+        me_router,
+        account_router,
+        workspaces_router,
+        invitations_router,
+    ):
+        v1.include_router(router)
     api.include_router(v1)
     app.include_router(api)
     return app

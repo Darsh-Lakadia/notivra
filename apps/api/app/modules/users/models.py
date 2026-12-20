@@ -24,5 +24,8 @@ class User(Base):
     email_verified_at: Mapped[datetime | None]
     password_hash: Mapped[str]
     display_name: Mapped[str]
+    # NULL means: whatever the browser uses.
+    locale: Mapped[str | None]
+    timezone: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

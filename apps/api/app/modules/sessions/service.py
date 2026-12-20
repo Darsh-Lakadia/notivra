@@ -1,6 +1,7 @@
 """Sign-in sessions: an opaque token in a cookie, and its hash in the database (ADR-0009)."""
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import cast
 
@@ -8,13 +9,14 @@ import structlog
 from pydantic import BaseModel
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
+from sqlalchemy import ColumnElement
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.client_info import ClientInfo
 from app.core.db import after_commit
 from app.core.security import Actor, hash_token, new_token
-from app.modules.auth.models import UserSession
-from app.modules.auth.repository import SessionRepository
+from app.modules.sessions.models import UserSession
+from app.modules.sessions.repository import SessionRepository
 
 SLIDING_LIFETIME = timedelta(days=30)
 ABSOLUTE_LIFETIME = timedelta(days=90)
@@ -76,21 +78,38 @@ class SessionService:
         await self._write_cache(token_hash, user_session)
         return Actor(user_id=user_session.user_id, session_id=user_session.id)
 
+    async def list_active(self, user_id: uuid.UUID) -> Sequence[UserSession]:
+        return await self._sessions.list_active(user_id)
+
     async def revoke(self, token: str) -> uuid.UUID | None:
         """End a session and return its user, or None when it had already ended."""
-        user_session = await self._sessions.get_active(hash_token(token))
-        if user_session is None:
-            return None
-        user_session.revoked_at = datetime.now(UTC)
-        token_hash = user_session.token_hash
+        revoked = await self._revoke(UserSession.token_hash == hash_token(token))
+        return revoked[0].user_id if revoked else None
+
+    async def revoke_one(self, user_id: uuid.UUID, session_id: uuid.UUID) -> bool:
+        return bool(
+            await self._revoke(UserSession.user_id == user_id, UserSession.id == session_id)
+        )
+
+    async def revoke_all(self, user_id: uuid.UUID, *, keep: uuid.UUID | None = None) -> None:
+        """Sign a user out everywhere, except in the session to keep."""
+        conditions = [UserSession.user_id == user_id]
+        if keep is not None:
+            conditions.append(UserSession.id != keep)
+        await self._revoke(*conditions)
+
+    async def _revoke(self, *conditions: ColumnElement[bool]) -> Sequence[UserSession]:
+        revoked = await self._sessions.revoke(*conditions)
+        hashes = [user_session.token_hash for user_session in revoked]
 
         async def forget() -> None:
             # A marker instead of a delete: a request that read the session just before this
             # commit could otherwise still put it back into the cache.
-            await self._valkey.set(_cache_key(token_hash), _REVOKED, ex=CACHE_SECONDS * 2)
+            for token_hash in hashes:
+                await self._valkey.set(_cache_key(token_hash), _REVOKED, ex=CACHE_SECONDS * 2)
 
         after_commit(self._session, forget)
-        return user_session.user_id
+        return revoked
 
     async def _read_cache(self, token_hash: bytes) -> str | None:
         try:

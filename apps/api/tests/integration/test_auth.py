@@ -1,15 +1,13 @@
 """Registration, verification, login and logout through the HTTP API."""
 
 import asyncio
-from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from fastapi import FastAPI
 from httpx import AsyncClient, Response
 from redis.asyncio import Redis
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 
 from app.core.config import Settings
 from app.core.db import Database
@@ -17,60 +15,19 @@ from app.core.security import hash_token
 from app.core.valkey import create_valkey
 from app.main import create_app
 from app.modules.audit.models import AuditLog
-from app.modules.auth.models import AuthToken, UserSession
+from app.modules.auth.models import AuthToken
 from app.modules.auth.service import ACCOUNT_EXISTS_EMAIL_TASK, VERIFICATION_EMAIL_TASK
-from app.modules.auth.sessions import ABSOLUTE_LIFETIME, SLIDING_LIFETIME, SessionService
 from app.modules.auth.tasks import prepare_verification_email
+from app.modules.sessions.models import UserSession
+from app.modules.sessions.service import ABSOLUTE_LIFETIME, SLIDING_LIFETIME, SessionService
 from app.modules.users.models import User
 from tests.client import running_client
+from tests.integration.conftest import RecordingCelery
 
 EMAIL = "ada@example.com"
 PASSWORD = "correct horse battery"
 OTHER_PASSWORD = "a completely different one"
 REGISTRATION = {"email": EMAIL, "password": PASSWORD, "display_name": "Ada"}
-
-type Verify = Callable[[], Awaitable[str]]
-
-
-class RecordingCelery:
-    def __init__(self) -> None:
-        self.sent: list[tuple[str, tuple[str, ...]]] = []
-
-    def send_task(self, name: str, *, args: tuple[str, ...], queue: str) -> None:
-        assert queue == "default"
-        self.sent.append((name, args))
-
-
-@pytest.fixture
-async def valkey(settings: Settings) -> AsyncIterator[Redis]:
-    async with create_valkey(settings) as valkey:
-        yield valkey
-
-
-@pytest.fixture(autouse=True)
-async def clean_state(database: Database, valkey: Redis) -> None:
-    await valkey.flushdb()
-    async with database.sessions.begin() as session:
-        for model in (User, AuditLog):
-            await session.execute(delete(model))
-
-
-@pytest.fixture
-def jobs() -> RecordingCelery:
-    return RecordingCelery()
-
-
-@pytest.fixture
-def app(settings: Settings, jobs: RecordingCelery) -> FastAPI:
-    app = create_app(settings)
-    app.state.jobs._celery = jobs
-    return app
-
-
-@pytest.fixture
-async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
-    async with running_client(app) as client:
-        yield client
 
 
 async def _token_from_email(database: Database, settings: Settings, address: str = EMAIL) -> str:
@@ -118,11 +75,11 @@ async def test_the_whole_journey(
     assert response.status_code == 200
     user = response.json()
     assert (user["email"], user["display_name"]) == (EMAIL, "Ada")
-    assert (await client.get("/api/v1/auth/me")).json() == user
+    assert (await client.get("/api/v1/users/me")).json() == user
 
     assert (await client.post("/api/v1/auth/logout")).status_code == 204
     assert not client.cookies
-    assert (await client.get("/api/v1/auth/me")).status_code == 401
+    assert (await client.get("/api/v1/users/me")).status_code == 401
     assert await _audit_actions(database) == [
         "auth.registered",
         "auth.email_verified",
@@ -273,6 +230,7 @@ async def test_unverified_accounts_cannot_log_in(client: AsyncClient) -> None:
     assert (wrong.status_code, wrong.json()["code"]) == (401, "invalid_credentials")
 
 
+@pytest.mark.usefixtures("clean_state")
 @pytest.mark.parametrize(("base_url", "secure"), [("http://test", False), ("https://test", True)])
 async def test_cookie_flags(
     settings: Settings, database: Database, base_url: str, *, secure: bool
@@ -313,13 +271,13 @@ async def test_logging_in_again_ends_the_previous_session(
     await _register(client, database, settings)
     await _login(client)
     old = client.cookies["sid"]
-    assert (await client.get("/api/v1/auth/me")).status_code == 200
+    assert (await client.get("/api/v1/users/me")).status_code == 200
 
     await _login(client)
 
-    assert (await client.get("/api/v1/auth/me")).status_code == 200
+    assert (await client.get("/api/v1/users/me")).status_code == 200
     client.cookies.clear()
-    response = await client.get("/api/v1/auth/me", headers={"Cookie": f"sid={old}"})
+    response = await client.get("/api/v1/users/me", headers={"Cookie": f"sid={old}"})
     assert response.status_code == 401
 
 
@@ -329,11 +287,11 @@ async def test_logout_takes_effect_at_once_everywhere(
     await _register(client, database, settings)
     await _login(client)
     stolen = {"Cookie": f"sid={client.cookies['sid']}"}
-    assert (await client.get("/api/v1/auth/me")).status_code == 200  # now cached
+    assert (await client.get("/api/v1/users/me")).status_code == 200  # now cached
 
     await client.post("/api/v1/auth/logout")
 
-    assert (await client.get("/api/v1/auth/me", headers=stolen)).status_code == 401
+    assert (await client.get("/api/v1/users/me", headers=stolen)).status_code == 401
 
 
 async def test_a_request_racing_with_logout_cannot_revive_the_session(
@@ -366,7 +324,7 @@ async def test_sessions_slide_up_to_the_absolute_limit(
         await valkey.flushdb()
         async with database.sessions.begin() as session:
             await session.execute(update(UserSession).values(**values))
-        assert (await client.get("/api/v1/auth/me")).status_code == 200
+        assert (await client.get("/api/v1/users/me")).status_code == 200
         async with database.sessions() as session:
             return (await session.scalars(select(UserSession))).one()
 
@@ -393,7 +351,7 @@ async def test_an_expired_session_is_rejected(
     async with database.sessions.begin() as session:
         await session.execute(update(UserSession).values(expires_at=datetime.now(UTC)))
 
-    assert (await client.get("/api/v1/auth/me")).status_code == 401
+    assert (await client.get("/api/v1/users/me")).status_code == 401
 
 
 async def test_sessions_survive_a_cache_outage(
@@ -445,7 +403,7 @@ async def test_signed_in_requests_need_the_csrf_token(
     )
 
     assert response.json()["code"] == "csrf_failed"
-    assert (await client.get("/api/v1/auth/me")).status_code == 200
+    assert (await client.get("/api/v1/users/me")).status_code == 200
 
 
 async def test_repeated_wrong_passwords_are_slowed_down(

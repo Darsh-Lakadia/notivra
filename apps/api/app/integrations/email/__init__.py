@@ -6,12 +6,20 @@ from dataclasses import dataclass
 from email.headerregistry import Address
 from email.message import EmailMessage
 from pathlib import Path
+from typing import Any
 
 from jinja2 import Environment, FileSystemLoader
 
 from app.core.config import Settings
 
 TIMEOUT_SECONDS = 15
+# For Celery tasks that send email: try again for about ten minutes when the server fails.
+EMAIL_TASK_OPTIONS: dict[str, Any] = {
+    "ignore_result": True,
+    "autoretry_for": (smtplib.SMTPException, OSError),
+    "retry_backoff": 10,
+    "max_retries": 6,
+}
 
 _templates = Environment(
     loader=FileSystemLoader(Path(__file__).parent / "templates"), autoescape=True

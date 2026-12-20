@@ -1,0 +1,164 @@
+"""The permission matrix: every endpoint, called by every kind of person.
+
+A new endpoint makes `test_every_endpoint_is_in_the_matrix` fail until it has a row here.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import pytest
+from fastapi import FastAPI
+from httpx import AsyncClient
+
+from tests.integration.conftest import SignIn
+
+ROLES = ("owner", "admin", "member", "guest")
+
+
+@dataclass(frozen=True)
+class Rule:
+    """Which roles may call an endpoint. Others get 403, and people outside always 404."""
+
+    method: str
+    path: str
+    allowed: tuple[str, ...]
+    body: dict[str, Any] | None = None
+    # Answers other than 2xx that prove the request got past the permission check.
+    accepted: tuple[int, ...] = field(default=())
+
+
+EVERYONE = ROLES
+MANAGERS = ("owner", "admin")
+W = "/workspaces/{workspace}"
+
+MATRIX = [
+    Rule("GET", W, EVERYONE),
+    Rule("PATCH", W, MANAGERS, {"name": "New"}),
+    Rule("DELETE", W, ("owner",)),
+    Rule("POST", f"{W}/open", EVERYONE),
+    Rule("GET", f"{W}/members", ("owner", "admin", "member")),
+    Rule("PATCH", f"{W}/members/{{target}}", MANAGERS, {"role": "guest"}),
+    Rule("PATCH", f"{W}/members/{{target}}", ("owner",), {"role": "owner"}),
+    Rule("DELETE", f"{W}/members/{{target}}", MANAGERS),
+    Rule("DELETE", f"{W}/members/{{self}}", EVERYONE, accepted=(409,)),
+    Rule("GET", f"{W}/invitations", MANAGERS),
+    Rule("POST", f"{W}/invitations", MANAGERS, {"email": "x@example.com", "role": "admin"}),
+    Rule("DELETE", f"{W}/invitations/{{invitation}}", MANAGERS),
+]
+
+# Endpoints without a workspace role: for everyone who is signed in, about their own account.
+PERSONAL = {
+    ("GET", "/users/me"),
+    ("PATCH", "/users/me"),
+    ("POST", "/users/me/password"),
+    ("POST", "/users/me/email"),
+    ("POST", "/users/me/delete"),
+    ("GET", "/auth/sessions"),
+    ("DELETE", "/auth/sessions"),
+    ("DELETE", "/auth/sessions/{session_id}"),
+    ("GET", "/workspaces"),
+    ("POST", "/workspaces"),
+    # Only the owner of a deleted workspace: covered in test_workspaces.py.
+    ("POST", "/workspaces/{workspace_id}/restore"),
+    ("GET", "/invitations"),
+    ("POST", "/invitations/{invitation_id}/accept"),
+    ("POST", "/invitations/{invitation_id}/decline"),
+}
+
+PUBLIC = {
+    ("POST", "/auth/register"),
+    ("POST", "/auth/verify-email"),
+    ("POST", "/auth/resend-verification"),
+    ("POST", "/auth/forgot-password"),
+    ("POST", "/auth/reset-password"),
+    ("POST", "/auth/confirm-email-change"),
+    ("POST", "/auth/login"),
+    ("POST", "/auth/logout"),
+}
+
+UNKNOWN_ID = "01a28dd5-c262-7634-b59b-7adf84468ebf"
+
+
+def _shape(path: str) -> str:
+    """The path with every parameter replaced by the same placeholder."""
+    return "/".join("{}" if part.startswith("{") else part for part in path.split("/"))
+
+
+def _endpoints(app: FastAPI) -> set[tuple[str, str]]:
+    prefix = "/api/v1"
+    return {
+        (method.upper(), path.removeprefix(prefix))
+        for path, operations in app.openapi()["paths"].items()
+        if path.startswith(prefix)
+        for method in operations
+    }
+
+
+def test_every_endpoint_is_in_the_matrix(app: FastAPI) -> None:
+    covered = {(rule.method, _shape(rule.path)) for rule in MATRIX}
+    covered |= {(method, _shape(path)) for method, path in PERSONAL | PUBLIC}
+
+    assert {(method, _shape(path)) for method, path in _endpoints(app)} == covered
+
+
+async def test_signed_out_visitors_reach_only_public_endpoints(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    for method, path in sorted(_endpoints(app) - PUBLIC):
+        url = "/api/v1" + "/".join(
+            UNKNOWN_ID if part.startswith("{") else part for part in path.split("/")
+        )
+        response = await client.request(method, url)
+        assert response.status_code == 401, (method, path)
+
+
+@pytest.mark.parametrize("person", [*ROLES, "outsider"])
+@pytest.mark.parametrize("rule", MATRIX, ids=lambda rule: f"{rule.method} {rule.path}")
+async def test_matrix(sign_in: SignIn, rule: Rule, person: str) -> None:
+    people = {name: await sign_in(name) for name in ("owner", "target", "outsider", person)}
+    owner = people["owner"]
+    workspace = (await owner.post("/workspaces", json={"name": "Team"})).json()["id"]
+    invitations = f"/workspaces/{workspace}/invitations"
+    for name, role in {"target": "member", person: person}.items():
+        if name in ("owner", "outsider"):
+            continue
+        body = {"email": f"{name}@example.com", "role": role}
+        invitation = (await owner.post(invitations, json=body)).json()["id"]
+        assert (await people[name].post(f"/invitations/{invitation}/accept")).is_success
+    body = {"email": "someone@example.com", "role": "member"}
+    ids = {
+        "workspace": workspace,
+        "invitation": (await owner.post(invitations, json=body)).json()["id"],
+        "target": (await people["target"].get("/users/me")).json()["id"],
+        "self": (await people[person].get("/users/me")).json()["id"],
+    }
+
+    response = await people[person].request(rule.method, rule.path.format(**ids), json=rule.body)
+
+    if person == "outsider":
+        assert response.status_code == 404
+    elif person in rule.allowed:
+        assert response.is_success or response.status_code in rule.accepted, response.text
+    else:
+        assert (response.status_code, response.json()["code"]) == (403, "permission_denied")
+
+
+@pytest.mark.parametrize(
+    ("setting", "role", "status"),
+    [(False, "member", 403), (True, "member", 201), (True, "guest", 201), (True, "admin", 403)],
+)
+async def test_members_invite_only_when_allowed_and_never_upwards(
+    sign_in: SignIn, role: str, status: int, *, setting: bool
+) -> None:
+    owner, member = await sign_in("owner"), await sign_in("member")
+    workspace = (await owner.post("/workspaces", json={"name": "Team"})).json()["id"]
+    path = f"/workspaces/{workspace}"
+    body = {"email": "member@example.com", "role": "member"}
+    invitation = (await owner.post(f"{path}/invitations", json=body)).json()["id"]
+    await member.post(f"/invitations/{invitation}/accept")
+    await owner.patch(path, json={"members_can_invite": setting})
+
+    body = {"email": "x@example.com", "role": role}
+    response = await member.post(f"{path}/invitations", json=body)
+
+    assert response.status_code == status

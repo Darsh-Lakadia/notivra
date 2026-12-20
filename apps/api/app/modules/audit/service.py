@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,19 +13,34 @@ class AuditService:
         self._database = database
         self._session = session
 
-    def record(self, action: str, *, actor_id: uuid.UUID | None, client: ClientInfo) -> None:
+    def record(
+        self,
+        action: str,
+        *,
+        actor_id: uuid.UUID | None,
+        client: ClientInfo,
+        workspace_id: uuid.UUID | None = None,
+        target: tuple[str, uuid.UUID] | None = None,
+        details: dict[str, Any] | None = None,
+    ) -> None:
         """Saved together with the change it describes, or not at all."""
-        self._session.add(_entry(action, actor_id, client))
+        target_type, target_id = target or (None, None)
+        self._session.add(
+            AuditLog(
+                action=action,
+                actor_user_id=actor_id,
+                ip=client.ip,
+                user_agent=client.user_agent,
+                workspace_id=workspace_id,
+                target_type=target_type,
+                target_id=target_id,
+                details=details,
+            )
+        )
 
     async def record_failure(
         self, action: str, *, actor_id: uuid.UUID | None, client: ClientInfo
     ) -> None:
         """Saved at once, because the request is about to fail and roll back."""
         async with self._database.unit_of_work() as session:
-            session.add(_entry(action, actor_id, client))
-
-
-def _entry(action: str, actor_id: uuid.UUID | None, client: ClientInfo) -> AuditLog:
-    return AuditLog(
-        action=action, actor_user_id=actor_id, ip=client.ip, user_agent=client.user_agent
-    )
+            AuditService(self._database, session).record(action, actor_id=actor_id, client=client)
