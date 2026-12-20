@@ -1,7 +1,15 @@
 "use client";
 
 import { ChevronsLeft, Menu } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -13,8 +21,17 @@ import { rememberSidebar } from "../sidebar-cookie";
 
 import { Sidebar } from "./sidebar";
 
+interface SidebarControls {
+  sidebarOpen: boolean;
+  toggleSidebar: () => void;
+  openSheet: () => void;
+}
+
+const SidebarContext = createContext<SidebarControls | null>(null);
+
 interface AppShellProps {
   initialSidebarOpen: boolean;
+  /** A page: its `ShellHeader`, then its `main` element. */
   children: ReactNode;
 }
 
@@ -28,6 +45,10 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
     rememberSidebar(!sidebarOpen);
     setSidebarOpen(!sidebarOpen);
   }, [sidebarOpen]);
+  const controls = useMemo(
+    () => ({ sidebarOpen, toggleSidebar, openSheet: () => setSheetOpen(true) }),
+    [sidebarOpen, toggleSidebar],
+  );
 
   useEffect(() => {
     // The app starts in the last opened workspace. A failure here does not affect the user.
@@ -70,37 +91,47 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent side="left" showCloseButton={false} className="gap-0 bg-sidebar sm:max-w-72">
           <SheetTitle className="sr-only">Sidebar</SheetTitle>
-          <SheetDescription className="sr-only">Workspaces and navigation</SheetDescription>
+          <SheetDescription className="sr-only">Workspaces and pages</SheetDescription>
           <Sidebar onNavigate={() => setSheetOpen(false)} />
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-11 shrink-0 items-center px-3">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="md:hidden"
-            aria-label="Open sidebar"
-            onClick={() => setSheetOpen(true)}
-          >
-            <Menu />
-          </Button>
-          {!sidebarOpen && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="hidden md:inline-flex"
-              title="Open sidebar (Ctrl+\\)"
-              aria-label="Open sidebar"
-              onClick={toggleSidebar}
-            >
-              <Menu />
-            </Button>
-          )}
-        </header>
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <SidebarContext value={controls}>{children}</SidebarContext>
       </div>
       <SettingsDialog />
     </div>
+  );
+}
+
+/** The bar above a page. It has the button for the sidebar, and what the page puts in it. */
+export function ShellHeader({ children }: { children?: ReactNode }) {
+  const controls = useContext(SidebarContext);
+  if (!controls) throw new Error("ShellHeader must be used inside AppShell.");
+
+  return (
+    <header className="flex h-11 shrink-0 items-center gap-1 px-3">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="md:hidden"
+        aria-label="Open sidebar"
+        onClick={controls.openSheet}
+      >
+        <Menu />
+      </Button>
+      {!controls.sidebarOpen && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="hidden md:inline-flex"
+          title="Open sidebar (Ctrl+\\)"
+          aria-label="Open sidebar"
+          onClick={controls.toggleSidebar}
+        >
+          <Menu />
+        </Button>
+      )}
+      {children}
+    </header>
   );
 }

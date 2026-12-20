@@ -6,4 +6,4 @@ export { ReceivedInvitations } from "./components/received-invitations";
 export { WorkspaceIcon } from "./components/workspace-icon";
 export { WorkspaceSwitcher } from "./components/workspace-switcher";
 export { useWorkspace } from "./hooks/use-workspace";
-export { canInvite, canSeeMembers } from "./utils/permissions";
+export { canCreatePages, canInvite, canSeeMembers } from "./utils/permissions";

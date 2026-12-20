@@ -40,6 +40,34 @@ export type ChangePasswordRequest = {
 };
 
 /**
+ * CreatePageRequest
+ *
+ * The client chooses the ID, so it can show the page at once and repeat a failed request.
+ */
+export type CreatePageRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Workspace Id
+     */
+    workspace_id: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Title
+     */
+    title?: string;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+};
+
+/**
  * CreateWorkspaceRequest
  */
 export type CreateWorkspaceRequest = {
@@ -80,6 +108,20 @@ export type CurrentUser = {
 };
 
 /**
+ * CursorPage[HiddenPage]
+ */
+export type CursorPageHiddenPage = {
+    /**
+     * Data
+     */
+    data: Array<HiddenPage>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
  * CursorPage[InvitationResponse]
  */
 export type CursorPageInvitationResponse = {
@@ -108,6 +150,20 @@ export type CursorPageMemberResponse = {
 };
 
 /**
+ * CursorPage[PageNode]
+ */
+export type CursorPagePageNode = {
+    /**
+     * Data
+     */
+    data: Array<PageNode>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
  * CursorPage[ReceivedInvitationResponse]
  */
 export type CursorPageReceivedInvitationResponse = {
@@ -115,6 +171,20 @@ export type CursorPageReceivedInvitationResponse = {
      * Data
      */
     data: Array<ReceivedInvitationResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * CursorPage[RecentPage]
+ */
+export type CursorPageRecentPage = {
+    /**
+     * Data
+     */
+    data: Array<RecentPage>;
     /**
      * Next Cursor
      */
@@ -160,6 +230,16 @@ export type DeleteAccountRequest = {
 };
 
 /**
+ * DuplicatePageRequest
+ */
+export type DuplicatePageRequest = {
+    /**
+     * Include Subpages
+     */
+    include_subpages?: boolean;
+};
+
+/**
  * EmailRequest
  */
 export type EmailRequest = {
@@ -187,6 +267,31 @@ export type FieldError = {
      * Message
      */
     message: string;
+};
+
+/**
+ * HiddenPage
+ *
+ * A page in the trash or the archive.
+ */
+export type HiddenPage = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Hidden At
+     */
+    hidden_at: string;
+    access: AccessLevel;
 };
 
 /**
@@ -279,6 +384,153 @@ export type MemberResponse = {
 };
 
 /**
+ * MoveFavoriteRequest
+ */
+export type MoveFavoriteRequest = {
+    /**
+     * After Id
+     */
+    after_id: string | null;
+};
+
+/**
+ * MovePageRequest
+ */
+export type MovePageRequest = {
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * After Id
+     */
+    after_id?: string | null;
+};
+
+/**
+ * MoveTarget
+ *
+ * A page that another page can move into.
+ */
+export type MoveTarget = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Breadcrumbs
+     */
+    breadcrumbs: Array<PageSummary>;
+};
+
+/**
+ * PageNode
+ *
+ * A page in the sidebar.
+ */
+export type PageNode = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Has Children
+     */
+    has_children: boolean;
+    access: AccessLevel;
+};
+
+/**
+ * PageResponse
+ */
+export type PageResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Workspace Id
+     */
+    workspace_id: string;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    access: AccessLevel;
+    /**
+     * Is Favorite
+     */
+    is_favorite: boolean;
+    /**
+     * Breadcrumbs
+     */
+    breadcrumbs: Array<PageSummary>;
+    creator: UserSummary | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Archived At
+     */
+    archived_at: string | null;
+    /**
+     * Deleted At
+     */
+    deleted_at: string | null;
+};
+
+/**
+ * PageSummary
+ */
+export type PageSummary = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+};
+
+/**
  * ProblemDetails
  */
 export type ProblemDetails = {
@@ -349,6 +601,28 @@ export type ReceivedInvitationResponse = {
      * Expires At
      */
     expires_at: string;
+};
+
+/**
+ * RecentPage
+ */
+export type RecentPage = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Visited At
+     */
+    visited_at: string;
 };
 
 /**
@@ -441,6 +715,22 @@ export type TokenRequest = {
  */
 export type UpdateMemberRequest = {
     role: Role;
+};
+
+/**
+ * UpdatePageRequest
+ *
+ * Fields that are left out do not change. The icon can be removed with `null`.
+ */
+export type UpdatePageRequest = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Icon
+     */
+    icon?: string | null;
 };
 
 /**
@@ -1491,3 +1781,662 @@ export type DeclineInvitationResponses = {
 };
 
 export type DeclineInvitationResponse = DeclineInvitationResponses[keyof DeclineInvitationResponses];
+
+export type CreatePageData = {
+    body: CreatePageRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/pages';
+};
+
+export type CreatePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreatePageError = CreatePageErrors[keyof CreatePageErrors];
+
+export type CreatePageResponses = {
+    /**
+     * Successful Response
+     */
+    201: PageNode;
+};
+
+export type CreatePageResponse = CreatePageResponses[keyof CreatePageResponses];
+
+export type TrashPageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}';
+};
+
+export type TrashPageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type TrashPageError = TrashPageErrors[keyof TrashPageErrors];
+
+export type TrashPageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TrashPageResponse = TrashPageResponses[keyof TrashPageResponses];
+
+export type GetPageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}';
+};
+
+export type GetPageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetPageError = GetPageErrors[keyof GetPageErrors];
+
+export type GetPageResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageResponse;
+};
+
+export type GetPageResponse = GetPageResponses[keyof GetPageResponses];
+
+export type UpdatePageData = {
+    body: UpdatePageRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}';
+};
+
+export type UpdatePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UpdatePageError = UpdatePageErrors[keyof UpdatePageErrors];
+
+export type UpdatePageResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageNode;
+};
+
+export type UpdatePageResponse = UpdatePageResponses[keyof UpdatePageResponses];
+
+export type MovePageData = {
+    body: MovePageRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/move';
+};
+
+export type MovePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type MovePageError = MovePageErrors[keyof MovePageErrors];
+
+export type MovePageResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageNode;
+};
+
+export type MovePageResponse = MovePageResponses[keyof MovePageResponses];
+
+export type ListMoveTargetsData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/pages/{page_id}/move-targets';
+};
+
+export type ListMoveTargetsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListMoveTargetsError = ListMoveTargetsErrors[keyof ListMoveTargetsErrors];
+
+export type ListMoveTargetsResponses = {
+    /**
+     * Response Listmovetargets
+     *
+     * Successful Response
+     */
+    200: Array<MoveTarget>;
+};
+
+export type ListMoveTargetsResponse = ListMoveTargetsResponses[keyof ListMoveTargetsResponses];
+
+export type DuplicatePageData = {
+    body: DuplicatePageRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/duplicate';
+};
+
+export type DuplicatePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DuplicatePageError = DuplicatePageErrors[keyof DuplicatePageErrors];
+
+export type DuplicatePageResponses = {
+    /**
+     * Successful Response
+     */
+    201: PageNode;
+};
+
+export type DuplicatePageResponse = DuplicatePageResponses[keyof DuplicatePageResponses];
+
+export type ArchivePageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/archive';
+};
+
+export type ArchivePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ArchivePageError = ArchivePageErrors[keyof ArchivePageErrors];
+
+export type ArchivePageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ArchivePageResponse = ArchivePageResponses[keyof ArchivePageResponses];
+
+export type UnarchivePageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/unarchive';
+};
+
+export type UnarchivePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UnarchivePageError = UnarchivePageErrors[keyof UnarchivePageErrors];
+
+export type UnarchivePageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type UnarchivePageResponse = UnarchivePageResponses[keyof UnarchivePageResponses];
+
+export type RestorePageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/restore';
+};
+
+export type RestorePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RestorePageError = RestorePageErrors[keyof RestorePageErrors];
+
+export type RestorePageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RestorePageResponse = RestorePageResponses[keyof RestorePageResponses];
+
+export type DeletePageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/permanent';
+};
+
+export type DeletePageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeletePageError = DeletePageErrors[keyof DeletePageErrors];
+
+export type DeletePageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeletePageResponse = DeletePageResponses[keyof DeletePageResponses];
+
+export type RemoveFavoriteData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/favorite';
+};
+
+export type RemoveFavoriteErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RemoveFavoriteError = RemoveFavoriteErrors[keyof RemoveFavoriteErrors];
+
+export type RemoveFavoriteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveFavoriteResponse = RemoveFavoriteResponses[keyof RemoveFavoriteResponses];
+
+export type AddFavoriteData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/favorite';
+};
+
+export type AddFavoriteErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type AddFavoriteError = AddFavoriteErrors[keyof AddFavoriteErrors];
+
+export type AddFavoriteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type AddFavoriteResponse = AddFavoriteResponses[keyof AddFavoriteResponses];
+
+export type MoveFavoriteData = {
+    body: MoveFavoriteRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/favorite/move';
+};
+
+export type MoveFavoriteErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type MoveFavoriteError = MoveFavoriteErrors[keyof MoveFavoriteErrors];
+
+export type MoveFavoriteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MoveFavoriteResponse = MoveFavoriteResponses[keyof MoveFavoriteResponses];
+
+export type VisitPageData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/visit';
+};
+
+export type VisitPageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type VisitPageError = VisitPageErrors[keyof VisitPageErrors];
+
+export type VisitPageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type VisitPageResponse = VisitPageResponses[keyof VisitPageResponses];
+
+export type ListPagesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Parent Id
+         */
+        parent_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/pages';
+};
+
+export type ListPagesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListPagesError = ListPagesErrors[keyof ListPagesErrors];
+
+export type ListPagesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPagePageNode;
+};
+
+export type ListPagesResponse = ListPagesResponses[keyof ListPagesResponses];
+
+export type ListFavoritesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/favorites';
+};
+
+export type ListFavoritesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListFavoritesError = ListFavoritesErrors[keyof ListFavoritesErrors];
+
+export type ListFavoritesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPagePageNode;
+};
+
+export type ListFavoritesResponse = ListFavoritesResponses[keyof ListFavoritesResponses];
+
+export type ListRecentPagesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/recent';
+};
+
+export type ListRecentPagesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListRecentPagesError = ListRecentPagesErrors[keyof ListRecentPagesErrors];
+
+export type ListRecentPagesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageRecentPage;
+};
+
+export type ListRecentPagesResponse = ListRecentPagesResponses[keyof ListRecentPagesResponses];
+
+export type ListTrashData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/trash';
+};
+
+export type ListTrashErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListTrashError = ListTrashErrors[keyof ListTrashErrors];
+
+export type ListTrashResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageHiddenPage;
+};
+
+export type ListTrashResponse = ListTrashResponses[keyof ListTrashResponses];
+
+export type ListArchiveData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/archive';
+};
+
+export type ListArchiveErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListArchiveError = ListArchiveErrors[keyof ListArchiveErrors];
+
+export type ListArchiveResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageHiddenPage;
+};
+
+export type ListArchiveResponse = ListArchiveResponses[keyof ListArchiveResponses];

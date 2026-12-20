@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptInvitation, changeEmail, changePassword, confirmEmailChange, createWorkspace, declineInvitation, deleteAccount, deleteWorkspace, forgotPassword, getCurrentUser, getLiveness, getReadiness, getWorkspace, inviteMember, listInvitations, listMembers, listReceivedInvitations, listSessions, listWorkspaces, login, logout, openWorkspace, type Options, register, removeMember, resendVerification, resetPassword, restoreWorkspace, revokeOtherSessions, revokeSession, updateCurrentUser, updateMember, updateWorkspace, verifyEmail, withdrawInvitation } from '../sdk.gen';
-import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, ForgotPasswordData, ForgotPasswordError, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, RegisterData, RegisterError, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
+import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, confirmEmailChange, createPage, createWorkspace, declineInvitation, deleteAccount, deletePage, deleteWorkspace, duplicatePage, forgotPassword, getCurrentUser, getLiveness, getPage, getReadiness, getWorkspace, inviteMember, listArchive, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, register, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreWorkspace, revokeOtherSessions, revokeSession, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
+import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreatePageData, CreatePageError, CreatePageResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, RegisterData, RegisterError, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -747,4 +747,519 @@ export const declineInvitationMutation = (options?: Partial<Options<DeclineInvit
         }
     };
     return mutationOptions;
+};
+
+/**
+ * Create Page
+ *
+ * Add a page at the end. Repeating the request returns the page that exists by then.
+ */
+export const createPageMutation = (options?: Partial<Options<CreatePageData>>): UseMutationOptions<CreatePageResponse, CreatePageError, Options<CreatePageData>> => {
+    const mutationOptions: UseMutationOptions<CreatePageResponse, CreatePageError, Options<CreatePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Trash Page
+ *
+ * Move the page and everything below it to the trash, for 30 days.
+ */
+export const trashPageMutation = (options?: Partial<Options<TrashPageData>>): UseMutationOptions<TrashPageResponse, TrashPageError, Options<TrashPageData>> => {
+    const mutationOptions: UseMutationOptions<TrashPageResponse, TrashPageError, Options<TrashPageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await trashPage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPageQueryKey = (options: Options<GetPageData>) => createQueryKey('getPage', options);
+
+/**
+ * Get Page
+ */
+export const getPageOptions = (options: Options<GetPageData>) => queryOptions<GetPageResponse, GetPageError, GetPageResponse, ReturnType<typeof getPageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPageQueryKey(options)
+});
+
+/**
+ * Update Page
+ */
+export const updatePageMutation = (options?: Partial<Options<UpdatePageData>>): UseMutationOptions<UpdatePageResponse, UpdatePageError, Options<UpdatePageData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePageResponse, UpdatePageError, Options<UpdatePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Move Page
+ */
+export const movePageMutation = (options?: Partial<Options<MovePageData>>): UseMutationOptions<MovePageResponse, MovePageError, Options<MovePageData>> => {
+    const mutationOptions: UseMutationOptions<MovePageResponse, MovePageError, Options<MovePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await movePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listMoveTargetsQueryKey = (options: Options<ListMoveTargetsData>) => createQueryKey('listMoveTargets', options);
+
+/**
+ * List Move Targets
+ *
+ * Pages to move this page into, the latest changed first. Search to find more of them.
+ */
+export const listMoveTargetsOptions = (options: Options<ListMoveTargetsData>) => queryOptions<ListMoveTargetsResponse, ListMoveTargetsError, ListMoveTargetsResponse, ReturnType<typeof listMoveTargetsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMoveTargets({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMoveTargetsQueryKey(options)
+});
+
+/**
+ * Duplicate Page
+ */
+export const duplicatePageMutation = (options?: Partial<Options<DuplicatePageData>>): UseMutationOptions<DuplicatePageResponse, DuplicatePageError, Options<DuplicatePageData>> => {
+    const mutationOptions: UseMutationOptions<DuplicatePageResponse, DuplicatePageError, Options<DuplicatePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await duplicatePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Archive Page
+ */
+export const archivePageMutation = (options?: Partial<Options<ArchivePageData>>): UseMutationOptions<ArchivePageResponse, ArchivePageError, Options<ArchivePageData>> => {
+    const mutationOptions: UseMutationOptions<ArchivePageResponse, ArchivePageError, Options<ArchivePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await archivePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Unarchive Page
+ */
+export const unarchivePageMutation = (options?: Partial<Options<UnarchivePageData>>): UseMutationOptions<UnarchivePageResponse, UnarchivePageError, Options<UnarchivePageData>> => {
+    const mutationOptions: UseMutationOptions<UnarchivePageResponse, UnarchivePageError, Options<UnarchivePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unarchivePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Restore Page
+ */
+export const restorePageMutation = (options?: Partial<Options<RestorePageData>>): UseMutationOptions<RestorePageResponse, RestorePageError, Options<RestorePageData>> => {
+    const mutationOptions: UseMutationOptions<RestorePageResponse, RestorePageError, Options<RestorePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restorePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Page
+ *
+ * Delete a page that is in the trash. This cannot be undone.
+ */
+export const deletePageMutation = (options?: Partial<Options<DeletePageData>>): UseMutationOptions<DeletePageResponse, DeletePageError, Options<DeletePageData>> => {
+    const mutationOptions: UseMutationOptions<DeletePageResponse, DeletePageError, Options<DeletePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove Favorite
+ */
+export const removeFavoriteMutation = (options?: Partial<Options<RemoveFavoriteData>>): UseMutationOptions<RemoveFavoriteResponse, RemoveFavoriteError, Options<RemoveFavoriteData>> => {
+    const mutationOptions: UseMutationOptions<RemoveFavoriteResponse, RemoveFavoriteError, Options<RemoveFavoriteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeFavorite({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add Favorite
+ */
+export const addFavoriteMutation = (options?: Partial<Options<AddFavoriteData>>): UseMutationOptions<AddFavoriteResponse, AddFavoriteError, Options<AddFavoriteData>> => {
+    const mutationOptions: UseMutationOptions<AddFavoriteResponse, AddFavoriteError, Options<AddFavoriteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addFavorite({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Move Favorite
+ */
+export const moveFavoriteMutation = (options?: Partial<Options<MoveFavoriteData>>): UseMutationOptions<MoveFavoriteResponse, MoveFavoriteError, Options<MoveFavoriteData>> => {
+    const mutationOptions: UseMutationOptions<MoveFavoriteResponse, MoveFavoriteError, Options<MoveFavoriteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await moveFavorite({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Visit Page
+ *
+ * Remember that the user opened this page, for the list of recent pages.
+ */
+export const visitPageMutation = (options?: Partial<Options<VisitPageData>>): UseMutationOptions<VisitPageResponse, VisitPageError, Options<VisitPageData>> => {
+    const mutationOptions: UseMutationOptions<VisitPageResponse, VisitPageError, Options<VisitPageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await visitPage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPagesQueryKey = (options: Options<ListPagesData>) => createQueryKey('listPages', options);
+
+/**
+ * List Pages
+ *
+ * One level of the page tree, in order.
+ */
+export const listPagesOptions = (options: Options<ListPagesData>) => queryOptions<ListPagesResponse, ListPagesError, ListPagesResponse, ReturnType<typeof listPagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPagesQueryKey(options)
+});
+
+export const listPagesInfiniteQueryKey = (options: Options<ListPagesData>): QueryKey<Options<ListPagesData>> => createQueryKey('listPages', options, true);
+
+/**
+ * List Pages
+ *
+ * One level of the page tree, in order.
+ */
+export const listPagesInfiniteOptions = (options: Options<ListPagesData>) => {
+    const opts = infiniteQueryOptions<ListPagesResponse, ListPagesError, InfiniteData<ListPagesResponse>, QueryKey<Options<ListPagesData>>, string | null | Pick<QueryKey<Options<ListPagesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListPagesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listPages({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listPagesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listFavoritesQueryKey = (options: Options<ListFavoritesData>) => createQueryKey('listFavorites', options);
+
+/**
+ * List Favorites
+ */
+export const listFavoritesOptions = (options: Options<ListFavoritesData>) => queryOptions<ListFavoritesResponse, ListFavoritesError, ListFavoritesResponse, ReturnType<typeof listFavoritesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listFavorites({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listFavoritesQueryKey(options)
+});
+
+export const listFavoritesInfiniteQueryKey = (options: Options<ListFavoritesData>): QueryKey<Options<ListFavoritesData>> => createQueryKey('listFavorites', options, true);
+
+/**
+ * List Favorites
+ */
+export const listFavoritesInfiniteOptions = (options: Options<ListFavoritesData>) => {
+    const opts = infiniteQueryOptions<ListFavoritesResponse, ListFavoritesError, InfiniteData<ListFavoritesResponse>, QueryKey<Options<ListFavoritesData>>, string | null | Pick<QueryKey<Options<ListFavoritesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListFavoritesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listFavorites({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listFavoritesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listRecentPagesQueryKey = (options: Options<ListRecentPagesData>) => createQueryKey('listRecentPages', options);
+
+/**
+ * List Recent Pages
+ */
+export const listRecentPagesOptions = (options: Options<ListRecentPagesData>) => queryOptions<ListRecentPagesResponse, ListRecentPagesError, ListRecentPagesResponse, ReturnType<typeof listRecentPagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRecentPages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRecentPagesQueryKey(options)
+});
+
+export const listRecentPagesInfiniteQueryKey = (options: Options<ListRecentPagesData>): QueryKey<Options<ListRecentPagesData>> => createQueryKey('listRecentPages', options, true);
+
+/**
+ * List Recent Pages
+ */
+export const listRecentPagesInfiniteOptions = (options: Options<ListRecentPagesData>) => {
+    const opts = infiniteQueryOptions<ListRecentPagesResponse, ListRecentPagesError, InfiniteData<ListRecentPagesResponse>, QueryKey<Options<ListRecentPagesData>>, string | null | Pick<QueryKey<Options<ListRecentPagesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListRecentPagesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listRecentPages({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listRecentPagesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listTrashQueryKey = (options: Options<ListTrashData>) => createQueryKey('listTrash', options);
+
+/**
+ * List Trash
+ *
+ * Deleted pages, the latest first. Pages that were deleted with their parent are left out.
+ */
+export const listTrashOptions = (options: Options<ListTrashData>) => queryOptions<ListTrashResponse, ListTrashError, ListTrashResponse, ReturnType<typeof listTrashQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listTrash({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listTrashQueryKey(options)
+});
+
+export const listTrashInfiniteQueryKey = (options: Options<ListTrashData>): QueryKey<Options<ListTrashData>> => createQueryKey('listTrash', options, true);
+
+/**
+ * List Trash
+ *
+ * Deleted pages, the latest first. Pages that were deleted with their parent are left out.
+ */
+export const listTrashInfiniteOptions = (options: Options<ListTrashData>) => {
+    const opts = infiniteQueryOptions<ListTrashResponse, ListTrashError, InfiniteData<ListTrashResponse>, QueryKey<Options<ListTrashData>>, string | null | Pick<QueryKey<Options<ListTrashData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListTrashData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listTrash({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listTrashInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listArchiveQueryKey = (options: Options<ListArchiveData>) => createQueryKey('listArchive', options);
+
+/**
+ * List Archive
+ */
+export const listArchiveOptions = (options: Options<ListArchiveData>) => queryOptions<ListArchiveResponse, ListArchiveError, ListArchiveResponse, ReturnType<typeof listArchiveQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listArchive({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listArchiveQueryKey(options)
+});
+
+export const listArchiveInfiniteQueryKey = (options: Options<ListArchiveData>): QueryKey<Options<ListArchiveData>> => createQueryKey('listArchive', options, true);
+
+/**
+ * List Archive
+ */
+export const listArchiveInfiniteOptions = (options: Options<ListArchiveData>) => {
+    const opts = infiniteQueryOptions<ListArchiveResponse, ListArchiveError, InfiniteData<ListArchiveResponse>, QueryKey<Options<ListArchiveData>>, string | null | Pick<QueryKey<Options<ListArchiveData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListArchiveData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listArchive({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listArchiveInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
 };

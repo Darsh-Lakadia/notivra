@@ -13,6 +13,9 @@ export const isManager = (role: Role) => role === "owner" || role === "admin";
 
 export const canSeeMembers = (role: Role) => role !== "guest";
 
+/** At the top of the workspace. Guests can add pages only inside pages shared with them. */
+export const canCreatePages = (role: Role) => role !== "guest";
+
 export function canInvite({ role, is_personal, members_can_invite }: WorkspaceResponse): boolean {
   if (is_personal) return false;
   return isManager(role) || (role === "member" && members_can_invite);
