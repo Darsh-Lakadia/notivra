@@ -1,9 +1,9 @@
 # Project Status
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-20
 **Current phase:** Phase 4 IN PROGRESS
-**Current milestone:** M4.1 done, M4.2 next
-**Branch:** `feat/phase-4-auth`
+**Current milestone:** M4.1 to M4.4 done. M4.5 waits for a host, so Phase 5 is next
+**Branch:** `feat/phase-4-accounts-workspaces`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -29,10 +29,10 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
 | Milestone | Status | Open point |
 |---|---|---|
-| M4.1 Registration, verification, login | COMPLETED | Verified locally. CI runs with the pull request |
-| M4.2 Password reset, profile, account, devices | NOT STARTED | |
-| M4.3 Workspaces and membership | NOT STARTED | |
-| M4.4 Authorization engine | NOT STARTED | |
+| M4.1 Registration, verification, login | COMPLETED | |
+| M4.2 Password reset, profile, account, devices | COMPLETED | Avatar upload comes with file storage (M6.5) |
+| M4.3 Workspaces and membership | COMPLETED | |
+| M4.4 Authorization engine | COMPLETED | Page access is added in M5.1 |
 | M4.5 Staging deployment | BLOCKED | Hosting decision |
 
 Known security gaps are listed in the [security guide](docs/SECURITY_GUIDE.md#known-gaps).
@@ -48,20 +48,20 @@ Known security gaps are listed in the [security guide](docs/SECURITY_GUIDE.md#kn
 | M3.5 CI pipeline | COMPLETED | Passes on GitHub. Not tried: that a broken pull request fails the right job |
 | M3.6 Spike S1 | COMPLETED | Typing target relaxed by the owner ([report](docs/reports/spike-s1.md)) |
 
-Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-3).
+Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-4).
 
 ## Features
 
-- **Completed:** AUTH-01, 02, 03 and 08 (registration, email verification, login and logout, rate limits).
+- **Completed:** AUTH-01 to 08 (accounts, sessions, devices) except avatar upload, and WS-01 to 06 (workspaces, members, invitations).
 - **Pending:** every other feature in [REQUIREMENTS.md §3](docs/REQUIREMENTS.md#3-functional-requirements), scheduled in [ROADMAP.md](docs/ROADMAP.md).
 
 ## Test results
 
 | Suite | Result |
 |---|---|
-| API (pytest, real PostgreSQL and Valkey) | 111 passed, 93% coverage |
-| Web (Vitest) | 28 passed |
-| End to end (Playwright on the Compose stack) | 6 passed |
+| API (pytest, real PostgreSQL and Valkey) | 207 passed |
+| Web (Vitest) | 41 passed |
+| End to end (Playwright on the Compose stack) | 12 passed |
 | Types, lint, import rules, licenses, vulnerabilities | Clean |
 | Lighthouse (production image, Phase 3) | Performance 99–100, other categories 100 |
 
@@ -87,5 +87,5 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 
 ## Next actions
 
-1. Start **M4.2** (password reset, profile, account, devices).
-2. Owner chooses a host before M4.5.
+1. Start **Phase 5** (pages).
+2. Owner chooses a host for M4.5.

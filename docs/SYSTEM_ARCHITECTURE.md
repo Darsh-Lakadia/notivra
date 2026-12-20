@@ -322,7 +322,7 @@ sequenceDiagram
 - **Passwords:** Argon2id (argon2-cffi), rehashed automatically when the parameters change. Breached-password check is optional (k-anonymity range API, off by default).
 - **CSRF:** SameSite=Lax, plus a strict `Origin`/`Referer` check, plus a double-submit `X-CSRF-Token` header (a readable `csrf` cookie) on every unsafe method.
 - **Rate limits:** login and reset requests are limited per IP and per account (sliding window in Valkey), with growing delays after repeated failures. No information leaks about whether an account exists.
-- **Email tokens** (verification, reset, email change, invitations) are random and single-use. Only their hashes are stored, with short lifetimes: 24 h for verification, 1 h for reset.
+- **Email tokens** (verification, reset, email change) are random and single-use. Only their hashes are stored, with short lifetimes: 24 h for verification, 1 h for reset.
 
 ```mermaid
 sequenceDiagram
@@ -348,7 +348,7 @@ sequenceDiagram
   A-->>U: response
 ```
 
-A password reset revokes every session except the current one. The device page lists sessions with a parsed user agent, approximate location from the IP (optional and off by default) and last-seen time.
+A password reset revokes every session, and a password change every session except the current one. The device page lists sessions with a readable device name, the IP address and the last-seen time.
 
 **WebSockets:** the upgrade request carries the same cookie. The gateway checks `Origin`, resolves the session, and authorizes per room. Sessions are re-checked every 5 minutes on long-lived connections, so a revoked session is disconnected.
 
@@ -392,7 +392,7 @@ effective(user, page):
 ```
 
 - **One query:** all grants on the ancestor chain are fetched together (`path @> ancestors`) and evaluated in memory.
-- **Caching:** results go into Valkey under `authz:{user}:{page}` with a short TTL. Any change to grants, membership or a page move bumps a **workspace permission epoch** that is part of the cache key, which invalidates everything at once in O(1).
+- **Caching:** none so far. The membership is one primary-key lookup. If measurements of page access show a need, results can go into Valkey with a **workspace permission epoch** in the key, which invalidates everything at once in O(1).
 - **Lists and search** apply the same rule in SQL. A CTE builds the set of boundaries the user can access, and queries filter by it, so we never filter after pagination.
 - **Share links** (`share_links`) give `can_view`, `can_comment` or `can_edit` to anyone holding the token. Public links are view-only unless `requires_login` is set. Edit links always require login.
 - **Enforcement points:** every service method calls `authorize(actor, action, resource)`, and every WebSocket room join and message type is checked. Postgres row-level security is kept as possible future defense in depth.

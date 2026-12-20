@@ -86,10 +86,11 @@ erDiagram
 | email_verified_at | timestamptz | NULL = unverified |
 | password_hash | text NOT NULL | Argon2id PHC string |
 | display_name | text NOT NULL | ≤ 100 chars |
-| avatar_key | text | Object key in storage |
-| locale, timezone | text | |
-| is_active | boolean NOT NULL DEFAULT true | |
-| created_at, updated_at, deleted_at | timestamptz | |
+| avatar_key | text | Object key in storage. Comes with file uploads |
+| locale, timezone | text | NULL = what the browser uses |
+| created_at, updated_at | timestamptz | |
+
+Deleting an account deletes the row.
 
 **`user_sessions`**
 | Column | Type | Notes |
@@ -97,7 +98,7 @@ erDiagram
 | id | uuid PK | |
 | user_id | uuid FK → users ON DELETE CASCADE | |
 | token_hash | bytea NOT NULL UNIQUE | SHA-256 of the cookie value |
-| user_agent, device_label | text | |
+| user_agent | text | The web app turns it into a device name |
 | ip | inet | |
 | created_at, last_seen_at, expires_at, absolute_expires_at, revoked_at | timestamptz | |
 
@@ -110,7 +111,7 @@ Index: `ix_user_sessions_user_active (user_id) WHERE revoked_at IS NULL`. This s
 | user_id | uuid FK → users ON DELETE CASCADE | |
 | purpose | text CHECK IN ('verify_email','reset_password','change_email') | |
 | token_hash | bytea NOT NULL UNIQUE | |
-| payload | jsonb | For example, the new email address |
+| new_email | citext | Set exactly when the purpose is `change_email` |
 | expires_at, consumed_at, created_at | timestamptz | |
 
 ### 3.2 Workspaces
@@ -124,11 +125,9 @@ Index: `ix_user_sessions_user_active (user_id) WHERE revoked_at IS NULL`. This s
 | is_personal | boolean NOT NULL DEFAULT false | Private single-user workspace |
 | member_default_access | text CHECK IN ('full_access','can_edit','can_comment','can_view') DEFAULT 'can_edit' | |
 | members_can_invite | boolean NOT NULL DEFAULT false | |
-| storage_bytes | bigint NOT NULL DEFAULT 0 | Kept up to date in the same transaction as file changes |
-| permission_epoch | bigint NOT NULL DEFAULT 0 | Bumped on any ACL, membership or move change; part of the authz cache key |
-| created_by | uuid FK → users | |
-| created_at, updated_at, deleted_at | timestamptz | |
-| version | integer | |
+| storage_bytes | bigint NOT NULL DEFAULT 0 | Comes with file uploads. Kept up to date in the same transaction as file changes |
+| created_by | uuid FK → users ON DELETE SET NULL | |
+| created_at, deleted_at | timestamptz | Deleted for good 30 days after `deleted_at` |
 
 **`workspace_members`**: PK `(workspace_id, user_id)`
 | Column | Type | Notes |
@@ -137,6 +136,7 @@ Index: `ix_user_sessions_user_active (user_id) WHERE revoked_at IS NULL`. This s
 | user_id | uuid FK → users ON DELETE CASCADE | |
 | role | text CHECK IN ('owner','admin','member','guest') | |
 | joined_at | timestamptz | |
+| last_opened_at | timestamptz | The app starts in the last opened workspace |
 
 Indexes: `(user_id)` for the workspace switcher. A partial unique index `(workspace_id) WHERE role='owner'` guarantees exactly one owner.
 
@@ -146,12 +146,13 @@ Indexes: `(user_id)` for the workspace switcher. A partial unique index `(worksp
 | id | uuid PK | |
 | workspace_id | uuid FK | |
 | email | citext NOT NULL | |
-| role | text CHECK | |
-| token_hash | bytea UNIQUE | |
-| invited_by | uuid FK → users | |
-| expires_at, accepted_at, revoked_at, created_at | timestamptz | |
+| role | text CHECK IN ('admin','member','guest') | |
+| invited_by | uuid FK → users ON DELETE SET NULL | |
+| expires_at, closed_at, created_at | timestamptz | Closed when accepted, declined, withdrawn or replaced. The audit log says which |
 
-Index: unique `(workspace_id, email) WHERE accepted_at IS NULL AND revoked_at IS NULL`.
+There is no token: only the account with this verified address can accept.
+
+Indexes: unique `(workspace_id, email) WHERE closed_at IS NULL`, and `(email)` for the invited person.
 
 ### 3.3 Pages
 
