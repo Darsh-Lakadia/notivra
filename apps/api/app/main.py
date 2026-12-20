@@ -18,6 +18,8 @@ from app.core.valkey import create_valkey
 from app.modules.auth.router import account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.pages.router import lists_router as page_lists_router
+from app.modules.pages.router import router as pages_router
 from app.modules.sessions.router import me_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.workspaces.router import invitations_router
@@ -76,6 +78,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         account_router,
         workspaces_router,
         invitations_router,
+        pages_router,
+        page_lists_router,
     ):
         v1.include_router(router)
     api.include_router(v1)

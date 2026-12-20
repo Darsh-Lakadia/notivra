@@ -3,6 +3,8 @@
 Services load the facts (such as the actor's role) and ask these functions.
 """
 
+from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import StrEnum
 
 
@@ -67,3 +69,45 @@ def may_grant_role(actor: Role, role: Role) -> bool:
     if actor in _MANAGERS:
         return role is not Role.OWNER
     return role in (Role.MEMBER, Role.GUEST)
+
+
+class PageAction(StrEnum):
+    VIEW = "view"
+    EDIT = "edit"
+    # Change who has access, and everything that cannot be undone.
+    MANAGE = "manage"
+
+
+_REQUIRED_LEVEL = {
+    PageAction.VIEW: AccessLevel.CAN_VIEW,
+    PageAction.EDIT: AccessLevel.CAN_EDIT,
+    PageAction.MANAGE: AccessLevel.FULL_ACCESS,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class PageRule:
+    """What one page says about the actor's access to itself and the pages below it."""
+
+    # False starts over: nothing from the pages above applies.
+    inherits: bool = True
+    # The most that was shared with the actor on this very page.
+    granted: AccessLevel = AccessLevel.NONE
+
+
+def page_access(role: Role, default: AccessLevel, rules: Iterable[PageRule]) -> AccessLevel:
+    """The actor's access to a page. `rules` go from the top of the workspace to the page itself.
+
+    Sharing only ever adds access. To take some away, a page stops inheriting.
+    """
+    if role in _MANAGERS:
+        return AccessLevel.FULL_ACCESS
+    access = default if role is Role.MEMBER else AccessLevel.NONE
+    for rule in rules:
+        inherited = access if rule.inherits else AccessLevel.NONE
+        access = max(inherited, rule.granted, key=lambda level: level.rank)
+    return access
+
+
+def page_allows(access: AccessLevel, action: PageAction) -> bool:
+    return access.rank >= _REQUIRED_LEVEL[action].rank

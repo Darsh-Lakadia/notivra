@@ -14,7 +14,7 @@ from app.modules.workspaces.models import Workspace, WorkspaceInvitation, Worksp
 from app.modules.workspaces.repository import WorkspaceRepository
 from app.modules.workspaces.service import DELETED_RETENTION, INVITATION_EMAIL_TASK
 from app.modules.workspaces.tasks import prepare_invitation_email
-from tests.integration.conftest import RecordingCelery, SignIn
+from tests.integration.conftest import RecordingCelery, SignIn, join
 
 
 @pytest.fixture
@@ -47,12 +47,6 @@ async def _invite(browser: AsyncClient, team: str, email: str, role: str = "memb
     assert response.status_code == 201, response.text
     invitation_id: str = response.json()["id"]
     return invitation_id
-
-
-async def _join(ada: AsyncClient, team: str, browser: AsyncClient, role: str = "member") -> None:
-    email = (await browser.get("/users/me")).json()["email"]
-    invitation = await _invite(ada, team, email, role)
-    assert (await browser.post(f"/invitations/{invitation}/accept")).status_code == 200
 
 
 async def _names(browser: AsyncClient) -> list[str]:
@@ -88,7 +82,7 @@ async def test_invalid_settings(ada: AsyncClient, team: str, changes: dict[str, 
 async def test_a_deleted_workspace_can_be_restored_until_it_is_purged(
     ada: AsyncClient, bob: AsyncClient, team: str, database: Database
 ) -> None:
-    await _join(ada, team, bob)
+    await join(ada, team, bob, "member")
     assert (await ada.delete(f"/workspaces/{team}")).status_code == 204
     assert (await ada.get(f"/workspaces/{team}")).status_code == 404
     assert "Team" not in await _names(bob)
@@ -209,7 +203,7 @@ async def test_declined_withdrawn_replaced_and_expired_invitations_are_closed(
 
 
 async def test_transferring_a_workspace(ada: AsyncClient, bob: AsyncClient, team: str) -> None:
-    await _join(ada, team, bob)
+    await join(ada, team, bob, "member")
     path, ada_id, bob_id = f"/workspaces/{team}/members", await _user_id(ada), await _user_id(bob)
     # The only owner can neither leave nor step down.
     for response in (
@@ -232,7 +226,7 @@ async def test_simultaneous_transfers_leave_one_owner(
 ) -> None:
     carol = await sign_in("carol")
     for browser in (bob, carol):
-        await _join(ada, team, browser)
+        await join(ada, team, browser, "member")
     heirs = [await _user_id(bob), await _user_id(carol)]
 
     responses = await asyncio.gather(

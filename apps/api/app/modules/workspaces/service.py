@@ -43,10 +43,16 @@ class WorkspaceAccess:
     def __init__(self, session: AsyncSession) -> None:
         self._workspaces = WorkspaceRepository(session)
 
+    async def find(self, actor: Actor, workspace_id: uuid.UUID) -> WorkspaceMember | None:
+        return await self._workspaces.get_membership(workspace_id, actor.user_id)
+
+    async def lock(self, workspace_id: uuid.UUID) -> None:
+        await self._workspaces.lock(workspace_id)
+
     async def authorize(
         self, actor: Actor, workspace_id: uuid.UUID, action: WorkspaceAction
     ) -> WorkspaceMember:
-        member = await self._workspaces.get_membership(workspace_id, actor.user_id)
+        member = await self.find(actor, workspace_id)
         if member is None:
             # The same answer as for a workspace that does not exist.
             raise NotFound("This workspace does not exist, or you are not a member.")
