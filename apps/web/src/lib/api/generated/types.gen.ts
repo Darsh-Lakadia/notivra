@@ -5,6 +5,55 @@ export type ClientOptions = {
 };
 
 /**
+ * AccessLevel
+ *
+ * What a person may do with one page.
+ */
+export type AccessLevel = 'none' | 'can_view' | 'can_comment' | 'can_edit' | 'full_access';
+
+/**
+ * ChangeEmailRequest
+ */
+export type ChangeEmailRequest = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
+ * ChangePasswordRequest
+ */
+export type ChangePasswordRequest = {
+    /**
+     * Current Password
+     */
+    current_password: string;
+    /**
+     * New Password
+     */
+    new_password: string;
+};
+
+/**
+ * CreateWorkspaceRequest
+ */
+export type CreateWorkspaceRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+};
+
+/**
  * CurrentUser
  */
 export type CurrentUser = {
@@ -20,6 +69,104 @@ export type CurrentUser = {
      * Display Name
      */
     display_name: string;
+    /**
+     * Locale
+     */
+    locale: string | null;
+    /**
+     * Timezone
+     */
+    timezone: string | null;
+};
+
+/**
+ * CursorPage[InvitationResponse]
+ */
+export type CursorPageInvitationResponse = {
+    /**
+     * Data
+     */
+    data: Array<InvitationResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * CursorPage[MemberResponse]
+ */
+export type CursorPageMemberResponse = {
+    /**
+     * Data
+     */
+    data: Array<MemberResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * CursorPage[ReceivedInvitationResponse]
+ */
+export type CursorPageReceivedInvitationResponse = {
+    /**
+     * Data
+     */
+    data: Array<ReceivedInvitationResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * CursorPage[SessionResponse]
+ */
+export type CursorPageSessionResponse = {
+    /**
+     * Data
+     */
+    data: Array<SessionResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * CursorPage[WorkspaceResponse]
+ */
+export type CursorPageWorkspaceResponse = {
+    /**
+     * Data
+     */
+    data: Array<WorkspaceResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * DeleteAccountRequest
+ */
+export type DeleteAccountRequest = {
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
+ * EmailRequest
+ */
+export type EmailRequest = {
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**
@@ -40,6 +187,59 @@ export type FieldError = {
      * Message
      */
     message: string;
+};
+
+/**
+ * InvitationResponse
+ *
+ * An open invitation as the workspace's members see it.
+ */
+export type InvitationResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Email
+     */
+    email: string;
+    role: Role;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * InviteRequest
+ */
+export type InviteRequest = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Role
+     */
+    role: 'admin' | 'member' | 'guest';
+};
+
+/**
+ * InvitedWorkspace
+ */
+export type InvitedWorkspace = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
 };
 
 /**
@@ -64,6 +264,18 @@ export type LoginRequest = {
      * Password
      */
     password: string;
+};
+
+/**
+ * MemberResponse
+ */
+export type MemberResponse = {
+    user: UserSummary;
+    role: Role;
+    /**
+     * Joined At
+     */
+    joined_at: string;
 };
 
 /**
@@ -121,6 +333,25 @@ export type Readiness = {
 };
 
 /**
+ * ReceivedInvitationResponse
+ *
+ * An open invitation as the invited person sees it.
+ */
+export type ReceivedInvitationResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    role: Role;
+    workspace: InvitedWorkspace;
+    inviter: UserSummary | null;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
  * RegisterRequest
  */
 export type RegisterRequest = {
@@ -139,23 +370,175 @@ export type RegisterRequest = {
 };
 
 /**
- * ResendVerificationRequest
+ * ResetPasswordRequest
  */
-export type ResendVerificationRequest = {
-    /**
-     * Email
-     */
-    email: string;
-};
-
-/**
- * VerifyEmailRequest
- */
-export type VerifyEmailRequest = {
+export type ResetPasswordRequest = {
     /**
      * Token
      */
     token: string;
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
+ * Role
+ *
+ * What a person is in one workspace.
+ */
+export type Role = 'owner' | 'admin' | 'member' | 'guest';
+
+/**
+ * SessionResponse
+ *
+ * A device where the user is signed in.
+ */
+export type SessionResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * User Agent
+     */
+    user_agent: string | null;
+    /**
+     * Ip
+     */
+    ip: string | string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Last Seen At
+     */
+    last_seen_at: string;
+    /**
+     * Is Current
+     */
+    is_current: boolean;
+};
+
+/**
+ * TokenRequest
+ *
+ * The token from a link in an email.
+ */
+export type TokenRequest = {
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * UpdateMemberRequest
+ *
+ * Giving someone the `owner` role transfers the workspace. The old owner becomes an admin.
+ */
+export type UpdateMemberRequest = {
+    role: Role;
+};
+
+/**
+ * UpdateProfileRequest
+ *
+ * Fields that are left out do not change. `null` goes back to the browser's setting.
+ */
+export type UpdateProfileRequest = {
+    /**
+     * Display Name
+     */
+    display_name?: string | null;
+    /**
+     * Locale
+     */
+    locale?: string | null;
+    /**
+     * Timezone
+     */
+    timezone?: string | null;
+};
+
+/**
+ * UpdateWorkspaceRequest
+ *
+ * Fields that are left out do not change. Only the icon can be removed, with `null`.
+ */
+export type UpdateWorkspaceRequest = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+    /**
+     * Member Default Access
+     */
+    member_default_access?: 'can_view' | 'can_comment' | 'can_edit' | 'full_access' | null;
+    /**
+     * Members Can Invite
+     */
+    members_can_invite?: boolean | null;
+};
+
+/**
+ * UserSummary
+ *
+ * What other members of a workspace see.
+ */
+export type UserSummary = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Display Name
+     */
+    display_name: string;
+};
+
+/**
+ * WorkspaceResponse
+ *
+ * A workspace as one of its members sees it.
+ */
+export type WorkspaceResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Is Personal
+     */
+    is_personal: boolean;
+    member_default_access: AccessLevel;
+    /**
+     * Members Can Invite
+     */
+    members_can_invite: boolean;
+    role: Role;
+    /**
+     * Deleted At
+     */
+    deleted_at: string | null;
 };
 
 export type GetLivenessData = {
@@ -236,7 +619,7 @@ export type RegisterResponses = {
 };
 
 export type VerifyEmailData = {
-    body: VerifyEmailRequest;
+    body: TokenRequest;
     path?: never;
     query?: never;
     url: '/api/v1/auth/verify-email';
@@ -261,7 +644,7 @@ export type VerifyEmailResponses = {
 export type VerifyEmailResponse = VerifyEmailResponses[keyof VerifyEmailResponses];
 
 export type ResendVerificationData = {
-    body: ResendVerificationRequest;
+    body: EmailRequest;
     path?: never;
     query?: never;
     url: '/api/v1/auth/resend-verification';
@@ -282,6 +665,79 @@ export type ResendVerificationResponses = {
      */
     202: unknown;
 };
+
+export type ForgotPasswordData = {
+    body: EmailRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/forgot-password';
+};
+
+export type ForgotPasswordErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ForgotPasswordError = ForgotPasswordErrors[keyof ForgotPasswordErrors];
+
+export type ForgotPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};
+
+export type ResetPasswordData = {
+    body: ResetPasswordRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/reset-password';
+};
+
+export type ResetPasswordErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
+
+export type ResetPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
+
+export type ConfirmEmailChangeData = {
+    body: TokenRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/confirm-email-change';
+};
+
+export type ConfirmEmailChangeErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ConfirmEmailChangeError = ConfirmEmailChangeErrors[keyof ConfirmEmailChangeErrors];
+
+export type ConfirmEmailChangeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ConfirmEmailChangeResponse = ConfirmEmailChangeResponses[keyof ConfirmEmailChangeResponses];
 
 export type LoginData = {
     body: LoginRequest;
@@ -333,11 +789,91 @@ export type LogoutResponses = {
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
+export type RevokeOtherSessionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/sessions';
+};
+
+export type RevokeOtherSessionsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RevokeOtherSessionsError = RevokeOtherSessionsErrors[keyof RevokeOtherSessionsErrors];
+
+export type RevokeOtherSessionsResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeOtherSessionsResponse = RevokeOtherSessionsResponses[keyof RevokeOtherSessionsResponses];
+
+export type ListSessionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/sessions';
+};
+
+export type ListSessionsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListSessionsError = ListSessionsErrors[keyof ListSessionsErrors];
+
+export type ListSessionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageSessionResponse;
+};
+
+export type ListSessionsResponse = ListSessionsResponses[keyof ListSessionsResponses];
+
+export type RevokeSessionData = {
+    body?: never;
+    path: {
+        /**
+         * Session Id
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/api/v1/auth/sessions/{session_id}';
+};
+
+export type RevokeSessionErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RevokeSessionError = RevokeSessionErrors[keyof RevokeSessionErrors];
+
+export type RevokeSessionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeSessionResponse = RevokeSessionResponses[keyof RevokeSessionResponses];
+
 export type GetCurrentUserData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/auth/me';
+    url: '/api/v1/users/me';
 };
 
 export type GetCurrentUserErrors = {
@@ -357,3 +893,601 @@ export type GetCurrentUserResponses = {
 };
 
 export type GetCurrentUserResponse = GetCurrentUserResponses[keyof GetCurrentUserResponses];
+
+export type UpdateCurrentUserData = {
+    body: UpdateProfileRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me';
+};
+
+export type UpdateCurrentUserErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UpdateCurrentUserError = UpdateCurrentUserErrors[keyof UpdateCurrentUserErrors];
+
+export type UpdateCurrentUserResponses = {
+    /**
+     * Successful Response
+     */
+    200: CurrentUser;
+};
+
+export type UpdateCurrentUserResponse = UpdateCurrentUserResponses[keyof UpdateCurrentUserResponses];
+
+export type ChangePasswordData = {
+    body: ChangePasswordRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/password';
+};
+
+export type ChangePasswordErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
+
+export type ChangePasswordResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type ChangeEmailData = {
+    body: ChangeEmailRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/email';
+};
+
+export type ChangeEmailErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ChangeEmailError = ChangeEmailErrors[keyof ChangeEmailErrors];
+
+export type ChangeEmailResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};
+
+export type DeleteAccountData = {
+    body: DeleteAccountRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/delete';
+};
+
+export type DeleteAccountErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeleteAccountError = DeleteAccountErrors[keyof DeleteAccountErrors];
+
+export type DeleteAccountResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
+
+export type ListWorkspacesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Deleted
+         */
+        deleted?: boolean;
+    };
+    url: '/api/v1/workspaces';
+};
+
+export type ListWorkspacesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListWorkspacesError = ListWorkspacesErrors[keyof ListWorkspacesErrors];
+
+export type ListWorkspacesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageWorkspaceResponse;
+};
+
+export type ListWorkspacesResponse = ListWorkspacesResponses[keyof ListWorkspacesResponses];
+
+export type CreateWorkspaceData = {
+    body: CreateWorkspaceRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/workspaces';
+};
+
+export type CreateWorkspaceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreateWorkspaceError = CreateWorkspaceErrors[keyof CreateWorkspaceErrors];
+
+export type CreateWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    201: WorkspaceResponse;
+};
+
+export type CreateWorkspaceResponse = CreateWorkspaceResponses[keyof CreateWorkspaceResponses];
+
+export type DeleteWorkspaceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}';
+};
+
+export type DeleteWorkspaceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeleteWorkspaceError = DeleteWorkspaceErrors[keyof DeleteWorkspaceErrors];
+
+export type DeleteWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteWorkspaceResponse = DeleteWorkspaceResponses[keyof DeleteWorkspaceResponses];
+
+export type GetWorkspaceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}';
+};
+
+export type GetWorkspaceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetWorkspaceError = GetWorkspaceErrors[keyof GetWorkspaceErrors];
+
+export type GetWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkspaceResponse;
+};
+
+export type GetWorkspaceResponse = GetWorkspaceResponses[keyof GetWorkspaceResponses];
+
+export type UpdateWorkspaceData = {
+    body: UpdateWorkspaceRequest;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}';
+};
+
+export type UpdateWorkspaceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UpdateWorkspaceError = UpdateWorkspaceErrors[keyof UpdateWorkspaceErrors];
+
+export type UpdateWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkspaceResponse;
+};
+
+export type UpdateWorkspaceResponse = UpdateWorkspaceResponses[keyof UpdateWorkspaceResponses];
+
+export type RestoreWorkspaceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/restore';
+};
+
+export type RestoreWorkspaceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RestoreWorkspaceError = RestoreWorkspaceErrors[keyof RestoreWorkspaceErrors];
+
+export type RestoreWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkspaceResponse;
+};
+
+export type RestoreWorkspaceResponse = RestoreWorkspaceResponses[keyof RestoreWorkspaceResponses];
+
+export type OpenWorkspaceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/open';
+};
+
+export type OpenWorkspaceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type OpenWorkspaceError = OpenWorkspaceErrors[keyof OpenWorkspaceErrors];
+
+export type OpenWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type OpenWorkspaceResponse = OpenWorkspaceResponses[keyof OpenWorkspaceResponses];
+
+export type ListMembersData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/members';
+};
+
+export type ListMembersErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListMembersError = ListMembersErrors[keyof ListMembersErrors];
+
+export type ListMembersResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageMemberResponse;
+};
+
+export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}';
+};
+
+export type RemoveMemberErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
+
+export type RemoveMemberResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type UpdateMemberData = {
+    body: UpdateMemberRequest;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}';
+};
+
+export type UpdateMemberErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UpdateMemberError = UpdateMemberErrors[keyof UpdateMemberErrors];
+
+export type UpdateMemberResponses = {
+    /**
+     * Successful Response
+     */
+    200: MemberResponse;
+};
+
+export type UpdateMemberResponse = UpdateMemberResponses[keyof UpdateMemberResponses];
+
+export type ListInvitationsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/invitations';
+};
+
+export type ListInvitationsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListInvitationsError = ListInvitationsErrors[keyof ListInvitationsErrors];
+
+export type ListInvitationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageInvitationResponse;
+};
+
+export type ListInvitationsResponse = ListInvitationsResponses[keyof ListInvitationsResponses];
+
+export type InviteMemberData = {
+    body: InviteRequest;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/invitations';
+};
+
+export type InviteMemberErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type InviteMemberError = InviteMemberErrors[keyof InviteMemberErrors];
+
+export type InviteMemberResponses = {
+    /**
+     * Successful Response
+     */
+    201: InvitationResponse;
+};
+
+export type InviteMemberResponse = InviteMemberResponses[keyof InviteMemberResponses];
+
+export type WithdrawInvitationData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Invitation Id
+         */
+        invitation_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/invitations/{invitation_id}';
+};
+
+export type WithdrawInvitationErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type WithdrawInvitationError = WithdrawInvitationErrors[keyof WithdrawInvitationErrors];
+
+export type WithdrawInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type WithdrawInvitationResponse = WithdrawInvitationResponses[keyof WithdrawInvitationResponses];
+
+export type ListReceivedInvitationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/invitations';
+};
+
+export type ListReceivedInvitationsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListReceivedInvitationsError = ListReceivedInvitationsErrors[keyof ListReceivedInvitationsErrors];
+
+export type ListReceivedInvitationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageReceivedInvitationResponse;
+};
+
+export type ListReceivedInvitationsResponse = ListReceivedInvitationsResponses[keyof ListReceivedInvitationsResponses];
+
+export type AcceptInvitationData = {
+    body?: never;
+    path: {
+        /**
+         * Invitation Id
+         */
+        invitation_id: string;
+    };
+    query?: never;
+    url: '/api/v1/invitations/{invitation_id}/accept';
+};
+
+export type AcceptInvitationErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type AcceptInvitationError = AcceptInvitationErrors[keyof AcceptInvitationErrors];
+
+export type AcceptInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkspaceResponse;
+};
+
+export type AcceptInvitationResponse = AcceptInvitationResponses[keyof AcceptInvitationResponses];
+
+export type DeclineInvitationData = {
+    body?: never;
+    path: {
+        /**
+         * Invitation Id
+         */
+        invitation_id: string;
+    };
+    query?: never;
+    url: '/api/v1/invitations/{invitation_id}/decline';
+};
+
+export type DeclineInvitationErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeclineInvitationError = DeclineInvitationErrors[keyof DeclineInvitationErrors];
+
+export type DeclineInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeclineInvitationResponse = DeclineInvitationResponses[keyof DeclineInvitationResponses];

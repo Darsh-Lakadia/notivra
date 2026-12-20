@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -15,25 +15,12 @@ import {
   verifyEmailMutation,
 } from "@/lib/api/generated/@tanstack/react-query.gen";
 import { errorMessage, getProblem } from "@/lib/api/problem";
+import { showError } from "@/lib/form-errors";
 
-import { resendSchema } from "../schemas";
-import { showError } from "../utils/form-errors";
+import { useTokenFromHash } from "../hooks/use-token-from-hash";
+import { emailSchema } from "../schemas";
 
 import { AuthHeading } from "./auth-heading";
-
-function subscribeToHash(onChange: () => void): () => void {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
-}
-
-/** The token comes after the "#", which browsers never send to a server. Null while rendering. */
-function useTokenFromHash(): string | null {
-  return useSyncExternalStore(
-    subscribeToHash,
-    () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "",
-    () => null,
-  );
-}
 
 export function VerifyEmail() {
   const token = useTokenFromHash();
@@ -43,7 +30,7 @@ export function VerifyEmail() {
     return (
       <>
         <AuthHeading title="Your email address is verified">You can log in now.</AuthHeading>
-        <Button asChild className="h-11 w-full">
+        <Button asChild className="h-9 w-full">
           <Link href="/login">Log in</Link>
         </Button>
       </>
@@ -58,7 +45,7 @@ export function VerifyEmail() {
         One click and your account is ready.
       </AuthHeading>
       <Button
-        className="h-11 w-full"
+        className="h-9 w-full"
         disabled={!token || verify.isPending}
         onClick={() => token && verify.mutate({ body: { token } })}
       >
@@ -71,7 +58,7 @@ export function VerifyEmail() {
 
 function LinkExpired() {
   const [sentTo, setSentTo] = useState<string>();
-  const form = useForm({ resolver: zodResolver(resendSchema), defaultValues: { email: "" } });
+  const form = useForm({ resolver: zodResolver(emailSchema), defaultValues: { email: "" } });
   const resend = useMutation({
     ...resendVerificationMutation(),
     onSuccess: (_, { body }) => setSentTo(body.email),

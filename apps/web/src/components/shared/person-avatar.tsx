@@ -1,0 +1,28 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
+
+// Each works with white text.
+const COLORS = ["#9065b0", "#448361", "#b45f1a", "#337ea9", "#c14c8a", "#a8552f", "#5f6b7a"];
+
+interface PersonAvatarProps {
+  person: { id: string; display_name: string };
+  className?: string;
+}
+
+/** Initials on a color that stays the same for a person. */
+export function PersonAvatar({ person, className }: PersonAvatarProps) {
+  const words = person.display_name.split(/\s+/);
+  const initials = [words[0], words.length > 1 ? words.at(-1) : ""]
+    .map((word) => Array.from(word ?? "")[0] ?? "")
+    .join("");
+  // The end of an ID is random. The beginning is a timestamp.
+  const color = COLORS[parseInt(person.id.slice(-4), 16) % COLORS.length];
+
+  return (
+    <Avatar className={cn("size-7", className)} aria-hidden>
+      <AvatarFallback className="text-[0.7em] text-white" style={{ backgroundColor: color }}>
+        {initials.toUpperCase()}
+      </AvatarFallback>
+    </Avatar>
+  );
+}

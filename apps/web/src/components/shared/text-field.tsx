@@ -34,7 +34,7 @@ export function TextField({
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={cn("h-11", action && "pr-16", className)}
+          className={cn("h-9", action && "pr-16", className)}
         />
         {action && <div className="absolute inset-y-0 right-1 flex items-center">{action}</div>}
       </div>
