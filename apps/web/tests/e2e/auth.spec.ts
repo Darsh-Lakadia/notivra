@@ -1,6 +1,6 @@
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 
-const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:58025";
+const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:18025";
 const PASSWORD = "correct horse battery";
 
 const uniqueEmail = () => `e2e-${crypto.randomUUID()}@example.com`;
