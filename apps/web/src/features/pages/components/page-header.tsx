@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +22,13 @@ import { PageIcon } from "./page-icon";
 import { PageMenu } from "./page-menu";
 
 /** Where the page is, and what can be done with it. */
-export function PageHeader({ pageId }: { pageId: string }) {
+interface PageHeaderProps {
+  pageId: string;
+  /** Shown before the buttons. */
+  children?: ReactNode;
+}
+
+export function PageHeader({ pageId, children }: PageHeaderProps) {
   const page = usePage(pageId);
   const { isFavorite, toggleFavorite } = usePageActions(pageId);
 
@@ -30,6 +37,7 @@ export function PageHeader({ pageId }: { pageId: string }) {
       <Breadcrumbs page={page} ancestors={page.breadcrumbs} />
       {!page.deleted_at && (
         <div className="ml-auto flex shrink-0 items-center">
+          {children}
           <Button
             variant="ghost"
             size="icon-sm"

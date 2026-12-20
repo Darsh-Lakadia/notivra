@@ -21,3 +21,6 @@ overrides:
 # and it is not needed: the backend makes the thumbnails (M8.2).
 ignoredOptionalDependencies:
   - sharp
+
+patchedDependencies:
+  '@tiptap/y-tiptap@3.3.3': patches/@tiptap__y-tiptap@3.3.3.patch

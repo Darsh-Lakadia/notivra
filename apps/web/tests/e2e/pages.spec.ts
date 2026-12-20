@@ -65,10 +65,11 @@ test("write a page with a page inside", async ({ page, request }) => {
   await page.getByRole("gridcell", { name: "rocket" }).click();
   await expect(row(page, "Plans")).toContainText("🚀");
 
-  await page.getByRole("button", { name: "Add a page inside" }).click();
+  await title.press("Enter");
+  await page.keyboard.type("/new page");
+  await page.getByRole("option", { name: "New page inside" }).click();
   await expect(title).toHaveValue("");
   await title.fill("Summer");
-  await title.press("Enter");
   await expectTree(page, ["Plans", "  Summer"]);
 
   await page.reload();
@@ -79,6 +80,8 @@ test("write a page with a page inside", async ({ page, request }) => {
   await breadcrumbs.getByRole("link", { name: "Plans" }).click();
   await expect(title).toHaveValue("Plans");
   await expect(page.getByRole("button", { name: "Change icon" })).toHaveText("🚀");
+  // The content has a link to the new page, so it is not listed again below.
+  await expect(page.getByRole("main").getByRole("link", { name: "Summer" })).toHaveCount(1);
 });
 
 test("drag pages to reorder and nest them", async ({ page, request }) => {

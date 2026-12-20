@@ -199,11 +199,11 @@ export const zPageSummary = z.object({
 });
 
 /**
- * MoveTarget
+ * FoundPage
  *
- * A page that another page can move into.
+ * A search result.
  */
-export const zMoveTarget = z.object({
+export const zFoundPage = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
@@ -421,6 +421,7 @@ export const zPageResponse = z.object({
     is_favorite: z.boolean(),
     breadcrumbs: z.array(zPageSummary),
     creator: zUserSummary.nullable(),
+    editor: zUserSummary.nullable(),
     created_at: z.iso.datetime(),
     updated_at: z.iso.datetime(),
     archived_at: z.iso.datetime().nullable(),
@@ -637,7 +638,8 @@ export const zListMembersPath = z.object({
 
 export const zListMembersQuery = z.object({
     limit: z.int().gte(1).lte(100).optional().default(50),
-    cursor: z.string().max(1024).nullish()
+    cursor: z.string().max(1024).nullish(),
+    q: z.string().max(200).nullish()
 });
 
 /**
@@ -785,7 +787,7 @@ export const zListMoveTargetsQuery = z.object({
  *
  * Successful Response
  */
-export const zListMoveTargetsResponse = z.array(zMoveTarget);
+export const zListMoveTargetsResponse = z.array(zFoundPage);
 
 export const zDuplicatePageBody = zDuplicatePageRequest;
 
@@ -914,6 +916,21 @@ export const zListRecentPagesQuery = z.object({
  * Successful Response
  */
 export const zListRecentPagesResponse = zCursorPageRecentPage;
+
+export const zSearchPagesPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zSearchPagesQuery = z.object({
+    q: z.string().max(200).nullish()
+});
+
+/**
+ * Response Searchpages
+ *
+ * Successful Response
+ */
+export const zSearchPagesResponse = z.array(zFoundPage);
 
 export const zListTrashPath = z.object({
     workspace_id: z.uuid()

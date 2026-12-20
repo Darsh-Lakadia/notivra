@@ -1,8 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, SmilePlus } from "lucide-react";
-import Link from "next/link";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { SmilePlus } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 
 import { EmojiPicker } from "@/components/shared/emoji-picker";
@@ -12,18 +11,22 @@ import { listRecentPagesQueryKey } from "@/lib/api/generated/@tanstack/react-que
 import { visitPage } from "@/lib/api/generated/sdk.gen";
 import type { PageResponse } from "@/lib/api/generated/types.gen";
 
-import { useCreatePage } from "../hooks/use-create-page";
 import { usePage } from "../hooks/use-page";
 import { usePageActions } from "../hooks/use-page-actions";
-import { usePageTitle } from "../hooks/use-page-title";
 import { useUpdatePage } from "../hooks/use-update-page";
-import { levelOptions } from "../queries";
-import { canEdit, canManage, pageHref, titleOf } from "../utils/page";
+import { canEdit, canManage, titleOf } from "../utils/page";
 
 import { DeleteForever } from "./hidden-pages";
 import { PageIcon } from "./page-icon";
 
-export function PageView({ pageId }: { pageId: string }) {
+interface PageViewProps {
+  pageId: string;
+  title: ReactNode;
+  /** The content. */
+  children: ReactNode;
+}
+
+export function PageView({ pageId, title, children }: PageViewProps) {
   const page = usePage(pageId);
   const editable = canEdit(page.access) && !page.deleted_at;
   useRecordVisit(page);
@@ -33,12 +36,8 @@ export function PageView({ pageId }: { pageId: string }) {
       <HiddenNotice page={page} />
       <div className="group/page mx-auto max-w-3xl px-6 pt-[8vh] pb-32 sm:px-12">
         <Icon page={page} editable={editable} />
-        {editable ? (
-          <TitleInput page={page} />
-        ) : (
-          <h1 className="text-4xl leading-tight font-bold wrap-break-word">{titleOf(page)}</h1>
-        )}
-        <PagesInside page={page} editable={editable} />
+        {title}
+        {children}
       </div>
     </>
   );
@@ -135,72 +134,5 @@ function Icon({ page, editable }: { page: PageResponse; editable: boolean }) {
         </Button>
       )}
     </EmojiPicker>
-  );
-}
-
-function TitleInput({ page }: { page: PageResponse }) {
-  const { title, change, save } = usePageTitle(page.id, page.title);
-
-  return (
-    <h1>
-      <textarea
-        rows={1}
-        aria-label="Title"
-        placeholder="Untitled"
-        maxLength={2000}
-        // A page without a title is most likely new.
-        autoFocus={page.title === ""}
-        value={title}
-        onChange={(event) => change(event.target.value)}
-        onBlur={save}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-          event.preventDefault();
-          event.currentTarget.blur();
-        }}
-        className="block field-sizing-content w-full resize-none bg-transparent text-4xl leading-tight font-bold outline-none placeholder:text-muted-foreground/50"
-      />
-    </h1>
-  );
-}
-
-function PagesInside({ page, editable }: { page: PageResponse; editable: boolean }) {
-  const { data: pages } = useQuery({
-    ...levelOptions(page.workspace_id, page.id),
-    enabled: !page.deleted_at,
-  });
-  const { createPage, isPending } = useCreatePage();
-
-  return (
-    <div className="mt-6">
-      {pages && pages.length > 0 && (
-        <ul aria-label="Pages inside">
-          {pages.map((child) => (
-            <li key={child.id}>
-              <Link
-                href={pageHref(page.workspace_id, child.id)}
-                className="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <PageIcon icon={child.icon} className="text-lg" />
-                <span className="truncate font-medium underline decoration-foreground/20 underline-offset-4">
-                  {titleOf(child)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {editable && (
-        <Button
-          variant="ghost"
-          className="mt-1 -ml-2.5 text-muted-foreground"
-          disabled={isPending}
-          onClick={() => createPage(page.id)}
-        >
-          <Plus />
-          Add a page inside
-        </Button>
-      )}
-    </div>
   );
 }

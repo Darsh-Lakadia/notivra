@@ -1,7 +1,13 @@
+export { refreshPages } from "./cache";
 export { HiddenPages } from "./components/hidden-pages";
 export { PageHeader } from "./components/page-header";
+export { PageIcon } from "./components/page-icon";
 export { PageView } from "./components/page-view";
+export { PagesInside } from "./components/pages-inside";
 export { RecentPages } from "./components/recent-pages";
 export { SidebarPages } from "./components/sidebar-pages";
 export { useCreatePage } from "./hooks/use-create-page";
+export { usePage } from "./hooks/use-page";
+export { useShowTitle } from "./hooks/use-show-title";
 export { favoritesKey, levelKey } from "./queries";
+export { canEdit, pageHref, titleOf } from "./utils/page";

@@ -270,6 +270,30 @@ export type FieldError = {
 };
 
 /**
+ * FoundPage
+ *
+ * A search result.
+ */
+export type FoundPage = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Breadcrumbs
+     */
+    breadcrumbs: Array<PageSummary>;
+};
+
+/**
  * HiddenPage
  *
  * A page in the trash or the archive.
@@ -408,30 +432,6 @@ export type MovePageRequest = {
 };
 
 /**
- * MoveTarget
- *
- * A page that another page can move into.
- */
-export type MoveTarget = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Title
-     */
-    title: string;
-    /**
-     * Icon
-     */
-    icon: string | null;
-    /**
-     * Breadcrumbs
-     */
-    breadcrumbs: Array<PageSummary>;
-};
-
-/**
  * PageNode
  *
  * A page in the sidebar.
@@ -494,6 +494,7 @@ export type PageResponse = {
      */
     breadcrumbs: Array<PageSummary>;
     creator: UserSummary | null;
+    editor: UserSummary | null;
     /**
      * Created At
      */
@@ -1504,6 +1505,10 @@ export type ListMembersData = {
          * Cursor
          */
         cursor?: string | null;
+        /**
+         * Q
+         */
+        q?: string | null;
     };
     url: '/api/v1/workspaces/{workspace_id}/members';
 };
@@ -1959,7 +1964,7 @@ export type ListMoveTargetsResponses = {
      *
      * Successful Response
      */
-    200: Array<MoveTarget>;
+    200: Array<FoundPage>;
 };
 
 export type ListMoveTargetsResponse = ListMoveTargetsResponses[keyof ListMoveTargetsResponses];
@@ -2354,6 +2359,43 @@ export type ListRecentPagesResponses = {
 };
 
 export type ListRecentPagesResponse = ListRecentPagesResponses[keyof ListRecentPagesResponses];
+
+export type SearchPagesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/page-search';
+};
+
+export type SearchPagesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SearchPagesError = SearchPagesErrors[keyof SearchPagesErrors];
+
+export type SearchPagesResponses = {
+    /**
+     * Response Searchpages
+     *
+     * Successful Response
+     */
+    200: Array<FoundPage>;
+};
+
+export type SearchPagesResponse = SearchPagesResponses[keyof SearchPagesResponses];
 
 export type ListTrashData = {
     body?: never;
