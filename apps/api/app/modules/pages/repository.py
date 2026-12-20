@@ -38,10 +38,26 @@ class PageRepository:
         self._session.add(item)
 
     async def get(self, page_id: uuid.UUID) -> Page | None:
-        return await self._session.get(Page, page_id, options=[joinedload(Page.creator)])
+        return await self._session.get(
+            Page, page_id, options=[joinedload(Page.creator), joinedload(Page.editor)]
+        )
 
     async def get_workspace_id(self, page_id: uuid.UUID) -> uuid.UUID | None:
         return await self._session.scalar(select(Page.workspace_id).where(Page.id == page_id))
+
+    async def lock_title(self, page_id: uuid.UUID) -> str | None:
+        return await self._session.scalar(
+            select(Page.title).where(Page.id == page_id).with_for_update(key_share=True)
+        )
+
+    async def record_edit(
+        self, page_id: uuid.UUID, title: str, edited_by: uuid.UUID | None, now: datetime
+    ) -> None:
+        """Nobody is known when the title only had to be brought up to date."""
+        changes: dict[str, Any] = {"title": title}
+        if edited_by is not None:
+            changes |= {"updated_by": edited_by, "updated_at": now}
+        await self._session.execute(update(Page).where(Page.id == page_id).values(changes))
 
     async def list_summaries(self, page_ids: Collection[uuid.UUID]) -> Sequence[Page]:
         return (await self._session.scalars(select(Page).where(Page.id.in_(page_ids)))).all()

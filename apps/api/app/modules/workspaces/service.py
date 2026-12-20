@@ -14,6 +14,7 @@ from app.core.ids import new_id
 from app.core.jobs import Jobs
 from app.core.pagination import PageParams
 from app.core.rate_limit import Limit, RateLimiter
+from app.core.realtime import Realtime
 from app.core.security import Actor
 from app.modules.audit.service import AuditService
 from app.modules.users.models import User
@@ -65,7 +66,13 @@ class WorkspaceAccess:
 
 class WorkspaceService:
     def __init__(
-        self, session: AsyncSession, *, audit: AuditService, limiter: RateLimiter, jobs: Jobs
+        self,
+        session: AsyncSession,
+        *,
+        audit: AuditService,
+        limiter: RateLimiter,
+        jobs: Jobs,
+        realtime: Realtime,
     ) -> None:
         self._session = session
         self._workspaces = WorkspaceRepository(session)
@@ -74,6 +81,7 @@ class WorkspaceService:
         self._audit = audit
         self._limiter = limiter
         self._jobs = jobs
+        self._realtime = realtime
 
     async def list_for_user(self, actor: Actor, *, deleted: bool) -> Sequence[WorkspaceMember]:
         if deleted:
@@ -108,6 +116,8 @@ class WorkspaceService:
         self._record(
             "workspace.updated", actor, workspace_id, client, details={"fields": sorted(changes)}
         )
+        if "member_default_access" in changes:
+            self._realtime.access_changed(self._session, workspace_id=workspace_id)
         return member
 
     async def mark_opened(self, actor: Actor, workspace_id: uuid.UUID) -> None:
@@ -123,6 +133,7 @@ class WorkspaceService:
             )
         member.workspace.deleted_at = datetime.now(UTC)
         self._record("workspace.deleted", actor, workspace_id, client)
+        self._realtime.access_changed(self._session, workspace_id=workspace_id)
 
     async def restore(
         self, actor: Actor, workspace_id: uuid.UUID, client: ClientInfo
@@ -167,6 +178,8 @@ class WorkspaceService:
         self._record(
             "member.role_changed", actor, workspace_id, client, target=user_id, details=details
         )
+        # Everyone's: a new owner also changes the role of the old one.
+        self._realtime.access_changed(self._session, workspace_id=workspace_id)
         return target
 
     async def remove_member(
@@ -184,6 +197,7 @@ class WorkspaceService:
         await self._workspaces.remove_member(target)
         action = "member.left" if leaving else "member.removed"
         self._record(action, actor, workspace_id, client, target=user_id)
+        self._realtime.access_changed(self._session, workspace_id=workspace_id, user_id=user_id)
 
     async def invite(
         self, actor: Actor, workspace_id: uuid.UUID, *, email: str, role: Role, client: ClientInfo

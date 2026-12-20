@@ -80,6 +80,8 @@ class PageResponse(PageSummary):
     # The pages above that the user can see, from the top.
     breadcrumbs: list[PageSummary]
     creator: UserSummary | None
+    # Who changed the page last.
+    editor: UserSummary | None
     created_at: datetime
     updated_at: datetime
     archived_at: datetime | None

@@ -21,8 +21,10 @@ from app.core.errors import Conflict, NotFound, PermissionDenied
 from app.core.ids import new_id
 from app.core.ordering import key_between
 from app.core.pagination import PageParams
+from app.core.realtime import Realtime
 from app.core.security import Actor
 from app.modules.audit.service import AuditService
+from app.modules.documents.service import DocumentService
 from app.modules.pages.models import MAX_TITLE, Favorite, Page, PageVisit
 from app.modules.pages.repository import PageRepository
 from app.modules.pages.schemas import CreatePageRequest, UpdatePageRequest
@@ -110,12 +112,14 @@ class PageAccess:
 
 
 class PageService:
-    def __init__(self, session: AsyncSession, *, audit: AuditService) -> None:
+    def __init__(self, session: AsyncSession, *, audit: AuditService, realtime: Realtime) -> None:
         self._session = session
         self._pages = PageRepository(session)
         self._access = PageAccess(session)
         self._workspaces = WorkspaceAccess(session)
         self._audit = audit
+        self._realtime = realtime
+        self._documents = DocumentService(session)
 
     # --- Reading ---
 
@@ -182,6 +186,7 @@ class PageService:
             title=body.title,
             icon=body.icon,
             created_by=actor.user_id,
+            updated_by=actor.user_id,
         )
         self._pages.add(page)
         await self._session.flush()
@@ -194,6 +199,11 @@ class PageService:
             if value is not None or field == "icon":
                 setattr(grant.page, field, value)
         grant.page.updated_at = datetime.now(UTC)
+        grant.page.updated_by = actor.user_id
+        if body.title is not None:
+            # Locks the page, so that a document created right now gets the new title too.
+            await self._session.flush()
+            await self._documents.set_title(self._realtime, page_id, body.title)
         return (await self._with_children(grant.member, [grant.page]))[0]
 
     async def move(
@@ -266,6 +276,7 @@ class PageService:
                     "icon": source.icon,
                     "inherit_permissions": source.inherit_permissions,
                     "created_by": actor.user_id,
+                    "updated_by": actor.user_id,
                 }
             )
         permissions = [
@@ -279,7 +290,10 @@ class PageService:
             for item in await self._pages.list_permissions(paths)
         ]
         await self._pages.insert_all(rows, permissions)
-        copy = await self._pages.get(paths[page.id][-1])
+        await self._documents.copy({source: path[-1] for source, path in paths.items()})
+        copy_id = paths[page.id][-1]
+        await self._documents.set_title(self._realtime, copy_id, _copy_title(page.title))
+        copy = await self._pages.get(copy_id)
         assert copy is not None  # noqa: S101
         return (await self._with_children(member, [copy]))[0]
 
@@ -292,6 +306,7 @@ class PageService:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT)
         await self._pages.trash(page_id, datetime.now(UTC))
         self._record("page.trashed", actor, grant.page, client)
+        self._realtime.access_changed(self._session, page_id=page_id)
 
     async def restore(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT, in_trash=True)
@@ -307,6 +322,7 @@ class PageService:
             )
         await self._pages.restore(page_id)
         self._record("page.restored", actor, page, client)
+        self._realtime.access_changed(self._session, page_id=page_id)
 
     async def delete(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         """Delete a page in the trash for good, with everything below it."""
@@ -315,6 +331,7 @@ class PageService:
             raise Conflict("Move the page to the trash first.", code="not_in_trash")
         await self._pages.delete_subtree(page_id)
         self._record("page.deleted", actor, grant.page, client)
+        self._realtime.access_changed(self._session, page_id=page_id)
 
     # --- What one person keeps about pages ---
 
@@ -420,6 +437,7 @@ class PageService:
         page.parent_id = parent_id
         await self._session.flush()
         await self._keep_access(page, grant.member, grant.access)
+        self._realtime.access_changed(self._session, page_id=page.id)
 
     async def _keep_access(self, page: Page, member: WorkspaceMember, access: AccessLevel) -> None:
         """At the top, members get the workspace's default. Nobody loses their own page by it."""

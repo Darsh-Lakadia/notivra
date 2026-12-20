@@ -3305,6 +3305,16 @@
               }
             ]
           },
+          "editor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3351,6 +3361,7 @@
           "is_favorite",
           "breadcrumbs",
           "creator",
+          "editor",
           "created_at",
           "updated_at",
           "archived_at",

@@ -14,6 +14,7 @@ from app.core.errors import PROBLEM_MEDIA_TYPE, ProblemDetails, register_error_h
 from app.core.jobs import Jobs
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
+from app.core.realtime import Realtime
 from app.core.valkey import create_valkey
 from app.modules.auth.router import account_router
 from app.modules.auth.router import router as auth_router
@@ -47,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.database = Database(settings)
         app.state.valkey = create_valkey(settings)
+        app.state.realtime = Realtime(app.state.valkey)
         try:
             yield
         finally:

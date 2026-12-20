@@ -1,0 +1,122 @@
+"""Reading and changing Yjs documents on the server.
+
+Nothing here knows the editor's schema, except which nodes point to something else.
+"""
+
+import uuid
+from collections.abc import Iterable, Iterator
+from typing import Any, cast
+
+from pycrdt import Doc, Text, XmlElement, XmlFragment, XmlText, merge_updates
+
+CONTENT = "default"
+TITLE = "title"
+EMPTY_UPDATE = b"\x00\x00"
+
+# Node type -> what it points to, and the attribute with the ID.
+_REFERENCES = {
+    "mention": ("user", "id"),
+    "pageMention": ("page", "id"),
+    "pageLink": ("page", "id"),
+    "image": ("file", "fileId"),
+    "video": ("file", "fileId"),
+    "file": ("file", "fileId"),
+}
+
+type Reference = tuple[str, uuid.UUID]
+
+
+def load_document(state: bytes, updates: Iterable[bytes] = ()) -> Doc[Any]:
+    document: Doc[Any] = Doc()
+    document.apply_update(merge_updates(state, *updates))
+    return document
+
+
+def new_state(title: str) -> bytes:
+    """The state of a document that has a title only."""
+    if not title:
+        return EMPTY_UPDATE
+    document: Doc[Any] = Doc()
+    document.get(TITLE, type=Text).insert(0, title)
+    return document.get_update()
+
+
+def read_title(document: Doc[Any]) -> str:
+    """As one line that PostgreSQL can store."""
+    title = str(document.get(TITLE, type=Text))
+    return " ".join(title.replace("\x00", "").splitlines())
+
+
+def replace_title(document: Doc[Any], title: str) -> bytes | None:
+    """Return the update that does it, or None when nothing changes."""
+    text = document.get(TITLE, type=Text)
+    if str(text) == title:
+        return None
+    before = document.get_state()
+    with document.transaction():
+        text.clear()
+        text.insert(0, title)
+    return document.get_update(before)
+
+
+def to_prosemirror(document: Doc[Any]) -> dict[str, Any]:
+    fragment = document.get(CONTENT, type=XmlFragment)
+    return {"type": "doc", "content": list(_convert_children(fragment))}
+
+
+def find_references(snapshot: dict[str, Any]) -> set[Reference]:
+    """IDs come from the browser, so anything that is not a valid one is left out."""
+    found: set[Reference] = set()
+    pending = [snapshot]
+    while pending:
+        node = pending.pop()
+        pending.extend(node.get("content", ()))
+        if node["type"] in _REFERENCES:
+            target_type, attribute = _REFERENCES[node["type"]]
+            try:
+                found.add((target_type, uuid.UUID(node.get("attrs", {}).get(attribute))))
+            except ValueError, TypeError, AttributeError:
+                continue
+    return found
+
+
+def _convert_children(parent: XmlFragment | XmlElement) -> Iterator[dict[str, Any]]:
+    for child in parent.children:
+        if isinstance(child, XmlText):
+            yield from _convert_text(child)
+        elif isinstance(child, XmlElement):
+            node: dict[str, Any] = {"type": child.tag}
+            # Typed as if it could not be iterated.
+            attributes = cast("Iterable[tuple[str, Any]]", child.attributes)
+            if attrs := {name: _clean(value) for name, value in attributes}:
+                node["attrs"] = attrs
+            if content := list(_convert_children(child)):
+                node["content"] = content
+            yield node
+
+
+def _convert_text(text: XmlText) -> Iterator[dict[str, Any]]:
+    for value, marks in text.diff():
+        node = {"type": "text", "text": _clean(value)}
+        if marks:
+            node["marks"] = [
+                # Marks that may overlap, such as comments, are stored as `name--hash`.
+                {"type": name.split("--")[0], **({"attrs": _clean(attrs)} if attrs else {})}
+                for name, attrs in marks.items()
+            ]
+        yield node
+
+
+def _clean(value: Any) -> Any:
+    """Yjs has no integers, and PostgreSQL's JSON cannot hold the NUL character."""
+    match value:
+        case str():
+            return value.replace("\x00", "")
+        case float() if value.is_integer():
+            return int(value)
+        case dict():
+            return {_clean(key): _clean(item) for key, item in value.items()}
+        case list():
+            return [_clean(item) for item in value]
+        case _:
+            return value

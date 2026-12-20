@@ -79,13 +79,18 @@ class Page(Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # The title, the icon and the content count, but not the place of the page.
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     archived_at: Mapped[datetime | None]
     deleted_at: Mapped[datetime | None]
     # The page that was deleted. All pages below it went to the trash with it.
     trash_root_id: Mapped[uuid.UUID | None]
 
-    creator: Mapped[User | None] = relationship(lazy="raise")
+    creator: Mapped[User | None] = relationship(lazy="raise", foreign_keys=created_by)
+    editor: Mapped[User | None] = relationship(lazy="raise", foreign_keys=updated_by)
 
 
 class PagePermission(Base):
