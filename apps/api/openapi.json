@@ -43,7 +43,7 @@
           "health"
         ],
         "summary": "Readiness",
-        "description": "The process can serve traffic: its dependencies answer.",
+        "description": "The process can serve traffic: the database, Valkey and the file storage answer.",
         "operationId": "getReadiness",
         "responses": {
           "200": {
@@ -529,6 +529,125 @@
         }
       }
     },
+    "/api/v1/users/me/avatar": {
+      "put": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Set Avatar",
+        "description": "Use a JPEG image of at most 512 KB as the profile picture.",
+        "operationId": "setAvatar",
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Remove Avatar",
+        "operationId": "removeAvatar",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{user_id}/avatar/{avatar_id}": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Get Avatar",
+        "description": "Go to the picture of anyone, for people who are signed in.",
+        "operationId": "getAvatar",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "avatar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Avatar Id"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/me/password": {
       "post": {
         "tags": [
@@ -976,6 +1095,23 @@
                 }
               ],
               "title": "Cursor"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
             }
           }
         ],
@@ -1660,7 +1796,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/MoveTarget"
+                    "$ref": "#/components/schemas/FoundPage"
                   },
                   "title": "Response Listmovetargets"
                 }
@@ -2031,6 +2167,175 @@
         }
       }
     },
+    "/api/v1/pages/{page_id}/content": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Get Page Content",
+        "description": "The content as it is now, for readers that do not speak Yjs. Editors use the realtime\nconnection instead.",
+        "operationId": "getPageContent",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageContent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/revisions": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "List Revisions",
+        "description": "Earlier versions, the latest first.",
+        "operationId": "listRevisions",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPage_RevisionSummary_"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Save Revision",
+        "description": "Keep the content as it is now, under a name. Named versions are never thinned out.",
+        "operationId": "saveRevision",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/pages": {
       "get": {
         "tags": [
@@ -2265,6 +2570,71 @@
         }
       }
     },
+    "/api/v1/workspaces/{workspace_id}/page-search": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Search Pages",
+        "description": "Pages with this text in their title, the latest changed first.",
+        "operationId": "searchPages",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FoundPage"
+                  },
+                  "title": "Response Searchpages"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/trash": {
       "get": {
         "tags": [
@@ -2443,6 +2813,365 @@
           }
         }
       }
+    },
+    "/api/v1/files": {
+      "post": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Create File",
+        "description": "Start an upload. The content goes straight to the storage.\n\nRepeat the request to continue an upload that was interrupted.",
+        "operationId": "createFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUpload"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/{file_id}/parts": {
+      "post": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Sign File Parts",
+        "description": "Addresses for the next parts. Each works for an hour.",
+        "operationId": "signFileParts",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignPartsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SignedPart"
+                  },
+                  "title": "Response Signfileparts"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/{file_id}/complete": {
+      "post": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Complete File",
+        "description": "Say that everything was sent. The file is checked, and can be used from then on.",
+        "operationId": "completeFile",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/{file_id}": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Get File",
+        "operationId": "getFile",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Delete File",
+        "description": "Pages that show the file keep a note that it is gone. Also cancels an upload.",
+        "operationId": "deleteFile",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/{file_id}/content": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Get File Content",
+        "description": "Go to the content. The address in the storage works for a short time only.",
+        "operationId": "getFileContent",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/revisions/{revision_id}": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Get Revision",
+        "operationId": "getRevision",
+        "parameters": [
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/revisions/{revision_id}/restore": {
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Restore Revision",
+        "description": "The page gets this content again. What it had before is kept as a version too.",
+        "operationId": "restoreRevision",
+        "parameters": [
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2501,6 +3230,52 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest"
+      },
+      "CompleteFileRequest": {
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Content Type",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "CompleteFileRequest"
+      },
+      "CreateFileRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "page_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Page Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Size Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "page_id",
+          "name",
+          "size_bytes"
+        ],
+        "title": "CreateFileRequest",
+        "description": "The client chooses the ID, so it can show the file at once and repeat a failed request."
       },
       "CreatePageRequest": {
         "properties": {
@@ -2597,6 +3372,18 @@
             "type": "string",
             "title": "Display Name"
           },
+          "avatar_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Id"
+          },
           "locale": {
             "anyOf": [
               {
@@ -2625,6 +3412,7 @@
           "id",
           "email",
           "display_name",
+          "avatar_id",
           "locale",
           "timezone"
         ],
@@ -2792,6 +3580,33 @@
         ],
         "title": "CursorPage[RecentPage]"
       },
+      "CursorPage_RevisionSummary_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionSummary"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "CursorPage[RevisionSummary]"
+      },
       "CursorPage_SessionResponse_": {
         "properties": {
           "data": {
@@ -2910,6 +3725,127 @@
         "title": "FieldError",
         "description": "One invalid input. `pointer` is a JSON pointer such as `/body/email`."
       },
+      "FileResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "size_bytes",
+          "content_type"
+        ],
+        "title": "FileResponse"
+      },
+      "FileUpload": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UploadInParts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "parts"
+        ],
+        "title": "FileUpload",
+        "description": "Where to send the content: either to one address or in parts."
+      },
+      "FoundPage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
+          "breadcrumbs": {
+            "items": {
+              "$ref": "#/components/schemas/PageSummary"
+            },
+            "type": "array",
+            "title": "Breadcrumbs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "icon",
+          "icon_file_id",
+          "breadcrumbs"
+        ],
+        "title": "FoundPage",
+        "description": "A search result."
+      },
       "HiddenPage": {
         "properties": {
           "id": {
@@ -2932,6 +3868,18 @@
             ],
             "title": "Icon"
           },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
           "hidden_at": {
             "type": "string",
             "format": "date-time",
@@ -2946,6 +3894,7 @@
           "id",
           "title",
           "icon",
+          "icon_file_id",
           "hidden_at",
           "access"
         ],
@@ -3148,45 +4097,75 @@
         ],
         "title": "MovePageRequest"
       },
-      "MoveTarget": {
+      "PageContent": {
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "icon": {
+          "content": {
             "anyOf": [
               {
-                "type": "string"
+                "additionalProperties": true,
+                "type": "object"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Icon"
-          },
-          "breadcrumbs": {
-            "items": {
-              "$ref": "#/components/schemas/PageSummary"
-            },
-            "type": "array",
-            "title": "Breadcrumbs"
+            "title": "Content"
           }
         },
         "type": "object",
         "required": [
-          "id",
-          "title",
-          "icon",
-          "breadcrumbs"
+          "content"
         ],
-        "title": "MoveTarget",
-        "description": "A page that another page can move into."
+        "title": "PageContent"
+      },
+      "PageCover": {
+        "properties": {
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stone",
+                  "sky",
+                  "sage",
+                  "sand",
+                  "rose",
+                  "dusk",
+                  "meadow",
+                  "ocean",
+                  "ember",
+                  "night"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "position": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "default": 50
+          }
+        },
+        "type": "object",
+        "title": "PageCover",
+        "description": "One of the app's own covers or an uploaded image."
       },
       "PageNode": {
         "properties": {
@@ -3209,6 +4188,18 @@
               }
             ],
             "title": "Icon"
+          },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
           },
           "parent_id": {
             "anyOf": [
@@ -3235,6 +4226,7 @@
           "id",
           "title",
           "icon",
+          "icon_file_id",
           "parent_id",
           "has_children",
           "access"
@@ -3264,6 +4256,18 @@
             ],
             "title": "Icon"
           },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
           "workspace_id": {
             "type": "string",
             "format": "uuid",
@@ -3288,6 +4292,24 @@
             "type": "boolean",
             "title": "Is Favorite"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageCover"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "full_width": {
+            "type": "boolean",
+            "title": "Full Width"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "title": "Is Locked"
+          },
           "breadcrumbs": {
             "items": {
               "$ref": "#/components/schemas/PageSummary"
@@ -3296,6 +4318,16 @@
             "title": "Breadcrumbs"
           },
           "creator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "editor": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/UserSummary"
@@ -3345,12 +4377,17 @@
           "id",
           "title",
           "icon",
+          "icon_file_id",
           "workspace_id",
           "parent_id",
           "access",
           "is_favorite",
+          "cover",
+          "full_width",
+          "is_locked",
           "breadcrumbs",
           "creator",
+          "editor",
           "created_at",
           "updated_at",
           "archived_at",
@@ -3379,13 +4416,26 @@
               }
             ],
             "title": "Icon"
+          },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
           }
         },
         "type": "object",
         "required": [
           "id",
           "title",
-          "icon"
+          "icon",
+          "icon_file_id"
         ],
         "title": "PageSummary"
       },
@@ -3555,6 +4605,18 @@
             ],
             "title": "Icon"
           },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
           "visited_at": {
             "type": "string",
             "format": "date-time",
@@ -3566,6 +4628,7 @@
           "id",
           "title",
           "icon",
+          "icon_file_id",
           "visited_at"
         ],
         "title": "RecentPage"
@@ -3620,6 +4683,115 @@
         ],
         "title": "ResetPasswordRequest"
       },
+      "RevisionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "page_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Page Id"
+          },
+          "content": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "name",
+          "author",
+          "created_at",
+          "page_id",
+          "content"
+        ],
+        "title": "RevisionResponse"
+      },
+      "RevisionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "name",
+          "author",
+          "created_at"
+        ],
+        "title": "RevisionSummary",
+        "description": "A version of a page. Without a name it was kept automatically."
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -3630,6 +4802,21 @@
         ],
         "title": "Role",
         "description": "What a person is in one workspace."
+      },
+      "SaveRevisionRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SaveRevisionRequest"
       },
       "SessionResponse": {
         "properties": {
@@ -3692,6 +4879,44 @@
         "title": "SessionResponse",
         "description": "A device where the user is signed in."
       },
+      "SignPartsRequest": {
+        "properties": {
+          "numbers": {
+            "items": {
+              "type": "integer",
+              "maximum": 10000.0,
+              "minimum": 1.0
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Numbers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numbers"
+        ],
+        "title": "SignPartsRequest"
+      },
+      "SignedPart": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "url"
+        ],
+        "title": "SignedPart"
+      },
       "TokenRequest": {
         "properties": {
           "token": {
@@ -3747,11 +4972,55 @@
               }
             ],
             "title": "Icon"
+          },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageCover"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "full_width": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Width"
+          },
+          "is_locked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Locked"
           }
         },
         "type": "object",
         "title": "UpdatePageRequest",
-        "description": "Fields that are left out do not change. The icon can be removed with `null`."
+        "description": "Fields that are left out do not change. Icon and cover can be removed with `null`."
       },
       "UpdateProfileRequest": {
         "properties": {
@@ -3858,6 +5127,28 @@
         "title": "UpdateWorkspaceRequest",
         "description": "Fields that are left out do not change. Only the icon can be removed, with `null`."
       },
+      "UploadInParts": {
+        "properties": {
+          "part_size": {
+            "type": "integer",
+            "title": "Part Size"
+          },
+          "received": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Received"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_size",
+          "received"
+        ],
+        "title": "UploadInParts",
+        "description": "Every part has this size, except the last one."
+      },
       "UserSummary": {
         "properties": {
           "id": {
@@ -3872,13 +5163,26 @@
           "display_name": {
             "type": "string",
             "title": "Display Name"
+          },
+          "avatar_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Id"
           }
         },
         "type": "object",
         "required": [
           "id",
           "email",
-          "display_name"
+          "display_name",
+          "avatar_id"
         ],
         "title": "UserSummary",
         "description": "What other members of a workspace see."

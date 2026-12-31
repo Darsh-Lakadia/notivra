@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/features/auth/server";
+import { UnsavedPages } from "@/features/editor";
 import { favoritesKey, levelKey } from "@/features/pages";
 import { getSidebarPages } from "@/features/pages/server";
 import { AppShell, SIDEBAR_COOKIE } from "@/features/shell";
@@ -50,7 +51,10 @@ export default async function WorkspaceLayout({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <AppShell initialSidebarOpen={sidebarOpen}>{children}</AppShell>
+      <AppShell initialSidebarOpen={sidebarOpen}>
+        <UnsavedPages />
+        {children}
+      </AppShell>
     </HydrationBoundary>
   );
 }

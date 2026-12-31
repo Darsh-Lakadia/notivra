@@ -28,7 +28,8 @@ export function patchPage(
   client: QueryClient,
   workspaceId: string,
   pageId: string,
-  fields: Partial<Pick<PageNode, "title" | "icon" | "has_children">>,
+  fields: Partial<Pick<PageNode, "title" | "icon" | "icon_file_id" | "has_children">> &
+    Partial<Pick<PageResponse, "cover" | "full_width" | "is_locked">>,
 ): void {
   const patch = <T extends { id: string }>(page: T): T =>
     page.id === pageId ? { ...page, ...fields } : page;

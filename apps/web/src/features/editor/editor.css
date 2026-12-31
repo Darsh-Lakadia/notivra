@@ -1,0 +1,408 @@
+/* The blocks of a page. Everything else in the app is styled where it is used. */
+
+@layer components {
+  .document {
+    outline: none;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+
+    /* Long pages: blocks that are off screen are neither laid out nor painted. Only plain blocks,
+       since this clips what is drawn outside them. The size is a guess until a block was shown. */
+    &[data-long="true"] > :is(p, h1, h2, h3, blockquote, pre, ul, ol, hr) {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 1.6em;
+    }
+
+    /* The space between blocks belongs to the block below, so that lists stay close together. */
+    > *,
+    .callout > div > div > *,
+    blockquote > *,
+    [data-type="detailsContent"] > *,
+    li > * {
+      margin-top: 0.4rem;
+    }
+    li > :first-child,
+    li > div > :first-child,
+    td > :first-child,
+    th > :first-child,
+    blockquote > :first-child,
+    .callout > div > div > :first-child {
+      margin-top: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: 600;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+    > :first-child {
+      margin-top: 0;
+    }
+    h1 {
+      margin-top: 2rem;
+      font-size: 1.875rem;
+    }
+    h2 {
+      margin-top: 1.6rem;
+      font-size: 1.5rem;
+    }
+    h3 {
+      margin-top: 1.2rem;
+      font-size: 1.25rem;
+    }
+
+    a[href]:not(.page-link a, [data-page] a) {
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+
+    :not(pre) > code {
+      border-radius: var(--radius-sm);
+      background: var(--secondary);
+      padding: 0.15em 0.35em;
+      font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+      font-size: 0.875em;
+    }
+
+    hr {
+      margin-block: 0.9rem;
+      border-color: var(--border);
+    }
+
+    blockquote {
+      border-left: 3px solid var(--foreground);
+      padding-left: 0.9rem;
+    }
+
+    ul:not([data-type="taskList"]) {
+      list-style: disc;
+      padding-left: 1.6rem;
+    }
+    ul:not([data-type="taskList"]) ul:not([data-type="taskList"]) {
+      list-style: circle;
+    }
+    ol {
+      list-style: decimal;
+      padding-left: 1.6rem;
+    }
+    ol ol {
+      list-style: lower-alpha;
+    }
+    ol ol ol {
+      list-style: lower-roman;
+    }
+    li {
+      margin-top: 0.2rem;
+    }
+    li::marker {
+      color: var(--muted-foreground);
+    }
+
+    ul[data-type="taskList"] li {
+      display: flex;
+      gap: 0.5rem;
+
+      > label {
+        display: flex;
+        height: 1.6em;
+        flex-shrink: 0;
+        align-items: center;
+        user-select: none;
+      }
+      > div {
+        min-width: 0;
+        flex: 1;
+        margin-top: 0;
+      }
+      > div > * {
+        margin-top: 0.2rem;
+      }
+      > div > :first-child {
+        margin-top: 0;
+      }
+      input {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--primary);
+        cursor: pointer;
+      }
+      &[data-checked="true"] > div > p:first-child {
+        color: var(--muted-foreground);
+        text-decoration: line-through;
+      }
+    }
+
+    .callout {
+      display: flex;
+      gap: 0.5rem;
+      border-radius: var(--radius-lg);
+      background: var(--secondary);
+      padding: 0.9rem 1rem 0.9rem 0.75rem;
+    }
+
+    .toggle {
+      display: flex;
+      gap: 0.25rem;
+
+      > button {
+        display: grid;
+        width: 1.5rem;
+        height: 1.6em;
+        flex-shrink: 0;
+        place-items: center;
+        border-radius: var(--radius-sm);
+        outline: none;
+      }
+      > button:hover {
+        background: var(--accent);
+      }
+      > button:focus-visible {
+        box-shadow: 0 0 0 2px var(--ring);
+      }
+      > button::before {
+        content: "";
+        border-block: 0.3rem solid transparent;
+        border-left: 0.5rem solid currentColor;
+        transition: rotate 120ms;
+      }
+      &.is-open > button::before {
+        rotate: 90deg;
+      }
+      > div {
+        min-width: 0;
+        flex: 1;
+      }
+      summary {
+        display: block;
+      }
+    }
+
+    .code-block {
+      border-radius: var(--radius-lg);
+      background: var(--muted);
+
+      pre {
+        overflow-x: auto;
+        padding: 0 1rem 1.25rem;
+        font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        tab-size: 2;
+      }
+    }
+
+    .tableWrapper {
+      overflow-x: auto;
+      margin-block: 0.75rem;
+    }
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      overflow: hidden;
+      font-size: 0.9375rem;
+    }
+    th,
+    td {
+      position: relative;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--muted);
+      font-weight: 500;
+    }
+    .selectedCell::after {
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--ring) 20%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+    .column-resize-handle {
+      position: absolute;
+      top: 0;
+      right: -2px;
+      bottom: 0;
+      width: 4px;
+      background: var(--ring);
+      pointer-events: none;
+    }
+    &.resize-cursor {
+      cursor: col-resize;
+    }
+
+    [data-type="mention"] {
+      border-radius: var(--radius-sm);
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+
+    /* A hint in empty lines. */
+    .is-empty::before {
+      float: left;
+      height: 0;
+      color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+      content: attr(data-placeholder);
+      pointer-events: none;
+    }
+
+    .ProseMirror-selectednode:not(.code-block, .callout) {
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--ring) 20%, transparent);
+    }
+    hr.ProseMirror-selectednode {
+      outline: 3px solid color-mix(in srgb, var(--ring) 40%, transparent);
+    }
+  }
+
+  .block-handle {
+    display: flex;
+    align-items: center;
+    padding-right: 0.25rem;
+  }
+  /* There is no pointer that could hover, and no room next to the text. */
+  @media (pointer: coarse) {
+    .block-handle {
+      display: none;
+    }
+  }
+
+  /* Colors that people give to text. Each has the same contrast in both themes. */
+  [data-color="gray"] {
+    color: light-dark(#6f6e69, #9b9b98);
+  }
+  [data-color="brown"] {
+    color: light-dark(#8a5a3c, #c4967a);
+  }
+  [data-color="orange"] {
+    color: light-dark(#b5560c, #e0924f);
+  }
+  [data-color="yellow"] {
+    color: light-dark(#8f6500, #d8b04a);
+  }
+  [data-color="green"] {
+    color: light-dark(#2f7a55, #6cb88f);
+  }
+  [data-color="blue"] {
+    color: light-dark(#1a6fc4, #6cabeb);
+  }
+  [data-color="purple"] {
+    color: light-dark(#7d4ba8, #b48ad8);
+  }
+  [data-color="pink"] {
+    color: light-dark(#b03a78, #dd82b0);
+  }
+  [data-color="red"] {
+    color: light-dark(#c4362f, #f0837b);
+  }
+
+  [data-highlight] {
+    color: inherit;
+  }
+  mark[data-highlight] {
+    border-radius: 0.2em;
+    padding: 0.1em 0.15em;
+    box-decoration-break: clone;
+  }
+  [data-highlight="gray"] {
+    background: light-dark(#ebeae7, #3a3a3a);
+  }
+  [data-highlight="brown"] {
+    background: light-dark(#f2e6de, #4a3429);
+  }
+  [data-highlight="orange"] {
+    background: light-dark(#fbe6d3, #54361d);
+  }
+  [data-highlight="yellow"] {
+    background: light-dark(#fbf0c4, #4d401b);
+  }
+  [data-highlight="green"] {
+    background: light-dark(#dff0e6, #23402f);
+  }
+  [data-highlight="blue"] {
+    background: light-dark(#dcebf9, #1d3a55);
+  }
+  [data-highlight="purple"] {
+    background: light-dark(#ece1f5, #3f2c50);
+  }
+  [data-highlight="pink"] {
+    background: light-dark(#f8e0ec, #4f2a3d);
+  }
+  [data-highlight="red"] {
+    background: light-dark(#fbe0de, #552b28);
+  }
+
+  /* Code */
+  .hljs-comment,
+  .hljs-quote,
+  .hljs-meta {
+    color: light-dark(#6f6e69, #9b9b98);
+  }
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-literal,
+  .hljs-type {
+    color: light-dark(#7d4ba8, #b48ad8);
+  }
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition {
+    color: light-dark(#2f7a55, #6cb88f);
+  }
+  .hljs-number,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-attr,
+  .hljs-attribute {
+    color: light-dark(#b5560c, #e0924f);
+  }
+  .hljs-title,
+  .hljs-section,
+  .hljs-name,
+  .hljs-built_in {
+    color: light-dark(#1a6fc4, #6cabeb);
+  }
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-tag,
+  .hljs-deletion {
+    color: light-dark(#c4362f, #f0837b);
+  }
+}
+
+/* Images, videos and files. */
+@layer components {
+  .document {
+    .media-block,
+    .file-block {
+      margin-block: 0.6rem;
+    }
+    .media-toolbar,
+    .media-resize {
+      opacity: 0;
+      transition: opacity 120ms;
+    }
+    .group\/media:hover .media-toolbar,
+    .group\/media:focus-within .media-toolbar,
+    .group\/media:hover .media-resize {
+      opacity: 1;
+    }
+    .ProseMirror-selectednode .media-toolbar {
+      opacity: 1;
+    }
+    .media-block.ProseMirror-selectednode,
+    .file-block.ProseMirror-selectednode {
+      background: none;
+    }
+    .file-block.ProseMirror-selectednode > div:first-child {
+      background: color-mix(in srgb, var(--ring) 20%, transparent);
+    }
+  }
+}

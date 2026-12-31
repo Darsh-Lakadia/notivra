@@ -1,18 +1,25 @@
 from app.core.config import Settings
+from app.integrations.storage import Storage
 from app.main import create_app
 from tests.client import running_client
 
 
-async def test_ready_when_dependencies_answer(settings: Settings) -> None:
+# `storage` sets up the bucket.
+async def test_ready_when_dependencies_answer(settings: Settings, storage: Storage) -> None:  # noqa: ARG001
     async with running_client(create_app(settings)) as client:
         response = await client.get("/api/readyz")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "checks": {"database": "ok", "valkey": "ok"}}
+    assert response.json() == {
+        "status": "ok",
+        "checks": {"database": "ok", "valkey": "ok", "storage": "ok"},
+    }
 
 
 async def test_not_ready_names_the_failed_dependency(
-    settings: Settings, offline_settings: Settings
+    settings: Settings,
+    offline_settings: Settings,
+    storage: Storage,  # noqa: ARG001
 ) -> None:
     broken = settings.model_copy(update={"valkey_url": offline_settings.valkey_url})
 
@@ -22,7 +29,7 @@ async def test_not_ready_names_the_failed_dependency(
     assert response.status_code == 503
     assert response.json() == {
         "status": "failed",
-        "checks": {"database": "ok", "valkey": "failed"},
+        "checks": {"database": "ok", "valkey": "failed", "storage": "ok"},
     }
 
 

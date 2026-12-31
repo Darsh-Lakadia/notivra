@@ -2,7 +2,7 @@ import uuid
 from collections.abc import Sequence
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, and_, delete, func, select, update
+from sqlalchemy import ColumnElement, and_, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, joinedload
@@ -58,13 +58,23 @@ class WorkspaceRepository:
         return result.all()
 
     async def list_members(
-        self, workspace_id: uuid.UUID, params: PageParams
+        self, workspace_id: uuid.UUID, search: str | None, params: PageParams
     ) -> tuple[list[WorkspaceMember], str | None]:
-        return await fetch_page(
-            self._session,
+        query = (
             select(WorkspaceMember)
             .where(WorkspaceMember.workspace_id == workspace_id)
-            .options(joinedload(WorkspaceMember.user)),
+            .options(joinedload(WorkspaceMember.user))
+        )
+        if search:
+            query = query.join(WorkspaceMember.user).where(
+                or_(
+                    User.display_name.icontains(search, autoescape=True),
+                    User.email.icontains(search, autoescape=True),
+                )
+            )
+        return await fetch_page(
+            self._session,
+            query,
             keys=[WorkspaceMember.joined_at, WorkspaceMember.user_id],
             params=params,
         )

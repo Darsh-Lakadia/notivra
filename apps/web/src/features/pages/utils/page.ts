@@ -11,4 +11,11 @@ export const titleOf = ({ title }: { title: string }) => title || "Untitled";
 
 export const canEdit = (access: AccessLevel) => access === "can_edit" || access === "full_access";
 
+/** Whether the content and the look of a page can be changed now. */
+export const isEditable = (page: {
+  access: AccessLevel;
+  deleted_at: string | null;
+  is_locked: boolean;
+}) => canEdit(page.access) && !page.deleted_at && !page.is_locked;
+
 export const canManage = (access: AccessLevel) => access === "full_access";

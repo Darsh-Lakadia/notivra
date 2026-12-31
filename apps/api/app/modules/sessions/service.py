@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.client_info import ClientInfo
 from app.core.db import after_commit
+from app.core.realtime import Realtime
 from app.core.security import Actor, hash_token, new_token
 from app.modules.sessions.models import UserSession
 from app.modules.sessions.repository import SessionRepository
@@ -38,6 +39,7 @@ class SessionService:
         self._session = session
         self._sessions = SessionRepository(session)
         self._valkey = valkey
+        self._realtime = Realtime(valkey)
 
     def start(self, user_id: uuid.UUID, client: ClientInfo) -> str:
         """Return the token for the session cookie."""
@@ -109,6 +111,9 @@ class SessionService:
                 await self._valkey.set(_cache_key(token_hash), _REVOKED, ex=CACHE_SECONDS * 2)
 
         after_commit(self._session, forget)
+        for user_id in {user_session.user_id for user_session in revoked}:
+            # Afterwards: the check must not find the session in the cache.
+            self._realtime.access_changed(self._session, user_id=user_id)
         return revoked
 
     async def _read_cache(self, token_hash: bytes) -> str | None:

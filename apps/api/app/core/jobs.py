@@ -2,11 +2,15 @@
 
 import asyncio
 
+import structlog
 from celery import Celery
+from kombu.exceptions import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.celery import QueueName
 from app.core.db import after_commit
+
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Jobs:
@@ -29,3 +33,12 @@ class Jobs:
             await asyncio.to_thread(self._celery.send_task, task, args=args, queue=queue.value)
 
         after_commit(session, send)
+
+    async def send(self, task: str, *args: str, queue: QueueName) -> bool:
+        """Enqueue right away. Returns False when the queue cannot be reached."""
+        try:
+            await asyncio.to_thread(self._celery.send_task, task, args=args, queue=queue.value)
+        except OperationalError as exc:
+            logger.warning("enqueue_failed", task=task, error=repr(exc))
+            return False
+        return True

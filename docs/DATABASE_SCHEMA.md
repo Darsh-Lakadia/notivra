@@ -85,7 +85,7 @@ erDiagram
 | email_verified_at | timestamptz | NULL = unverified |
 | password_hash | text NOT NULL | Argon2id PHC string |
 | display_name | text NOT NULL | ≤ 100 chars |
-| avatar_key | text | Object key in storage. Comes with file uploads |
+| avatar_id | uuid | The current profile picture, stored at `avatars/{user_id}/{avatar_id}`. A new ID for each picture, so its address can be cached |
 | locale, timezone | text | NULL = what the browser uses |
 | created_at, updated_at | timestamptz | |
 
@@ -164,7 +164,13 @@ Indexes: unique `(workspace_id, email) WHERE closed_at IS NULL`, and `(email)` f
 | path | uuid[] NOT NULL | IDs of all pages above, from the top, then its own. `CHECK` that the last one is `id` |
 | position | text COLLATE "C" NOT NULL | Fractional index among siblings |
 | title | text NOT NULL DEFAULT '' | ≤ 2,000 characters |
-| icon | text | An emoji |
+| icon | text | An emoji. Either this or `icon_file_id` |
+| icon_file_id | uuid FK → files ON DELETE SET NULL | An uploaded image as the icon |
+| cover_preset | text | One of ten gradients. Either this or `cover_file_id` |
+| cover_file_id | uuid FK → files ON DELETE SET NULL | An uploaded image as the cover |
+| cover_position | smallint NOT NULL DEFAULT 50 | Vertical position of the cover image, 0–100 |
+| full_width | boolean NOT NULL DEFAULT false | |
+| is_locked | boolean NOT NULL DEFAULT false | Content, title, icon and cover cannot be changed until it is unlocked |
 | inherit_permissions | boolean NOT NULL DEFAULT true | false = permission boundary |
 | created_by | uuid FK → users ON DELETE SET NULL | |
 | created_at, updated_at | timestamptz | |
@@ -172,7 +178,7 @@ Indexes: unique `(workspace_id, email) WHERE closed_at IS NULL`, and `(email)` f
 | deleted_at | timestamptz | In the trash |
 | trash_root_id | uuid | The page that was deleted, for every page that went with it. Set exactly when `deleted_at` is |
 
-Added later: `kind` (Phase 7); cover, width and lock (Phase 6); the title index for search (Phase 8).
+Added later: `kind` (Phase 7); the title index for search (Phase 8).
 
 **Indexes and the queries they serve:**
 | Index | Serves |
@@ -215,54 +221,46 @@ Both refer to `workspace_members` like `page_permissions`.
 
 ### 3.4 Documents and history
 
-**`documents`**: one row per page that has content.
+**`documents`**: one row per page that has content. Created when somebody opens the page for the first time.
 | Column | Type | Notes |
 |---|---|---|
 | page_id | uuid PK FK → pages ON DELETE CASCADE | |
-| workspace_id | uuid NOT NULL | |
-| state | bytea NOT NULL | Compacted Yjs update. TOAST stores large values out of line, compressed (PostgreSQL limit is 1 GB per value) |
-| state_vector | bytea NOT NULL | For fast sync handshakes |
-| compacted_through | bigint NOT NULL DEFAULT 0 | Last `document_updates.id` merged into `state` |
-| snapshot_json | jsonb | Derived ProseMirror JSON (public render, export) |
-| snapshot_through | bigint | Update ID the snapshot reflects |
-| text_length | integer | Derived; used for statistics and chunking |
-| updated_at, derived_at | timestamptz | |
+| state | bytea NOT NULL | A Yjs update with everything up to the last compaction. TOAST stores large values out of line, compressed |
+| snapshot | jsonb | The same content as ProseMirror JSON, derived by a worker job |
+| snapshot_at | timestamptz | |
 
-**`document_updates`**: append-only. Rows are removed after compaction.
+**`document_updates`**: append-only. Compaction merges them into `documents.state` and deletes them.
 | Column | Type | Notes |
 |---|---|---|
-| id | bigint GENERATED ALWAYS AS IDENTITY PK | Gives a total order per database |
-| page_id | uuid NOT NULL | |
-| update | bytea NOT NULL | Yjs update |
-| user_id | uuid | Attribution |
+| id | bigint GENERATED ALWAYS AS IDENTITY PK | Gives a total order |
+| page_id | uuid FK → documents ON DELETE CASCADE | |
+| data | bytea NOT NULL | One Yjs update, or several from the same 50 ms |
 | created_at | timestamptz | |
 
-Index `(page_id, id)` to load the pending updates after `compacted_through`. Expected to churn heavily (insert, then delete), so autovacuum is tuned per table: `autovacuum_vacuum_scale_factor = 0.02`. Time partitioning is part of the scaling path.
+Index `(page_id, id)`. A page is compacted after 500 updates or 1 MiB, and every night.
 
-**`page_revisions`**
+**`page_revisions`**: earlier versions of a page.
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
-| workspace_id, page_id | uuid | |
-| kind | text CHECK IN ('auto','named','pre_restore','pre_import') | |
-| name | text | For named versions |
-| state | bytea NOT NULL | Full Yjs state |
-| title | text | Title at snapshot time |
-| content_hash | bytea | Skips identical snapshots |
-| created_by, created_at | | |
+| page_id | uuid FK → documents ON DELETE CASCADE | |
+| state | bytea NOT NULL | A Yjs update with all of the content |
+| state_vector | bytea NOT NULL | Tells whether the content changed since, without loading it |
+| title | text NOT NULL | The title at that moment |
+| name | text | 1–100 characters. Named versions are never thinned out |
+| created_by | uuid FK → users ON DELETE SET NULL | Who saved it, or who had edited the page last |
+| created_at | timestamptz | |
 
-Index `(page_id, created_at DESC)`.
+Indexes `(page_id, created_at)` and `(created_by)`. While somebody writes, one version is kept every 10 minutes. A nightly job keeps every version of the last day, one per hour for a week and one per day for 30 days. Restoring keeps the content from before as a version.
 
-**`document_references`**: derived from document content.
+**`document_references`**: what the content of a page points to. Derived from the snapshot.
 | Column | Type | Notes |
 |---|---|---|
-| source_page_id | uuid FK → pages ON DELETE CASCADE | |
+| page_id | uuid FK → documents ON DELETE CASCADE | |
 | target_type | text CHECK IN ('page','user','file') | |
-| target_id | uuid | |
-| kind | text CHECK IN ('link','mention','embed','attachment') | |
-| workspace_id | uuid | |
+| target_id | uuid | No foreign key: the target can be gone while the content still mentions it |
 
-PK `(source_page_id, target_type, target_id, kind)`. Index `(target_type, target_id)`, used for backlinks, mention lookups and file GC reference checks.
+PK `(page_id, target_type, target_id)`. Index `(target_type, target_id)`, used for backlinks, mentions and who may see a file.
 
 ### 3.5 Search
 
@@ -395,21 +393,17 @@ Index `(user_id, created_at DESC)` and a partial index `(user_id) WHERE read_at 
 **`files`**
 | Column | Type | Notes |
 |---|---|---|
-| id | uuid PK | |
-| workspace_id | uuid NOT NULL | |
-| page_id | uuid FK → pages | Origin page (nullable) |
-| uploaded_by | uuid FK → users | |
-| storage_key | text NOT NULL UNIQUE | |
-| original_name | text | ≤ 255 chars |
-| declared_type, detected_type | text | MIME type from the client vs. magic-number detection |
-| size_bytes | bigint NOT NULL | |
-| checksum_sha256 | bytea | |
-| status | text CHECK IN ('pending','uploaded','processing','ready','rejected','deleted') | |
-| width, height | integer | Images and video |
-| has_preview | boolean | |
-| created_at, completed_at, deleted_at | timestamptz | |
+| id | uuid PK | Chosen by the client, so that an upload can be resumed. The object is at `files/{id}/original` |
+| workspace_id | uuid FK → workspaces ON DELETE SET NULL | |
+| page_id | uuid FK → pages ON DELETE SET NULL | The page it was uploaded on |
+| uploaded_by | uuid FK → users ON DELETE SET NULL | |
+| name | text NOT NULL | 1–255 characters |
+| size_bytes | bigint NOT NULL | Up to `MAX_UPLOAD_BYTES` (5 GiB by default) |
+| content_type | text | NULL until the upload is complete. Recognized from the first 4 KB, not taken from the browser |
+| upload_id | text | The storage's ID of an upload in parts |
+| created_at, completed_at | timestamptz | |
 
-Indexes: `(workspace_id, created_at DESC)`, and `(status, created_at) WHERE status IN ('pending','uploaded')` for cleaning up abandoned uploads.
+Rows outlive their workspace, page and uploader, so that the objects can still be found and removed. Indexes `(workspace_id, created_at)`, `(page_id)`, `(uploaded_by)` and `(created_at) WHERE completed_at IS NULL`; the last serves the nightly job that deletes uploads not completed within two days. Previews, usage per workspace and removing files nobody refers to come in Phase 8.
 
 **`jobs`** (export and import, visible to users)
 | Column | Type | Notes |

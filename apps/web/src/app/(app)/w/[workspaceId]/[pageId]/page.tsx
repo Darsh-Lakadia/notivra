@@ -3,6 +3,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/features/auth/server";
+import {
+  DocumentContent,
+  DocumentNotice,
+  DocumentSession,
+  DocumentTitle,
+  PageHistory,
+  SaveStatus,
+} from "@/features/editor";
 import { PageHeader, PageView } from "@/features/pages";
 import { getPageDetails } from "@/features/pages/server";
 import { ShellHeader } from "@/features/shell";
@@ -29,12 +37,20 @@ export default async function PagePage({ params }: PageProps<"/w/[workspaceId]/[
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ShellHeader>
-        <PageHeader pageId={pageId} />
-      </ShellHeader>
-      <main className="flex-1 overflow-y-auto">
-        <PageView key={pageId} pageId={pageId} />
-      </main>
+      <DocumentSession key={pageId} pageId={pageId}>
+        <ShellHeader>
+          <PageHeader pageId={pageId}>
+            <SaveStatus />
+            <PageHistory pageId={pageId} />
+          </PageHeader>
+        </ShellHeader>
+        <DocumentNotice />
+        <main className="flex-1 overflow-y-auto">
+          <PageView pageId={pageId} title={<DocumentTitle pageId={pageId} />}>
+            <DocumentContent pageId={pageId} />
+          </PageView>
+        </main>
+      </DocumentSession>
     </HydrationBoundary>
   );
 }

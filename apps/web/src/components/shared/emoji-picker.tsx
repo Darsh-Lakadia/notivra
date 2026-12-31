@@ -12,9 +12,11 @@ interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
   /** Shows a "Remove" button. */
   onRemove?: (() => void) | undefined;
+  /** Shows an "Upload" button, for an image instead of an emoji. */
+  onUpload?: (() => void) | undefined;
 }
 
-export function EmojiPicker({ children, onSelect, onRemove }: EmojiPickerProps) {
+export function EmojiPicker({ children, onSelect, onRemove, onUpload }: EmojiPickerProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,6 +37,17 @@ export function EmojiPicker({ children, onSelect, onRemove }: EmojiPickerProps) 
               placeholder="Search"
               className="h-8 min-w-0 flex-1 appearance-none rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
             />
+            {onUpload && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setOpen(false);
+                  onUpload();
+                }}
+              >
+                Upload
+              </Button>
+            )}
             {onRemove && (
               <Button
                 variant="ghost"

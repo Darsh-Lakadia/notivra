@@ -17,12 +17,17 @@ from app.core.authz import (
     page_allows,
 )
 from app.core.client_info import ClientInfo
-from app.core.errors import Conflict, NotFound, PermissionDenied
+from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.core.ids import new_id
 from app.core.ordering import key_between
 from app.core.pagination import PageParams
+from app.core.realtime import Realtime
 from app.core.security import Actor
 from app.modules.audit.service import AuditService
+from app.modules.documents.service import DocumentService
+from app.modules.files.content_types import is_image
+from app.modules.files.models import File
+from app.modules.files.repository import FileRepository
 from app.modules.pages.models import MAX_TITLE, Favorite, Page, PageVisit
 from app.modules.pages.repository import PageRepository
 from app.modules.pages.schemas import CreatePageRequest, UpdatePageRequest
@@ -32,7 +37,7 @@ from app.modules.workspaces.service import WorkspaceAccess
 # How long a deleted page can be restored.
 TRASH_RETENTION = timedelta(days=30)
 MAX_DUPLICATED_PAGES = 2000
-MAX_TARGETS = 20
+MAX_RESULTS = 20
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,13 +114,38 @@ class PageAccess:
         }
 
 
+class FileAccess:
+    """Files can be used by everyone who can see a page that shows them."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._files = FileRepository(session)
+        self._pages = PageRepository(session)
+        self._workspaces = WorkspaceAccess(session)
+
+    async def authorize(self, actor: Actor, file_id: uuid.UUID) -> File:
+        file = await self._files.get(file_id)
+        if file is None or file.workspace_id is None:
+            raise NotFound("This file does not exist.")
+        member = await self._workspaces.find(actor, file.workspace_id)
+        if member is None or (
+            file.uploaded_by != actor.user_id
+            and not await self._pages.shows_file(file_id, file.page_id, member)
+        ):
+            # The same answer as for a file that does not exist.
+            raise NotFound("This file does not exist.")
+        return file
+
+
 class PageService:
-    def __init__(self, session: AsyncSession, *, audit: AuditService) -> None:
+    def __init__(self, session: AsyncSession, *, audit: AuditService, realtime: Realtime) -> None:
         self._session = session
         self._pages = PageRepository(session)
         self._access = PageAccess(session)
         self._workspaces = WorkspaceAccess(session)
         self._audit = audit
+        self._realtime = realtime
+        self._documents = DocumentService(session)
+        self._files = FileAccess(session)
 
     # --- Reading ---
 
@@ -181,7 +211,9 @@ class PageService:
             position=await self._end_position(body.workspace_id, body.parent_id),
             title=body.title,
             icon=body.icon,
+            icon_file_id=None,
             created_by=actor.user_id,
+            updated_by=actor.user_id,
         )
         self._pages.add(page)
         await self._session.flush()
@@ -190,11 +222,33 @@ class PageService:
 
     async def update(self, actor: Actor, page_id: uuid.UUID, body: UpdatePageRequest) -> TreeItem:
         grant = await self._access.authorize(actor, page_id, PageAction.EDIT)
-        for field, value in body.model_dump(exclude_unset=True).items():
-            if value is not None or field == "icon":
-                setattr(grant.page, field, value)
-        grant.page.updated_at = datetime.now(UTC)
-        return (await self._with_children(grant.member, [grant.page]))[0]
+        page, given = grant.page, body.model_fields_set
+        if page.is_locked and given - {"is_locked", "full_width"} and body.is_locked is not False:
+            raise Conflict("This page is locked. Unlock it first.", code="page_locked")
+        if body.title is not None:
+            page.title = body.title
+        if given & {"icon", "icon_file_id"}:
+            await self._check_image(actor, page, body.icon_file_id)
+            page.icon, page.icon_file_id = body.icon, body.icon_file_id
+        if "cover" in given:
+            cover = body.cover
+            if cover is not None:
+                await self._check_image(actor, page, cover.file_id)
+                page.cover_position = cover.position
+            page.cover_preset = cover.preset if cover else None
+            page.cover_file_id = cover.file_id if cover else None
+        if body.full_width is not None:
+            page.full_width = body.full_width
+        if body.is_locked is not None and body.is_locked != page.is_locked:
+            page.is_locked = body.is_locked
+            self._realtime.access_changed(self._session, page_id=page_id)
+        page.updated_at = datetime.now(UTC)
+        page.updated_by = actor.user_id
+        if body.title is not None:
+            # Locks the page, so that a document created right now gets the new title too.
+            await self._session.flush()
+            await self._documents.set_title(self._realtime, page_id, body.title)
+        return (await self._with_children(grant.member, [page]))[0]
 
     async def move(
         self,
@@ -221,12 +275,22 @@ class PageService:
     ) -> list[tuple[Page, list[Page]]]:
         grant = await self._access.authorize(actor, page_id, PageAction.EDIT)
         # Some may turn out to be read-only, so look at more than are needed.
-        pages = await self._pages.list_outside(grant.page, grant.member, search, MAX_TARGETS * 3)
+        pages = await self._pages.search(
+            grant.member, search, MAX_RESULTS * 3, outside_of=grant.page
+        )
         access = await self._access.resolve(grant.member, pages)
         targets = [page for page in pages if page_allows(access[page.id], PageAction.EDIT)]
-        targets = targets[:MAX_TARGETS]
+        targets = targets[:MAX_RESULTS]
         breadcrumbs = await self._load_breadcrumbs(grant.member, targets)
         return [(page, breadcrumbs[page.id]) for page in targets]
+
+    async def search(
+        self, actor: Actor, workspace_id: uuid.UUID, search: str | None
+    ) -> list[tuple[Page, list[Page]]]:
+        member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
+        pages = await self._pages.search(member, search, MAX_RESULTS)
+        breadcrumbs = await self._load_breadcrumbs(member, pages)
+        return [(page, breadcrumbs[page.id]) for page in pages]
 
     async def duplicate(
         self, actor: Actor, page_id: uuid.UUID, *, include_subpages: bool
@@ -264,8 +328,14 @@ class PageService:
                     "position": position if source.id == page.id else source.position,
                     "title": _copy_title(source.title) if source.id == page.id else source.title,
                     "icon": source.icon,
+                    "icon_file_id": source.icon_file_id,
+                    "cover_preset": source.cover_preset,
+                    "cover_file_id": source.cover_file_id,
+                    "cover_position": source.cover_position,
+                    "full_width": source.full_width,
                     "inherit_permissions": source.inherit_permissions,
                     "created_by": actor.user_id,
+                    "updated_by": actor.user_id,
                 }
             )
         permissions = [
@@ -279,7 +349,10 @@ class PageService:
             for item in await self._pages.list_permissions(paths)
         ]
         await self._pages.insert_all(rows, permissions)
-        copy = await self._pages.get(paths[page.id][-1])
+        await self._documents.copy({source: path[-1] for source, path in paths.items()})
+        copy_id = paths[page.id][-1]
+        await self._documents.set_title(self._realtime, copy_id, _copy_title(page.title))
+        copy = await self._pages.get(copy_id)
         assert copy is not None  # noqa: S101
         return (await self._with_children(member, [copy]))[0]
 
@@ -292,6 +365,7 @@ class PageService:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT)
         await self._pages.trash(page_id, datetime.now(UTC))
         self._record("page.trashed", actor, grant.page, client)
+        self._realtime.access_changed(self._session, page_id=page_id)
 
     async def restore(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT, in_trash=True)
@@ -307,6 +381,7 @@ class PageService:
             )
         await self._pages.restore(page_id)
         self._record("page.restored", actor, page, client)
+        self._realtime.access_changed(self._session, page_id=page_id)
 
     async def delete(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         """Delete a page in the trash for good, with everything below it."""
@@ -315,6 +390,7 @@ class PageService:
             raise Conflict("Move the page to the trash first.", code="not_in_trash")
         await self._pages.delete_subtree(page_id)
         self._record("page.deleted", actor, grant.page, client)
+        self._realtime.access_changed(self._session, page_id=page_id)
 
     # --- What one person keeps about pages ---
 
@@ -373,6 +449,14 @@ class PageService:
 
     # --- Steps ---
 
+    async def _check_image(self, actor: Actor, page: Page, file_id: uuid.UUID | None) -> None:
+        """Everyone who sees the page will see the image, so the actor must be able to."""
+        if file_id is None or file_id in (page.icon_file_id, page.cover_file_id):
+            return
+        file = await self._files.authorize(actor, file_id)
+        if file.workspace_id != page.workspace_id or not is_image(file.content_type):
+            raise ValidationFailed("Choose an image from this workspace.", code="not_an_image")
+
     async def _authorize_structure(
         self, actor: Actor, page_id: uuid.UUID, action: PageAction, *, in_trash: bool = False
     ) -> PageGrant:
@@ -420,6 +504,7 @@ class PageService:
         page.parent_id = parent_id
         await self._session.flush()
         await self._keep_access(page, grant.member, grant.access)
+        self._realtime.access_changed(self._session, page_id=page.id)
 
     async def _keep_access(self, page: Page, member: WorkspaceMember, access: AccessLevel) -> None:
         """At the top, members get the workspace's default. Nobody loses their own page by it."""

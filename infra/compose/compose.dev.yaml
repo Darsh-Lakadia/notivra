@@ -20,6 +20,12 @@ x-api: &api
     SMTP_HOST: mailpit
     SMTP_PORT: 1025
     SMTP_SECURITY: none
+    S3_ENDPOINT_URL: http://storage:8333
+    # Browsers upload and download directly.
+    S3_PUBLIC_URL: http://localhost:18333
+    S3_BUCKET: app-files
+    S3_ACCESS_KEY_ID: &storage-user app
+    S3_SECRET_ACCESS_KEY: &storage-secret app-secret
     # Off, so that repeated end-to-end tests are not blocked. The API tests cover the limits.
     RATE_LIMITS_ENABLED: "false"
     # The web container forwards requests. Everything that can reach this port is local.
@@ -54,6 +60,9 @@ services:
   storage:
     image: chrislusf/seaweedfs:4.58
     command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024
+    environment:
+      AWS_ACCESS_KEY_ID: *storage-user
+      AWS_SECRET_ACCESS_KEY: *storage-secret
     ports: ["127.0.0.1:18333:8333"]
     volumes: ["storage:/data"]
     healthcheck:
@@ -69,9 +78,10 @@ services:
 
   migrate:
     <<: *api
-    command: alembic upgrade head
+    command: sh -c "alembic upgrade head && python -m app.integrations.storage"
     depends_on:
       postgres: { condition: service_healthy }
+      storage: { condition: service_healthy }
 
   api:
     <<: *api
@@ -93,6 +103,27 @@ services:
       watch:
         - { action: sync, path: ../../apps/api/app, target: /srv/app }
         - { action: rebuild, path: ../../apps/api/uv.lock }
+
+  # Shared editing over WebSockets. The size is for pasting or importing long documents.
+  realtime:
+    <<: *api
+    command: >-
+      uvicorn app.realtime.main:create_app --factory --host 0.0.0.0 --port 8001
+      --ws-max-size 67108864 --ws-per-message-deflate false --reload --reload-dir app
+    ports: ["127.0.0.1:8001:8001"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/readyz')
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    develop: *api-develop
 
   worker:
     <<: *api
@@ -127,9 +158,11 @@ services:
     environment:
       NEXT_PUBLIC_APP_NAME: ${APP_NAME:-App}
       API_INTERNAL_URL: http://api:8000
+      REALTIME_INTERNAL_URL: http://realtime:8001
     ports: ["127.0.0.1:3000:3000"]
     depends_on:
       api: { condition: service_healthy }
+      realtime: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1))"]
       interval: 10s

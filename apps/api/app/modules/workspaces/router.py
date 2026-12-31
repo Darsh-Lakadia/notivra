@@ -26,6 +26,11 @@ invitations_router = APIRouter(prefix="/invitations", tags=["workspaces"])
 Page = Annotated[PageParams, Query()]
 
 
+class MemberParams(PageParams):
+    # Searches in names and email addresses.
+    q: Annotated[str | None, Query(max_length=200)] = None
+
+
 def _workspace(member: WorkspaceMember) -> WorkspaceResponse:
     return WorkspaceResponse.model_validate({**vars(member.workspace), "role": member.role})
 
@@ -94,9 +99,12 @@ async def open_workspace(
 
 @router.get("/{workspace_id}/members", operation_id="listMembers")
 async def list_members(
-    workspace_id: uuid.UUID, actor: ActorDep, service: WorkspaceServiceDep, page: Page
+    workspace_id: uuid.UUID,
+    actor: ActorDep,
+    service: WorkspaceServiceDep,
+    params: Annotated[MemberParams, Query()],
 ) -> CursorPage[MemberResponse]:
-    members, next_cursor = await service.list_members(actor, workspace_id, page)
+    members, next_cursor = await service.list_members(actor, workspace_id, params.q, params)
     return CursorPage(
         data=[MemberResponse.model_validate(member) for member in members], next_cursor=next_cursor
     )

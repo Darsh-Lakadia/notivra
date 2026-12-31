@@ -9,12 +9,17 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+const proxy = (source: string, server: string | undefined) =>
+  server ? [{ source, destination: server + source }] : [];
+
 const config: NextConfig = {
   // The default place covers the bottom of the sidebar.
   devIndicators: { position: "bottom-right" },
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   poweredByHeader: false,
+  // Would add a file to the repository each time the development server starts.
+  agentRules: false,
   typedRoutes: true,
   // sharp is left out on purpose; see pnpm-workspace.yaml.
   images: { unoptimized: true },
@@ -22,8 +27,11 @@ const config: NextConfig = {
   // In production Caddy serves the web app and the API from one origin. This does the same for
   // `next dev`, so cookies behave identically.
   rewrites: async () =>
-    process.env.NODE_ENV === "development" && process.env.API_INTERNAL_URL
-      ? [{ source: "/api/:path*", destination: `${process.env.API_INTERNAL_URL}/api/:path*` }]
+    process.env.NODE_ENV === "development"
+      ? [
+          ...proxy("/api/:path*", process.env.API_INTERNAL_URL),
+          ...proxy("/ws/:path*", process.env.REALTIME_INTERNAL_URL),
+        ]
       : [],
 };
 

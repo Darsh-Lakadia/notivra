@@ -40,6 +40,40 @@ export type ChangePasswordRequest = {
 };
 
 /**
+ * CompleteFileRequest
+ */
+export type CompleteFileRequest = {
+    /**
+     * Content Type
+     */
+    content_type?: string;
+};
+
+/**
+ * CreateFileRequest
+ *
+ * The client chooses the ID, so it can show the file at once and repeat a failed request.
+ */
+export type CreateFileRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Page Id
+     */
+    page_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+};
+
+/**
  * CreatePageRequest
  *
  * The client chooses the ID, so it can show the page at once and repeat a failed request.
@@ -97,6 +131,10 @@ export type CurrentUser = {
      * Display Name
      */
     display_name: string;
+    /**
+     * Avatar Id
+     */
+    avatar_id: string | null;
     /**
      * Locale
      */
@@ -192,6 +230,20 @@ export type CursorPageRecentPage = {
 };
 
 /**
+ * CursorPage[RevisionSummary]
+ */
+export type CursorPageRevisionSummary = {
+    /**
+     * Data
+     */
+    data: Array<RevisionSummary>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
  * CursorPage[SessionResponse]
  */
 export type CursorPageSessionResponse = {
@@ -270,6 +322,69 @@ export type FieldError = {
 };
 
 /**
+ * FileResponse
+ */
+export type FileResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * Content Type
+     */
+    content_type: string | null;
+};
+
+/**
+ * FileUpload
+ *
+ * Where to send the content: either to one address or in parts.
+ */
+export type FileUpload = {
+    /**
+     * Url
+     */
+    url: string | null;
+    parts: UploadInParts | null;
+};
+
+/**
+ * FoundPage
+ *
+ * A search result.
+ */
+export type FoundPage = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
+    /**
+     * Breadcrumbs
+     */
+    breadcrumbs: Array<PageSummary>;
+};
+
+/**
  * HiddenPage
  *
  * A page in the trash or the archive.
@@ -287,6 +402,10 @@ export type HiddenPage = {
      * Icon
      */
     icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
     /**
      * Hidden At
      */
@@ -408,27 +527,35 @@ export type MovePageRequest = {
 };
 
 /**
- * MoveTarget
- *
- * A page that another page can move into.
+ * PageContent
  */
-export type MoveTarget = {
+export type PageContent = {
     /**
-     * Id
+     * Content
      */
-    id: string;
+    content: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
+ * PageCover
+ *
+ * One of the app's own covers or an uploaded image.
+ */
+export type PageCover = {
     /**
-     * Title
+     * Preset
      */
-    title: string;
+    preset?: 'stone' | 'sky' | 'sage' | 'sand' | 'rose' | 'dusk' | 'meadow' | 'ocean' | 'ember' | 'night' | null;
     /**
-     * Icon
+     * File Id
      */
-    icon: string | null;
+    file_id?: string | null;
     /**
-     * Breadcrumbs
+     * Position
      */
-    breadcrumbs: Array<PageSummary>;
+    position?: number;
 };
 
 /**
@@ -449,6 +576,10 @@ export type PageNode = {
      * Icon
      */
     icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
     /**
      * Parent Id
      */
@@ -477,6 +608,10 @@ export type PageResponse = {
      */
     icon: string | null;
     /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
+    /**
      * Workspace Id
      */
     workspace_id: string;
@@ -489,11 +624,21 @@ export type PageResponse = {
      * Is Favorite
      */
     is_favorite: boolean;
+    cover: PageCover | null;
+    /**
+     * Full Width
+     */
+    full_width: boolean;
+    /**
+     * Is Locked
+     */
+    is_locked: boolean;
     /**
      * Breadcrumbs
      */
     breadcrumbs: Array<PageSummary>;
     creator: UserSummary | null;
+    editor: UserSummary | null;
     /**
      * Created At
      */
@@ -528,6 +673,10 @@ export type PageSummary = {
      * Icon
      */
     icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
 };
 
 /**
@@ -620,6 +769,10 @@ export type RecentPage = {
      */
     icon: string | null;
     /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
+    /**
      * Visited At
      */
     visited_at: string;
@@ -658,11 +811,79 @@ export type ResetPasswordRequest = {
 };
 
 /**
+ * RevisionResponse
+ */
+export type RevisionResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    author: UserSummary | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Page Id
+     */
+    page_id: string;
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * RevisionSummary
+ *
+ * A version of a page. Without a name it was kept automatically.
+ */
+export type RevisionSummary = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    author: UserSummary | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * Role
  *
  * What a person is in one workspace.
  */
 export type Role = 'owner' | 'admin' | 'member' | 'guest';
+
+/**
+ * SaveRevisionRequest
+ */
+export type SaveRevisionRequest = {
+    /**
+     * Name
+     */
+    name: string;
+};
 
 /**
  * SessionResponse
@@ -697,6 +918,30 @@ export type SessionResponse = {
 };
 
 /**
+ * SignPartsRequest
+ */
+export type SignPartsRequest = {
+    /**
+     * Numbers
+     */
+    numbers: Array<number>;
+};
+
+/**
+ * SignedPart
+ */
+export type SignedPart = {
+    /**
+     * Number
+     */
+    number: number;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * TokenRequest
  *
  * The token from a link in an email.
@@ -720,7 +965,7 @@ export type UpdateMemberRequest = {
 /**
  * UpdatePageRequest
  *
- * Fields that are left out do not change. The icon can be removed with `null`.
+ * Fields that are left out do not change. Icon and cover can be removed with `null`.
  */
 export type UpdatePageRequest = {
     /**
@@ -731,6 +976,19 @@ export type UpdatePageRequest = {
      * Icon
      */
     icon?: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id?: string | null;
+    cover?: PageCover | null;
+    /**
+     * Full Width
+     */
+    full_width?: boolean | null;
+    /**
+     * Is Locked
+     */
+    is_locked?: boolean | null;
 };
 
 /**
@@ -778,6 +1036,22 @@ export type UpdateWorkspaceRequest = {
 };
 
 /**
+ * UploadInParts
+ *
+ * Every part has this size, except the last one.
+ */
+export type UploadInParts = {
+    /**
+     * Part Size
+     */
+    part_size: number;
+    /**
+     * Received
+     */
+    received: Array<number>;
+};
+
+/**
  * UserSummary
  *
  * What other members of a workspace see.
@@ -795,6 +1069,10 @@ export type UserSummary = {
      * Display Name
      */
     display_name: string;
+    /**
+     * Avatar Id
+     */
+    avatar_id: string | null;
 };
 
 /**
@@ -1209,6 +1487,90 @@ export type UpdateCurrentUserResponses = {
 
 export type UpdateCurrentUserResponse = UpdateCurrentUserResponses[keyof UpdateCurrentUserResponses];
 
+export type RemoveAvatarData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/avatar';
+};
+
+export type RemoveAvatarErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RemoveAvatarError = RemoveAvatarErrors[keyof RemoveAvatarErrors];
+
+export type RemoveAvatarResponses = {
+    /**
+     * Successful Response
+     */
+    200: CurrentUser;
+};
+
+export type RemoveAvatarResponse = RemoveAvatarResponses[keyof RemoveAvatarResponses];
+
+export type SetAvatarData = {
+    body: Blob | File;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/avatar';
+};
+
+export type SetAvatarErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SetAvatarError = SetAvatarErrors[keyof SetAvatarErrors];
+
+export type SetAvatarResponses = {
+    /**
+     * Successful Response
+     */
+    200: CurrentUser;
+};
+
+export type SetAvatarResponse = SetAvatarResponses[keyof SetAvatarResponses];
+
+export type GetAvatarData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+        /**
+         * Avatar Id
+         */
+        avatar_id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{user_id}/avatar/{avatar_id}';
+};
+
+export type GetAvatarErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetAvatarError = GetAvatarErrors[keyof GetAvatarErrors];
+
+export type GetAvatarResponses = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetAvatarResponse = GetAvatarResponses[keyof GetAvatarResponses];
+
 export type ChangePasswordData = {
     body: ChangePasswordRequest;
     path?: never;
@@ -1504,6 +1866,10 @@ export type ListMembersData = {
          * Cursor
          */
         cursor?: string | null;
+        /**
+         * Q
+         */
+        q?: string | null;
     };
     url: '/api/v1/workspaces/{workspace_id}/members';
 };
@@ -1959,7 +2325,7 @@ export type ListMoveTargetsResponses = {
      *
      * Successful Response
      */
-    200: Array<MoveTarget>;
+    200: Array<FoundPage>;
 };
 
 export type ListMoveTargetsResponse = ListMoveTargetsResponses[keyof ListMoveTargetsResponses];
@@ -2234,6 +2600,105 @@ export type VisitPageResponses = {
 
 export type VisitPageResponse = VisitPageResponses[keyof VisitPageResponses];
 
+export type GetPageContentData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/content';
+};
+
+export type GetPageContentErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetPageContentError = GetPageContentErrors[keyof GetPageContentErrors];
+
+export type GetPageContentResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageContent;
+};
+
+export type GetPageContentResponse = GetPageContentResponses[keyof GetPageContentResponses];
+
+export type ListRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/v1/pages/{page_id}/revisions';
+};
+
+export type ListRevisionsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListRevisionsError = ListRevisionsErrors[keyof ListRevisionsErrors];
+
+export type ListRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageRevisionSummary;
+};
+
+export type ListRevisionsResponse = ListRevisionsResponses[keyof ListRevisionsResponses];
+
+export type SaveRevisionData = {
+    body: SaveRevisionRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/revisions';
+};
+
+export type SaveRevisionErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SaveRevisionError = SaveRevisionErrors[keyof SaveRevisionErrors];
+
+export type SaveRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    201: RevisionSummary;
+};
+
+export type SaveRevisionResponse = SaveRevisionResponses[keyof SaveRevisionResponses];
+
 export type ListPagesData = {
     body?: never;
     path: {
@@ -2355,6 +2820,43 @@ export type ListRecentPagesResponses = {
 
 export type ListRecentPagesResponse = ListRecentPagesResponses[keyof ListRecentPagesResponses];
 
+export type SearchPagesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/page-search';
+};
+
+export type SearchPagesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SearchPagesError = SearchPagesErrors[keyof SearchPagesErrors];
+
+export type SearchPagesResponses = {
+    /**
+     * Response Searchpages
+     *
+     * Successful Response
+     */
+    200: Array<FoundPage>;
+};
+
+export type SearchPagesResponse = SearchPagesResponses[keyof SearchPagesResponses];
+
 export type ListTrashData = {
     body?: never;
     path: {
@@ -2440,3 +2942,245 @@ export type ListArchiveResponses = {
 };
 
 export type ListArchiveResponse = ListArchiveResponses[keyof ListArchiveResponses];
+
+export type CreateFileData = {
+    body: CreateFileRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/files';
+};
+
+export type CreateFileErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreateFileError = CreateFileErrors[keyof CreateFileErrors];
+
+export type CreateFileResponses = {
+    /**
+     * Successful Response
+     */
+    201: FileUpload;
+};
+
+export type CreateFileResponse = CreateFileResponses[keyof CreateFileResponses];
+
+export type SignFilePartsData = {
+    body: SignPartsRequest;
+    path: {
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{file_id}/parts';
+};
+
+export type SignFilePartsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SignFilePartsError = SignFilePartsErrors[keyof SignFilePartsErrors];
+
+export type SignFilePartsResponses = {
+    /**
+     * Response Signfileparts
+     *
+     * Successful Response
+     */
+    200: Array<SignedPart>;
+};
+
+export type SignFilePartsResponse = SignFilePartsResponses[keyof SignFilePartsResponses];
+
+export type CompleteFileData = {
+    body: CompleteFileRequest;
+    path: {
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{file_id}/complete';
+};
+
+export type CompleteFileErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CompleteFileError = CompleteFileErrors[keyof CompleteFileErrors];
+
+export type CompleteFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: FileResponse;
+};
+
+export type CompleteFileResponse = CompleteFileResponses[keyof CompleteFileResponses];
+
+export type DeleteFileData = {
+    body?: never;
+    path: {
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{file_id}';
+};
+
+export type DeleteFileErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeleteFileError = DeleteFileErrors[keyof DeleteFileErrors];
+
+export type DeleteFileResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteFileResponse = DeleteFileResponses[keyof DeleteFileResponses];
+
+export type GetFileData = {
+    body?: never;
+    path: {
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{file_id}';
+};
+
+export type GetFileErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetFileError = GetFileErrors[keyof GetFileErrors];
+
+export type GetFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: FileResponse;
+};
+
+export type GetFileResponse = GetFileResponses[keyof GetFileResponses];
+
+export type GetFileContentData = {
+    body?: never;
+    path: {
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: {
+        /**
+         * Download
+         */
+        download?: boolean;
+    };
+    url: '/api/v1/files/{file_id}/content';
+};
+
+export type GetFileContentErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetFileContentError = GetFileContentErrors[keyof GetFileContentErrors];
+
+export type GetFileContentResponses = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetFileContentResponse = GetFileContentResponses[keyof GetFileContentResponses];
+
+export type GetRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/revisions/{revision_id}';
+};
+
+export type GetRevisionErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetRevisionError = GetRevisionErrors[keyof GetRevisionErrors];
+
+export type GetRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: RevisionResponse;
+};
+
+export type GetRevisionResponse = GetRevisionResponses[keyof GetRevisionResponses];
+
+export type RestoreRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/revisions/{revision_id}/restore';
+};
+
+export type RestoreRevisionErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RestoreRevisionError = RestoreRevisionErrors[keyof RestoreRevisionErrors];
+
+export type RestoreRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RestoreRevisionResponse = RestoreRevisionResponses[keyof RestoreRevisionResponses];

@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, confirmEmailChange, createPage, createWorkspace, declineInvitation, deleteAccount, deletePage, deleteWorkspace, duplicatePage, forgotPassword, getCurrentUser, getLiveness, getPage, getReadiness, getWorkspace, inviteMember, listArchive, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, register, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreWorkspace, revokeOtherSessions, revokeSession, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
-import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreatePageData, CreatePageError, CreatePageResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, RegisterData, RegisterError, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
+import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, createFile, createPage, createWorkspace, declineInvitation, deleteAccount, deleteFile, deletePage, deleteWorkspace, duplicatePage, forgotPassword, getAvatar, getCurrentUser, getFile, getFileContent, getLiveness, getPage, getPageContent, getReadiness, getRevision, getWorkspace, inviteMember, listArchive, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, register, removeAvatar, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, saveRevision, searchPages, setAvatar, signFileParts, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
+import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -64,7 +64,7 @@ export const getReadinessQueryKey = (options?: Options<GetReadinessData>) => cre
 /**
  * Readiness
  *
- * The process can serve traffic: its dependencies answer.
+ * The process can serve traffic: the database, Valkey and the file storage answer.
  */
 export const getReadinessOptions = (options?: Options<GetReadinessData>) => queryOptions<GetReadinessResponse, GetReadinessError, GetReadinessResponse, ReturnType<typeof getReadinessQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -315,6 +315,62 @@ export const updateCurrentUserMutation = (options?: Partial<Options<UpdateCurren
     };
     return mutationOptions;
 };
+
+/**
+ * Remove Avatar
+ */
+export const removeAvatarMutation = (options?: Partial<Options<RemoveAvatarData>>): UseMutationOptions<RemoveAvatarResponse, RemoveAvatarError, Options<RemoveAvatarData>> => {
+    const mutationOptions: UseMutationOptions<RemoveAvatarResponse, RemoveAvatarError, Options<RemoveAvatarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeAvatar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set Avatar
+ *
+ * Use a JPEG image of at most 512 KB as the profile picture.
+ */
+export const setAvatarMutation = (options?: Partial<Options<SetAvatarData>>): UseMutationOptions<SetAvatarResponse, SetAvatarError, Options<SetAvatarData>> => {
+    const mutationOptions: UseMutationOptions<SetAvatarResponse, SetAvatarError, Options<SetAvatarData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setAvatar({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getAvatarQueryKey = (options: Options<GetAvatarData>) => createQueryKey('getAvatar', options);
+
+/**
+ * Get Avatar
+ *
+ * Go to the picture of anyone, for people who are signed in.
+ */
+export const getAvatarOptions = (options: Options<GetAvatarData>) => queryOptions<GetAvatarResponse, GetAvatarError, GetAvatarResponse, ReturnType<typeof getAvatarQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAvatar({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAvatarQueryKey(options)
+});
 
 /**
  * Change Password
@@ -1016,6 +1072,98 @@ export const visitPageMutation = (options?: Partial<Options<VisitPageData>>): Us
     return mutationOptions;
 };
 
+export const getPageContentQueryKey = (options: Options<GetPageContentData>) => createQueryKey('getPageContent', options);
+
+/**
+ * Get Page Content
+ *
+ * The content as it is now, for readers that do not speak Yjs. Editors use the realtime
+ * connection instead.
+ */
+export const getPageContentOptions = (options: Options<GetPageContentData>) => queryOptions<GetPageContentResponse, GetPageContentError, GetPageContentResponse, ReturnType<typeof getPageContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPageContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPageContentQueryKey(options)
+});
+
+export const listRevisionsQueryKey = (options: Options<ListRevisionsData>) => createQueryKey('listRevisions', options);
+
+/**
+ * List Revisions
+ *
+ * Earlier versions, the latest first.
+ */
+export const listRevisionsOptions = (options: Options<ListRevisionsData>) => queryOptions<ListRevisionsResponse, ListRevisionsError, ListRevisionsResponse, ReturnType<typeof listRevisionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRevisions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRevisionsQueryKey(options)
+});
+
+export const listRevisionsInfiniteQueryKey = (options: Options<ListRevisionsData>): QueryKey<Options<ListRevisionsData>> => createQueryKey('listRevisions', options, true);
+
+/**
+ * List Revisions
+ *
+ * Earlier versions, the latest first.
+ */
+export const listRevisionsInfiniteOptions = (options: Options<ListRevisionsData>) => {
+    const opts = infiniteQueryOptions<ListRevisionsResponse, ListRevisionsError, InfiniteData<ListRevisionsResponse>, QueryKey<Options<ListRevisionsData>>, string | null | Pick<QueryKey<Options<ListRevisionsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListRevisionsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listRevisions({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listRevisionsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Save Revision
+ *
+ * Keep the content as it is now, under a name. Named versions are never thinned out.
+ */
+export const saveRevisionMutation = (options?: Partial<Options<SaveRevisionData>>): UseMutationOptions<SaveRevisionResponse, SaveRevisionError, Options<SaveRevisionData>> => {
+    const mutationOptions: UseMutationOptions<SaveRevisionResponse, SaveRevisionError, Options<SaveRevisionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await saveRevision({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listPagesQueryKey = (options: Options<ListPagesData>) => createQueryKey('listPages', options);
 
 /**
@@ -1164,6 +1312,26 @@ export const listRecentPagesInfiniteOptions = (options: Options<ListRecentPagesD
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
+export const searchPagesQueryKey = (options: Options<SearchPagesData>) => createQueryKey('searchPages', options);
+
+/**
+ * Search Pages
+ *
+ * Pages with this text in their title, the latest changed first.
+ */
+export const searchPagesOptions = (options: Options<SearchPagesData>) => queryOptions<SearchPagesResponse, SearchPagesError, SearchPagesResponse, ReturnType<typeof searchPagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await searchPages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: searchPagesQueryKey(options)
+});
+
 export const listTrashQueryKey = (options: Options<ListTrashData>) => createQueryKey('listTrash', options);
 
 /**
@@ -1262,4 +1430,157 @@ export const listArchiveInfiniteOptions = (options: Options<ListArchiveData>) =>
         queryKey: listArchiveInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create File
+ *
+ * Start an upload. The content goes straight to the storage.
+ *
+ * Repeat the request to continue an upload that was interrupted.
+ */
+export const createFileMutation = (options?: Partial<Options<CreateFileData>>): UseMutationOptions<CreateFileResponse, CreateFileError, Options<CreateFileData>> => {
+    const mutationOptions: UseMutationOptions<CreateFileResponse, CreateFileError, Options<CreateFileData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createFile({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Sign File Parts
+ *
+ * Addresses for the next parts. Each works for an hour.
+ */
+export const signFilePartsMutation = (options?: Partial<Options<SignFilePartsData>>): UseMutationOptions<SignFilePartsResponse, SignFilePartsError, Options<SignFilePartsData>> => {
+    const mutationOptions: UseMutationOptions<SignFilePartsResponse, SignFilePartsError, Options<SignFilePartsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await signFileParts({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Complete File
+ *
+ * Say that everything was sent. The file is checked, and can be used from then on.
+ */
+export const completeFileMutation = (options?: Partial<Options<CompleteFileData>>): UseMutationOptions<CompleteFileResponse, CompleteFileError, Options<CompleteFileData>> => {
+    const mutationOptions: UseMutationOptions<CompleteFileResponse, CompleteFileError, Options<CompleteFileData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await completeFile({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete File
+ *
+ * Pages that show the file keep a note that it is gone. Also cancels an upload.
+ */
+export const deleteFileMutation = (options?: Partial<Options<DeleteFileData>>): UseMutationOptions<DeleteFileResponse, DeleteFileError, Options<DeleteFileData>> => {
+    const mutationOptions: UseMutationOptions<DeleteFileResponse, DeleteFileError, Options<DeleteFileData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteFile({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getFileQueryKey = (options: Options<GetFileData>) => createQueryKey('getFile', options);
+
+/**
+ * Get File
+ */
+export const getFileOptions = (options: Options<GetFileData>) => queryOptions<GetFileResponse, GetFileError, GetFileResponse, ReturnType<typeof getFileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getFile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getFileQueryKey(options)
+});
+
+export const getFileContentQueryKey = (options: Options<GetFileContentData>) => createQueryKey('getFileContent', options);
+
+/**
+ * Get File Content
+ *
+ * Go to the content. The address in the storage works for a short time only.
+ */
+export const getFileContentOptions = (options: Options<GetFileContentData>) => queryOptions<GetFileContentResponse, GetFileContentError, GetFileContentResponse, ReturnType<typeof getFileContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getFileContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getFileContentQueryKey(options)
+});
+
+export const getRevisionQueryKey = (options: Options<GetRevisionData>) => createQueryKey('getRevision', options);
+
+/**
+ * Get Revision
+ */
+export const getRevisionOptions = (options: Options<GetRevisionData>) => queryOptions<GetRevisionResponse, GetRevisionError, GetRevisionResponse, ReturnType<typeof getRevisionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getRevision({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getRevisionQueryKey(options)
+});
+
+/**
+ * Restore Revision
+ *
+ * The page gets this content again. What it had before is kept as a version too.
+ */
+export const restoreRevisionMutation = (options?: Partial<Options<RestoreRevisionData>>): UseMutationOptions<RestoreRevisionResponse, RestoreRevisionError, Options<RestoreRevisionData>> => {
+    const mutationOptions: UseMutationOptions<RestoreRevisionResponse, RestoreRevisionError, Options<RestoreRevisionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreRevision({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };

@@ -21,33 +21,7 @@ from app.modules.pages.service import TRASH_RETENTION, PageAccess
 from app.modules.users.models import User
 from app.modules.workspaces.models import Workspace, WorkspaceMember
 from app.modules.workspaces.repository import WorkspaceRepository
-from tests.integration.conftest import SignIn, join
-
-
-@pytest.fixture
-async def ada(sign_in: SignIn) -> AsyncClient:
-    return await sign_in("ada")
-
-
-@pytest.fixture
-async def team(ada: AsyncClient) -> str:
-    workspace: str = (await ada.post("/workspaces", json={"name": "Team"})).json()["id"]
-    return workspace
-
-
-@pytest.fixture
-async def bob(sign_in: SignIn, ada: AsyncClient, team: str) -> AsyncClient:
-    """A member of the team."""
-    bob = await sign_in("bob")
-    await join(ada, team, bob, "member")
-    return bob
-
-
-@pytest.fixture
-async def guest(sign_in: SignIn, ada: AsyncClient, team: str) -> AsyncClient:
-    guest = await sign_in("guest")
-    await join(ada, team, guest, "guest")
-    return guest
+from tests.integration.conftest import join
 
 
 async def create(
@@ -231,6 +205,21 @@ async def test_move_targets(
     assert await names(ada, path, q="private") == ["Private plan"]
     [inside] = (await ada.get(f"/pages/{private}/move-targets", params={"q": "below"})).json()
     assert [item["title"] for item in inside["breadcrumbs"]] == ["Plans", "Plan B"]
+
+
+async def test_search_finds_only_what_the_person_can_see(
+    ada: AsyncClient, bob: AsyncClient, team: str, database: Database
+) -> None:
+    a = await create(ada, team, "Plans")
+    await create(ada, team, "Plan B", a)
+    await create(ada, team, "Notes")
+    private = await create(ada, team, "Private plan")
+    await make_private(database, private)
+
+    path = f"/workspaces/{team}/page-search"
+    assert set(await names(ada, path, q="plan")) == {"Plans", "Plan B", "Private plan"}
+    assert set(await names(bob, path, q="plan")) == {"Plans", "Plan B"}
+    assert len(await names(bob, path)) == 3
 
 
 async def test_moving_takes_everything_below_along(ada: AsyncClient, team: str) -> None:

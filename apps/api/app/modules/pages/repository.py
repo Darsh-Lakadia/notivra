@@ -14,6 +14,7 @@ from sqlalchemy import (
     or_,
     select,
     true,
+    union_all,
     update,
 )
 from sqlalchemy.dialects.postgresql import array
@@ -24,6 +25,7 @@ from sqlalchemy.orm import aliased, joinedload
 from app.core.authz import AccessLevel, PageRule, Role
 from app.core.ids import new_id
 from app.core.pagination import PageParams, fetch_page
+from app.modules.documents.models import DocumentReference
 from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit
 from app.modules.workspaces.models import WorkspaceMember
 
@@ -38,10 +40,49 @@ class PageRepository:
         self._session.add(item)
 
     async def get(self, page_id: uuid.UUID) -> Page | None:
-        return await self._session.get(Page, page_id, options=[joinedload(Page.creator)])
+        return await self._session.get(
+            Page, page_id, options=[joinedload(Page.creator), joinedload(Page.editor)]
+        )
 
     async def get_workspace_id(self, page_id: uuid.UUID) -> uuid.UUID | None:
         return await self._session.scalar(select(Page.workspace_id).where(Page.id == page_id))
+
+    async def lock_title(self, page_id: uuid.UUID) -> str | None:
+        return await self._session.scalar(
+            select(Page.title).where(Page.id == page_id).with_for_update(key_share=True)
+        )
+
+    async def record_edit(
+        self, page_id: uuid.UUID, title: str, edited_by: uuid.UUID | None, now: datetime
+    ) -> None:
+        """Nobody is known when the title only had to be brought up to date."""
+        changes: dict[str, Any] = {"title": title}
+        if edited_by is not None:
+            changes |= {"updated_by": edited_by, "updated_at": now}
+        await self._session.execute(update(Page).where(Page.id == page_id).values(changes))
+
+    async def shows_file(
+        self, file_id: uuid.UUID, uploaded_on: uuid.UUID | None, member: WorkspaceMember
+    ) -> bool:
+        """Whether the member can see a page with this file, or the one it was uploaded on."""
+        places = union_all(
+            select(DocumentReference.page_id).where(
+                DocumentReference.target_type == "file", DocumentReference.target_id == file_id
+            ),
+            select(Page.id).where(Page.icon_file_id == file_id),
+            select(Page.id).where(Page.cover_file_id == file_id),
+        )
+        return bool(
+            await self._session.scalar(
+                select(
+                    exists().where(
+                        Page.workspace_id == member.workspace_id,
+                        or_(Page.id == uploaded_on, Page.id.in_(places)),
+                        _is_readable(member),
+                    )
+                )
+            )
+        )
 
     async def list_summaries(self, page_ids: Collection[uuid.UUID]) -> Sequence[Page]:
         return (await self._session.scalars(select(Page).where(Page.id.in_(page_ids)))).all()
@@ -225,15 +266,20 @@ class PageRepository:
             descending=True,
         )
 
-    async def list_outside(
-        self, page: Page, member: WorkspaceMember, search: str | None, limit: int
+    async def search(
+        self,
+        member: WorkspaceMember,
+        search: str | None,
+        limit: int,
+        *,
+        outside_of: Page | None = None,
     ) -> Sequence[Page]:
-        """Pages that are not below this one, the latest changed first."""
+        """The latest changed first. `outside_of` leaves out a page and those below it."""
         result = await self._session.scalars(
             select(Page)
             .where(
-                Page.workspace_id == page.workspace_id,
-                ~_is_below(page.id),
+                Page.workspace_id == member.workspace_id,
+                ~_is_below(outside_of.id) if outside_of else true(),
                 _is_listed(),
                 _matches(search),
                 _is_readable(member),

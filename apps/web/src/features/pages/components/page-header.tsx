@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +22,13 @@ import { PageIcon } from "./page-icon";
 import { PageMenu } from "./page-menu";
 
 /** Where the page is, and what can be done with it. */
-export function PageHeader({ pageId }: { pageId: string }) {
+interface PageHeaderProps {
+  pageId: string;
+  /** Shown before the buttons. */
+  children?: ReactNode;
+}
+
+export function PageHeader({ pageId, children }: PageHeaderProps) {
   const page = usePage(pageId);
   const { isFavorite, toggleFavorite } = usePageActions(pageId);
 
@@ -30,6 +37,7 @@ export function PageHeader({ pageId }: { pageId: string }) {
       <Breadcrumbs page={page} ancestors={page.breadcrumbs} />
       {!page.deleted_at && (
         <div className="ml-auto flex shrink-0 items-center">
+          {children}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -59,7 +67,7 @@ function Breadcrumbs({ page, ancestors }: { page: PageSummary; ancestors: PageSu
   const crumb = (item: PageSummary) => (
     <li className="hidden min-w-0 items-center sm:flex">
       <Link href={pageHref(workspaceId, item.id)} className={crumbStyle}>
-        <PageIcon icon={item.icon} className="text-sm" />
+        <PageIcon icon={item.icon} fileId={item.icon_file_id} className="text-sm" />
         <span className="max-w-40 truncate">{titleOf(item)}</span>
       </Link>
       <Separator />
@@ -80,7 +88,7 @@ function Breadcrumbs({ page, ancestors }: { page: PageSummary; ancestors: PageSu
                 {rest.map((item) => (
                   <DropdownMenuItem key={item.id} asChild>
                     <Link href={pageHref(workspaceId, item.id)}>
-                      <PageIcon icon={item.icon} />
+                      <PageIcon icon={item.icon} fileId={item.icon_file_id} />
                       <span className="truncate">{titleOf(item)}</span>
                     </Link>
                   </DropdownMenuItem>
@@ -95,7 +103,7 @@ function Breadcrumbs({ page, ancestors }: { page: PageSummary; ancestors: PageSu
           aria-current="page"
           className="flex min-w-0 items-center gap-1 px-1.5 text-sm text-foreground"
         >
-          <PageIcon icon={page.icon} className="text-sm" />
+          <PageIcon icon={page.icon} fileId={page.icon_file_id} className="text-sm" />
           <span className="truncate">{titleOf(page)}</span>
         </li>
       </ol>

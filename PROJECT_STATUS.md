@@ -1,9 +1,9 @@
 # Project Status
 
-**Last updated:** 2026-12-20
-**Current phase:** Phase 5 COMPLETED, Phase 6 next
-**Current milestone:** M5.1 to M5.4 done. M4.5 waits for a host
-**Branch:** `feat/phase-5-pages`
+**Last updated:** 2026-12-31
+**Current phase:** Phase 6 IN PROGRESS
+**Current milestone:** M6.5 to M6.7 written, waiting for the test runs on Docker. M4.5 waits for a host
+**Branch:** `feat/phase-6-editor`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -17,13 +17,25 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 3 | Project foundation (+ Spike S1) | COMPLETED | Merged 2026-12-19. [Report](docs/reports/phase-3-report.pdf) |
 | 4 | Authentication, workspaces, authorization, staging | IN PROGRESS | M4.5 (staging) needs a hosting decision |
 | 5 | Page management | COMPLETED | [Report](docs/reports/phase-5-report.pdf) |
-| 6 | Editor, realtime documents, core files | NOT STARTED | |
+| 6 | Editor, realtime documents, core files | IN PROGRESS | Code complete. Integration and browser tests for M6.5–M6.7 not yet run |
 | 7 | Databases | NOT STARTED | |
 | 8 | Search and files completion | NOT STARTED | |
 | 9 | Collaboration | NOT STARTED | |
 | 10 | Export and import | NOT STARTED | |
 | 11 | Performance and security | NOT STARTED | |
 | 12 | Production deployment | NOT STARTED | |
+
+## Phase 6 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M6.1 Collaborative document core | COMPLETED | `/ws/events` moves to Phase 9 |
+| M6.2 Blocks and formatting | COMPLETED | |
+| M6.3 Editor interaction | COMPLETED | Undo limit with very long histories, see the roadmap |
+| M6.4 Autosave states, offline and recovery | COMPLETED | Reloading while offline needs the PWA (Phase 11) |
+| M6.5 Core files | IN REVIEW | Integration tests and the browser tests not yet run |
+| M6.6 Page history | IN REVIEW | Integration tests and the browser test not yet run |
+| M6.7 Long-document performance | IN REVIEW | Measurements at 2k, 5k and 20k blocks not yet run |
 
 ## Phase 5 milestones
 
@@ -32,14 +44,14 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | M5.1 Page hierarchy core | COMPLETED | |
 | M5.2 Sidebar tree | COMPLETED | Changes by other people appear after a refetch. Live updates come in Phase 9 |
 | M5.3 Trash, archive, duplicate | COMPLETED | |
-| M5.4 Favorites, recent pages, icons, breadcrumbs | COMPLETED | Image icons and covers come with M6.5 |
+| M5.4 Favorites, recent pages, icons, breadcrumbs | COMPLETED | Image icons and covers added in M6.5 |
 
 ## Phase 4 milestones
 
 | Milestone | Status | Open point |
 |---|---|---|
 | M4.1 Registration, verification, login | COMPLETED | |
-| M4.2 Password reset, profile, account, devices | COMPLETED | Avatar upload comes with file storage (M6.5) |
+| M4.2 Password reset, profile, account, devices | COMPLETED | Avatar upload added in M6.5 |
 | M4.3 Workspaces and membership | COMPLETED | |
 | M4.4 Authorization engine | COMPLETED | |
 | M4.5 Staging deployment | BLOCKED | Hosting decision |
@@ -57,7 +69,7 @@ Known security gaps are listed in the [security guide](docs/SECURITY_GUIDE.md#kn
 | M3.5 CI pipeline | COMPLETED | Passes on GitHub. Not tried: that a broken pull request fails the right job |
 | M3.6 Spike S1 | COMPLETED | Typing target relaxed by the owner ([report](docs/reports/spike-s1.md)) |
 
-Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-5).
+Differences from the plan are listed in the [roadmap](docs/ROADMAP.md#changes-made-during-phase-6).
 
 ## Features
 
@@ -97,5 +109,5 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 
 ## Next actions
 
-1. Start **Phase 6** (editor, realtime documents, files).
+1. Run the integration and browser tests of M6.5–M6.7 on the Compose stack, then the Phase 6 report, pull request and merge.
 2. Owner chooses a host for M4.5.

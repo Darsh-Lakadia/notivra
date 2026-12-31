@@ -10,6 +10,7 @@ const page = (id: string, parent_id: string | null = null, has_children = false)
   has_children,
   title: id,
   icon: null,
+  icon_file_id: null,
   access: "full_access",
 });
 

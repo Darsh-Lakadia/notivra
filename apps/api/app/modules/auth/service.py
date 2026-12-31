@@ -26,6 +26,7 @@ from app.modules.auth.exceptions import (
 from app.modules.auth.models import AuthToken, TokenPurpose
 from app.modules.auth.repository import TokenRepository
 from app.modules.sessions.service import SessionService
+from app.modules.users.avatars import enqueue_avatar_removal
 from app.modules.users.models import User
 from app.modules.users.service import UserService
 from app.modules.workspaces.service import WorkspaceService, create_personal_workspace
@@ -188,6 +189,7 @@ class AuthService:
         user = await self.confirm_password(actor, password, client)
         await self._workspaces.delete_for_account(user.id)
         await self._sessions.revoke_all(user.id)
+        enqueue_avatar_removal(self._jobs, self._session, user)
         await self._users.delete(user.id)
         self._audit.record("account.deleted", actor_id=user.id, client=client)
         self._jobs.enqueue(self._session, NOTICE_EMAIL_TASK, user.email, "account_deleted")

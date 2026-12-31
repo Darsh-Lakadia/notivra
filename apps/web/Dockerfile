@@ -6,6 +6,7 @@ FROM base AS deps
 RUN npm install --global pnpm@11.9.0
 WORKDIR /srv
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY apps/web/package.json apps/web/
 # The root "prepare" script installs git hooks, which an image has no use for.
 RUN --mount=type=cache,target=/pnpm/store \

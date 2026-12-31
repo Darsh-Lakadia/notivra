@@ -18,7 +18,8 @@ There are no limits in the app on how many notes, blocks or pages you create, or
 | Phase 3: Project foundation | COMPLETED |
 | Phase 4: Accounts, workspaces, staging | IN PROGRESS |
 | Phase 5: Pages | COMPLETED |
-| Phases 6–12 | NOT STARTED |
+| Phase 6: Editor, realtime documents, files | IN PROGRESS |
+| Phases 7–12 | NOT STARTED |
 
 The foundation is in place: the web app, API, background worker, local environment and CI pipeline. People can create an account, manage it and their devices, and share workspaces with roles and invitations. Pages can be nested, dragged, duplicated, archived, deleted and restored. The editor for their content comes next. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for detailed progress.
 
@@ -108,7 +109,7 @@ Then open http://localhost:3000. Details are in the [development guide](docs/DEV
 | Client state | Zustand (only where global state is needed) |
 | Editor | TipTap / ProseMirror |
 | Tables | TanStack Table |
-| Real-time | Yjs with `y-websocket` provider and `y-indexeddb` (offline) |
+| Real-time | Yjs over the y-websocket protocol, with `y-indexeddb` (offline) |
 | API client | Generated from OpenAPI (`@hey-api/openapi-ts`) |
 
 ### Backend

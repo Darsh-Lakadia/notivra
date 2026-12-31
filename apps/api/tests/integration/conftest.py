@@ -1,4 +1,4 @@
-"""Real PostgreSQL and Valkey in throwaway containers. Requires Docker."""
+"""Real PostgreSQL, Valkey and file storage in throwaway containers. Requires Docker."""
 
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
@@ -12,7 +12,7 @@ from redis.asyncio import Redis
 from sqlalchemy import delete
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.wait_strategies import LogMessageWaitStrategy
+from testcontainers.core.wait_strategies import HttpWaitStrategy, LogMessageWaitStrategy
 
 from app.core.client_info import ClientInfo
 from app.core.config import Environment, Settings, get_settings
@@ -20,19 +20,22 @@ from app.core.csrf import CSRF_HEADER, SESSION_COOKIE
 from app.core.db import Database
 from app.core.security import csrf_token
 from app.core.valkey import create_valkey
+from app.integrations.storage import Storage, connect_storage
 from app.main import create_app
 from app.modules.audit.models import AuditLog
+from app.modules.files.models import File
 from app.modules.sessions.service import SessionService
 from app.modules.users.models import User
 from app.modules.users.service import UserService
 from app.modules.workspaces.models import Workspace
 from app.modules.workspaces.service import create_personal_workspace
 from tests.client import running_client
-from tests.conftest import WEB_AND_EMAIL
+from tests.conftest import REQUIRED_SETTINGS
 
 # Keep in step with infra/compose/compose.dev.yaml.
 POSTGRES_IMAGE = "postgres:18-alpine"
 VALKEY_IMAGE = "valkey/valkey:9-alpine"
+STORAGE_IMAGE = "chrislusf/seaweedfs:4.58"
 
 
 @pytest.fixture(scope="session")
@@ -42,7 +45,15 @@ def settings() -> Iterator[Settings]:
         .with_exposed_ports(6379)
         .waiting_for(LogMessageWaitStrategy("Ready to accept connections"))
     )
-    with PostgresContainer(POSTGRES_IMAGE, driver="asyncpg") as postgres, valkey:
+    storage = (
+        DockerContainer(STORAGE_IMAGE)
+        .with_command("server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=64")
+        .with_env("AWS_ACCESS_KEY_ID", REQUIRED_SETTINGS["s3_access_key_id"])
+        .with_env("AWS_SECRET_ACCESS_KEY", REQUIRED_SETTINGS["s3_secret_access_key"])
+        .with_exposed_ports(8333)
+        .waiting_for(HttpWaitStrategy(8333, "/healthz"))
+    )
+    with PostgresContainer(POSTGRES_IMAGE, driver="asyncpg") as postgres, valkey, storage:
         yield Settings.model_validate(
             {
                 "environment": Environment.TEST,
@@ -50,7 +61,10 @@ def settings() -> Iterator[Settings]:
                 "valkey_url": (
                     f"redis://{valkey.get_container_host_ip()}:{valkey.get_exposed_port(6379)}/0"
                 ),
-                **WEB_AND_EMAIL,
+                **REQUIRED_SETTINGS,
+                "s3_endpoint_url": (
+                    f"http://{storage.get_container_host_ip()}:{storage.get_exposed_port(8333)}"
+                ),
             }
         )
 
@@ -62,7 +76,7 @@ def alembic_config(settings: Settings) -> Iterator[Config]:
         patch.setenv("ENVIRONMENT", settings.environment)
         patch.setenv("DATABASE_URL", str(settings.database_url))
         patch.setenv("VALKEY_URL", str(settings.valkey_url))
-        for name, value in WEB_AND_EMAIL.items():
+        for name, value in REQUIRED_SETTINGS.items():
             patch.setenv(name.upper(), value)
         get_settings.cache_clear()
         yield Config("alembic.ini")
@@ -77,6 +91,14 @@ async def database(settings: Settings, alembic_config: Config) -> AsyncIterator[
     database = Database(settings)
     yield database
     await database.dispose()
+
+
+@pytest.fixture(scope="session")
+async def storage(settings: Settings) -> AsyncIterator[Storage]:
+    """With the bucket set up."""
+    async with connect_storage(settings) as storage:
+        await storage.prepare(settings.web_origin)
+        yield storage
 
 
 class RecordingCelery:
@@ -100,7 +122,7 @@ async def valkey(settings: Settings) -> AsyncIterator[Redis]:
 async def clean_state(database: Database, valkey: Redis) -> None:
     await valkey.flushdb()
     async with database.sessions.begin() as session:
-        for model in (Workspace, User, AuditLog):
+        for model in (File, Workspace, User, AuditLog):
             await session.execute(delete(model))
 
 
@@ -178,3 +200,29 @@ async def join(owner: AsyncClient, workspace: str, person: AsyncClient, role: st
     assert invitation.status_code == 201, invitation.text
     accepted = await person.post(f"/invitations/{invitation.json()['id']}/accept")
     assert accepted.status_code == 200, accepted.text
+
+
+@pytest.fixture
+async def ada(sign_in: SignIn) -> AsyncClient:
+    return await sign_in("ada")
+
+
+@pytest.fixture
+async def team(ada: AsyncClient) -> str:
+    workspace: str = (await ada.post("/workspaces", json={"name": "Team"})).json()["id"]
+    return workspace
+
+
+@pytest.fixture
+async def bob(sign_in: SignIn, ada: AsyncClient, team: str) -> AsyncClient:
+    """A member of the team."""
+    bob = await sign_in("bob")
+    await join(ada, team, bob, "member")
+    return bob
+
+
+@pytest.fixture
+async def guest(sign_in: SignIn, ada: AsyncClient, team: str) -> AsyncClient:
+    guest = await sign_in("guest")
+    await join(ada, team, guest, "guest")
+    return guest

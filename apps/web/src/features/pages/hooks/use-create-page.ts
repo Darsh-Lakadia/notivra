@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useCallback } from "react";
 
 import { useWorkspace } from "@/features/workspaces";
 import { createPageMutation } from "@/lib/api/generated/@tanstack/react-query.gen";
@@ -11,7 +12,7 @@ import { placePage } from "../cache";
 import { useExpanded } from "../store";
 import { pageHref } from "../utils/page";
 
-/** Adds an empty page and opens it. */
+/** Adds an empty page and opens it. The function stays the same between renders. */
 export function useCreatePage() {
   const { id: workspaceId } = useWorkspace();
   const queryClient = useQueryClient();
@@ -27,11 +28,16 @@ export function useCreatePage() {
     onError: toastError,
   });
 
-  return {
-    isPending,
-    createPage: (parentId: string | null) =>
-      mutate({
-        body: { id: crypto.randomUUID(), workspace_id: workspaceId, parent_id: parentId },
-      }),
-  };
+  const createPage = useCallback(
+    /** `onCreated` runs while the current page is still open. */
+    (parentId: string | null, onCreated?: (pageId: string) => void) => {
+      const id = crypto.randomUUID();
+      mutate(
+        { body: { id, workspace_id: workspaceId, parent_id: parentId } },
+        { onSuccess: () => onCreated?.(id) },
+      );
+    },
+    [mutate, workspaceId],
+  );
+  return { isPending, createPage };
 }

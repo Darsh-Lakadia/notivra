@@ -35,7 +35,7 @@ export function RecentPages() {
               href={pageHref(workspaceId, page.id)}
               className="flex h-9 items-center gap-2 rounded-md px-2 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <PageIcon icon={page.icon} />
+              <PageIcon icon={page.icon} fileId={page.icon_file_id} />
               <span className="truncate text-sm font-medium">{titleOf(page)}</span>
               <span className="ml-auto shrink-0 text-[0.8125rem] text-muted-foreground">
                 {timeAgo(page.visited_at, dataUpdatedAt)}

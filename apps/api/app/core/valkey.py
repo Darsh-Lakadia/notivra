@@ -15,6 +15,13 @@ def create_valkey(settings: Settings) -> Redis:
     )
 
 
+def create_subscriber(settings: Settings) -> Redis:
+    """For listening to messages, which can be anything and may not come for hours."""
+    return Redis.from_url(
+        str(settings.valkey_url), socket_connect_timeout=2, health_check_interval=10
+    )
+
+
 def get_valkey(request: Request) -> Redis:
     valkey: Redis = request.app.state.valkey
     return valkey

@@ -24,6 +24,11 @@ Details: [spike-s1.md](../reports/spike-s1.md).
 - Criterion 4 was not met: typing at 5k and 20k blocks exceeded the original NFR-PERF-03, which the owner then relaxed. The cause is in the browser, so it doesn't affect this decision.
 - The gateway uses `pycrdt` with our own rooms instead of `pycrdt-websocket`, whose rooms broadcast before storing and never acknowledge.
 
+## Built in Phase 6 (2026-12-31)
+- Rooms authorize on joining and with every message. Edits are stored before they are acknowledged and passed to other gateways through Valkey.
+- Three messages are added to the y-websocket protocol: stored (ACK), access and ping. The browser uses its own small client for it.
+- A locked page, a page in the trash or a lost role makes the gateway send `can_view`, and the editor becomes read-only at once.
+
 ## Alternatives considered
 - **Hocuspocus as a Node sidecar.** The fallback if S1 fails. That would be an architecture change and needs owner approval.
 - **python-socketio.** Its extra protocol layer doesn't help, because Yjs has its own protocol.

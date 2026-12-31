@@ -6,9 +6,11 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    SmallInteger,
     Text,
     UniqueConstraint,
     Uuid,
+    false,
     func,
     text,
     true,
@@ -40,6 +42,9 @@ class Page(Base):
     __table_args__ = (
         CheckConstraint(f"char_length(title) <= {MAX_TITLE}", name="title"),
         CheckConstraint("path[cardinality(path)] = id", name="path"),
+        CheckConstraint("icon IS NULL OR icon_file_id IS NULL", name="icon"),
+        CheckConstraint("cover_preset IS NULL OR cover_file_id IS NULL", name="cover"),
+        CheckConstraint("cover_position BETWEEN 0 AND 100", name="cover_position"),
         CheckConstraint("(deleted_at IS NULL) = (trash_root_id IS NULL)", name="trash"),
         Index("ix_pages_children", "workspace_id", "parent_id", "position", "id"),
         Index("ix_pages_parent_id", "parent_id"),
@@ -61,6 +66,16 @@ class Page(Base):
             "archived_at",
             postgresql_where=text("archived_at IS NOT NULL"),
         ),
+        Index(
+            "ix_pages_icon_file_id",
+            "icon_file_id",
+            postgresql_where=text("icon_file_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_pages_cover_file_id",
+            "cover_file_id",
+            postgresql_where=text("cover_file_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
@@ -72,20 +87,39 @@ class Page(Base):
     # Among the pages with the same parent. See app/core/ordering.py.
     position: Mapped[str] = mapped_column(_POSITION)
     title: Mapped[str] = mapped_column(server_default="")
+    # Either an emoji or an uploaded image.
     icon: Mapped[str | None]
+    icon_file_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("files.id", ondelete="SET NULL")
+    )
+    # Either one of the app's own covers, by its name, or an uploaded image.
+    cover_preset: Mapped[str | None]
+    cover_file_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("files.id", ondelete="SET NULL")
+    )
+    # Which part of a tall image shows, in percent from its top.
+    cover_position: Mapped[int] = mapped_column(SmallInteger, server_default="50")
+    full_width: Mapped[bool] = mapped_column(server_default=false())
+    # Nobody can change the title or the content until somebody unlocks the page.
+    is_locked: Mapped[bool] = mapped_column(server_default=false())
     # False: only the people this page is shared with have access, whatever applies above it.
     inherit_permissions: Mapped[bool] = mapped_column(server_default=true())
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # The title, the icon and the content count, but not the place of the page.
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     archived_at: Mapped[datetime | None]
     deleted_at: Mapped[datetime | None]
     # The page that was deleted. All pages below it went to the trash with it.
     trash_root_id: Mapped[uuid.UUID | None]
 
-    creator: Mapped[User | None] = relationship(lazy="raise")
+    creator: Mapped[User | None] = relationship(lazy="raise", foreign_keys=created_by)
+    editor: Mapped[User | None] = relationship(lazy="raise", foreign_keys=updated_by)
 
 
 class PagePermission(Base):
