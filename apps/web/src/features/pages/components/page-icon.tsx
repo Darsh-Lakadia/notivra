@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import { FileText, Table2 } from "lucide-react";
 
 import { fileUrl } from "@/features/files";
 import { cn } from "@/lib/utils";
@@ -7,11 +7,14 @@ interface PageIconProps {
   icon: string | null;
   /** An uploaded image, used instead of an emoji. */
   fileId?: string | null;
+  /** Without an icon, a database looks like a table. */
+  kind?: "page" | "database" | "row";
   className?: string;
 }
 
 /** The chosen emoji or image, or a sheet of paper. */
-export function PageIcon({ icon, fileId, className }: PageIconProps) {
+export function PageIcon({ icon, fileId, kind, className }: PageIconProps) {
+  const Fallback = kind === "database" ? Table2 : FileText;
   return (
     <span
       aria-hidden
@@ -22,7 +25,7 @@ export function PageIcon({ icon, fileId, className }: PageIconProps) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={fileUrl(fileId)} alt="" className="size-[1.1em] rounded-[0.15em] object-cover" />
       ) : (
-        (icon ?? <FileText className="size-[1.1em] text-muted-foreground" />)
+        (icon ?? <Fallback className="size-[1.1em] text-muted-foreground" />)
       )}
     </span>
   );

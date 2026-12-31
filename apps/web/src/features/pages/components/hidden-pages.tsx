@@ -167,7 +167,7 @@ function HiddenPageRow({ kind, page, now, onNavigate }: HiddenPageRowProps) {
         className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={onNavigate}
       >
-        <PageIcon icon={page.icon} fileId={page.icon_file_id} />
+        <PageIcon icon={page.icon} fileId={page.icon_file_id} kind={page.kind} />
         <span className="min-w-0">
           <span className="block truncate">{title}</span>
           <span className="block text-xs text-muted-foreground">

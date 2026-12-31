@@ -12,6 +12,12 @@ import { placePage } from "../cache";
 import { useExpanded } from "../store";
 import { pageHref } from "../utils/page";
 
+interface CreateOptions {
+  kind?: "page" | "database";
+  /** False for a database that appears inside the current page. */
+  open?: boolean;
+}
+
 /** Adds an empty page and opens it. The function stays the same between renders. */
 export function useCreatePage() {
   const { id: workspaceId } = useWorkspace();
@@ -23,21 +29,29 @@ export function useCreatePage() {
     onSuccess: (page) => {
       placePage(queryClient, workspaceId, page, { parentId: page.parent_id, afterId: undefined });
       if (page.parent_id) expand([page.parent_id]);
-      router.push(pageHref(workspaceId, page.id));
     },
     onError: toastError,
   });
 
   const createPage = useCallback(
     /** `onCreated` runs while the current page is still open. */
-    (parentId: string | null, onCreated?: (pageId: string) => void) => {
+    (
+      parentId: string | null,
+      onCreated?: (pageId: string) => void,
+      { kind = "page", open = true }: CreateOptions = {},
+    ) => {
       const id = crypto.randomUUID();
       mutate(
-        { body: { id, workspace_id: workspaceId, parent_id: parentId } },
-        { onSuccess: () => onCreated?.(id) },
+        { body: { id, workspace_id: workspaceId, parent_id: parentId, kind } },
+        {
+          onSuccess: () => {
+            onCreated?.(id);
+            if (open) router.push(pageHref(workspaceId, id));
+          },
+        },
       );
     },
-    [mutate, workspaceId],
+    [mutate, workspaceId, router],
   );
   return { isPending, createPage };
 }

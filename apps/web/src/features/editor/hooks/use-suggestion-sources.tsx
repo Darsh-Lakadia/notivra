@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
-import { File, FilePlus2, FileSymlink } from "lucide-react";
+import { File, FilePlus2, FileSymlink, Table2 } from "lucide-react";
 import { useMemo } from "react";
 
 import { PersonAvatar } from "@/components/shared/person-avatar";
@@ -53,7 +53,7 @@ export function useSuggestionSources(pageId: string) {
           group: "Pages",
           label: titleOf(page),
           hint: page.breadcrumbs.map(titleOf).join(" / "),
-          icon: <PageIcon icon={page.icon} fileId={page.icon_file_id} />,
+          icon: <PageIcon icon={page.icon} fileId={page.icon_file_id} kind={page.kind} />,
           run: (editor) => run(editor, page.id),
         }));
     };
@@ -94,6 +94,19 @@ export function useSuggestionSources(pageId: string) {
         run: (editor) =>
           createPage(pageId, (id) =>
             editor.commands.insertContent({ type: "pageLink", attrs: { id } }),
+          ),
+      },
+      {
+        id: "database",
+        group: "Pages",
+        label: "Database",
+        hint: "Table, board, calendar",
+        icon: <Table2 />,
+        run: (editor) =>
+          createPage(
+            pageId,
+            (id) => editor.commands.insertContent({ type: "databaseView", attrs: { id } }),
+            { kind: "database", open: false },
           ),
       },
       {

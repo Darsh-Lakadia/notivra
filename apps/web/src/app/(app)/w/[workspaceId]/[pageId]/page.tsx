@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/features/auth/server";
+import { DatabasePage, RowPanel } from "@/features/databases";
 import {
   DocumentContent,
   DocumentNotice,
@@ -47,7 +48,14 @@ export default async function PagePage({ params }: PageProps<"/w/[workspaceId]/[
         <DocumentNotice />
         <main className="flex-1 overflow-y-auto">
           <PageView pageId={pageId} title={<DocumentTitle pageId={pageId} />}>
-            <DocumentContent pageId={pageId} />
+            {page.kind === "database" ? (
+              <DatabasePage pageId={pageId} />
+            ) : (
+              <>
+                {page.kind === "row" && <RowPanel pageId={pageId} />}
+                <DocumentContent pageId={pageId} />
+              </>
+            )}
           </PageView>
         </main>
       </DocumentSession>

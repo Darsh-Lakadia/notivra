@@ -5,6 +5,7 @@ import { common, createLowlight } from "lowlight";
 
 import { CalloutView } from "../components/callout-view";
 import { CodeBlockView } from "../components/code-block-view";
+import { DatabaseBlockView } from "../components/database-block-view";
 import { PageLinkView, PageMentionView } from "../components/page-link-view";
 
 declare module "@tiptap/core" {
@@ -73,6 +74,30 @@ export const PageLink = Node.create({
   renderHTML: ({ HTMLAttributes }) => ["div", HTMLAttributes],
   renderMarkdown: pageMarkdown,
   addNodeView: () => ReactNodeViewRenderer(PageLinkView),
+});
+
+/** A database inside the page. The database is a page of its own, below this one. */
+export const DatabaseBlock = Node.create({
+  name: "databaseView",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({
+    id: {
+      default: null,
+      parseHTML: (element: HTMLElement) => element.dataset.database ?? null,
+      renderHTML: ({ id }: Record<string, unknown>) => ({ "data-database": id as string }),
+    },
+  }),
+  parseHTML: () => [{ tag: "div[data-database]" }],
+  renderHTML: ({ HTMLAttributes }) => ["div", HTMLAttributes],
+  renderMarkdown: (node) =>
+    `[Database](${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "")}${String(node.attrs?.id)})`,
+  // Its filters, cells and menus get their own clicks and keys.
+  addNodeView: () =>
+    ReactNodeViewRenderer(DatabaseBlockView, {
+      stopEvent: ({ event }) => !event.type.startsWith("drag"),
+    }),
 });
 
 /** The same inside a sentence. */

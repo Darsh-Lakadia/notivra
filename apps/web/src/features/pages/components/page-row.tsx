@@ -113,7 +113,7 @@ export function PageRow({
         )}
         {...(onNavigate && { onClick: onNavigate })}
       >
-        <PageIcon icon={page.icon} fileId={page.icon_file_id} />
+        <PageIcon icon={page.icon} fileId={page.icon_file_id} kind={page.kind} />
         <span className="truncate">{title}</span>
       </Link>
       <span className="flex w-0 shrink-0 overflow-hidden group-hover/row:w-auto group-has-[[aria-expanded=true]]/row:w-auto focus-within:w-auto pointer-coarse:w-auto">
@@ -154,7 +154,7 @@ export function PageRow({
 export function DraggedPage({ page }: { page: PageNode }) {
   return (
     <div className="flex h-7.5 w-fit max-w-60 items-center gap-1.5 rounded-md bg-popover px-2 text-sm font-medium shadow-md ring-1 ring-foreground/10">
-      <PageIcon icon={page.icon} fileId={page.icon_file_id} />
+      <PageIcon icon={page.icon} fileId={page.icon_file_id} kind={page.kind} />
       <span className="truncate">{titleOf(page)}</span>
     </div>
   );

@@ -21,6 +21,7 @@ describe("the schema", () => {
         "bulletList",
         "callout",
         "codeBlock",
+        "databaseView",
         "details",
         "detailsContent",
         "detailsSummary",
@@ -64,6 +65,7 @@ describe("the schema", () => {
     expect(schema.nodes.mention!.spec.attrs).toHaveProperty("id");
     expect(schema.nodes.pageMention!.spec.attrs).toHaveProperty("id");
     expect(schema.nodes.pageLink!.spec.attrs).toHaveProperty("id");
+    expect(schema.nodes.databaseView!.spec.attrs).toHaveProperty("id");
     for (const name of ["image", "video", "file"]) {
       expect(schema.nodes[name]!.spec.attrs).toHaveProperty("fileId");
     }

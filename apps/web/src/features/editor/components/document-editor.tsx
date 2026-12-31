@@ -110,7 +110,9 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
 function findLinkedPages({ doc }: EditorState): string[] {
   const ids: string[] = [];
   doc.descendants((node) => {
-    if (node.type.name === "pageLink") ids.push(node.attrs.id as string);
+    if (node.type.name === "pageLink" || node.type.name === "databaseView") {
+      ids.push(node.attrs.id as string);
+    }
     return !node.isTextblock;
   });
   return ids;
