@@ -127,6 +127,8 @@ test("a row opens as a page with its properties", async ({ page, request }) => {
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Tags: change" })).toContainText("Fiction");
-  // Rows are not listed in the sidebar.
-  await expect(page.getByRole("navigation").getByText("A good book")).toHaveCount(0);
+  // Rows are not listed in the sidebar, only their database is.
+  const tree = page.getByRole("tree", { name: "Pages" });
+  await expect(tree.getByText("Reading list")).toBeVisible();
+  await expect(tree.getByText("A good book")).toHaveCount(0);
 });

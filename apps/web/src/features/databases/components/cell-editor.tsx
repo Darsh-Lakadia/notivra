@@ -139,18 +139,19 @@ function OptionEditor({ databaseId, property, row, onChange }: CellEditorProps) 
   const create = () => {
     const name = query.trim();
     if (!name) return;
-    changeProperty.mutate(
-      {
+    // Not the callbacks of mutate(): they are skipped when the cell renders again in between,
+    // which a new option makes it do.
+    changeProperty
+      .mutateAsync({
         id: property.id,
         options: [...property.options, { name, color: nextColor(property.options) }],
-      },
-      {
-        onSuccess: (changed) => {
-          const option = changed.options.find((item) => item.name === name);
-          if (option) choose(option.id);
-        },
-      },
-    );
+      })
+      .then((changed) => {
+        const option = changed.options.find((item) => item.name === name);
+        if (option) choose(option.id);
+      })
+      // The mutation shows what went wrong.
+      .catch(() => undefined);
   };
 
   return (
