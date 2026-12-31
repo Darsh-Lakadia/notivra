@@ -29,6 +29,8 @@ from app.modules.search.text import blocks_of
 COMPACT_ROWS = 500
 COMPACT_BYTES = 1024 * 1024
 DERIVE_TASK = "documents.derive"
+# Run by the pages module, which knows who may open the page.
+MENTIONS_TASK = "pages.notify_mentions"
 # While somebody keeps writing, one automatic revision per this time.
 REVISION_INTERVAL = timedelta(minutes=10)
 
@@ -63,17 +65,20 @@ class DocumentService:
         """Copy the content of pages (keys) to new pages (values)."""
         await self._documents.copy(pages)
 
-    async def derive(self, page_id: uuid.UUID, *, compact: bool = False) -> None:
-        """Bring everything up to date that is calculated from the content."""
+    async def derive(self, page_id: uuid.UUID, *, compact: bool = False) -> set[uuid.UUID]:
+        """Bring everything up to date that is calculated from the content. Returns the people
+        that the content mentions now and did not before."""
         # First, so that two runs cannot overwrite each other's result with an older one.
         document = await self._documents.lock(page_id)
         stored = await self._documents.load(page_id)
         if document is None or stored is None:
-            return
+            return set()
         content = load_document(stored.state, stored.updates)
         document.snapshot = to_prosemirror(content)
         document.snapshot_at = datetime.now(UTC)
-        await self._documents.set_references(page_id, find_references(document.snapshot))
+        references = find_references(document.snapshot)
+        mentioned_before = await self._documents.list_references(page_id, "user")
+        await self._documents.set_references(page_id, references)
         await SearchIndex(self._session).index(page_id, blocks_of(document.snapshot))
         await self._keep_revision(page_id, content)
         size = sum(map(len, stored.updates))
@@ -81,6 +86,7 @@ class DocumentService:
             document.state = content.get_update()
             # Only those that were read: more may have arrived since.
             await self._documents.delete_updates(stored.update_ids)
+        return {target for kind, target in references if kind == "user"} - mentioned_before
 
     async def read(self, page_id: uuid.UUID) -> dict[str, Any] | None:
         """The content as it is now, as ProseMirror JSON. None when nobody has opened the page."""

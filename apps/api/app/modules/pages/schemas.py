@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.core.authz import AccessLevel
+from app.core.pagination import PageParams
 from app.modules.documents.models import MAX_REVISION_NAME
 from app.modules.pages.models import MAX_TITLE
 from app.modules.users.schemas import UserSummary
@@ -252,3 +253,84 @@ class SharedPage(BaseModel):
     breadcrumbs: list[PageSummary]
     # Pages the content links to that the link shows too. Other links show no title.
     linked_pages: list[PageSummary]
+
+
+# --- Comments ---
+
+ThreadStatus = Literal["open", "resolved"]
+
+
+class CommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    # None when the account is gone.
+    author: UserSummary | None
+    # ProseMirror JSON: paragraphs of text with marks, mentions of people and pages.
+    body: dict[str, Any]
+    created_at: datetime
+    edited_at: datetime | None
+    deleted_at: datetime | None
+
+
+class ThreadResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    page_id: uuid.UUID
+    is_inline: bool
+    # The text an inline thread was started on.
+    quote: str | None
+    status: ThreadStatus
+    created_by: uuid.UUID | None
+    created_at: datetime
+    resolved_by: uuid.UUID | None
+    resolved_at: datetime | None
+    comments: list[CommentResponse]
+
+
+class StartThreadRequest(BaseModel):
+    # Chosen by the browser, which puts it in the document's comment mark.
+    id: uuid.UUID
+    is_inline: bool = False
+    quote: str | None = Field(default=None, max_length=2000)
+    body: dict[str, Any]
+
+
+class CommentRequest(BaseModel):
+    body: dict[str, Any]
+
+
+class ThreadParams(BaseModel):
+    status: ThreadStatus | None = None
+
+
+# --- Notifications ---
+
+NotificationType = Literal[
+    "mention", "comment_reply", "invite", "share", "export_ready", "import_done"
+]
+
+
+class NotificationResponse(BaseModel):
+    id: uuid.UUID
+    type: NotificationType
+    created_at: datetime
+    read_at: datetime | None
+    # Who did it. None for the system, or when the account is gone.
+    actor: UserSummary | None
+    page: PageSummary | None
+    thread_id: uuid.UUID | None
+    comment_id: uuid.UUID | None
+    # The start of the comment, for mentions in comments and replies.
+    excerpt: str | None
+    # For `share`: the access that was given.
+    access_level: AccessLevel | None
+
+
+class NotificationParams(PageParams):
+    unread: bool = False
+
+
+class UnreadCount(BaseModel):
+    count: int

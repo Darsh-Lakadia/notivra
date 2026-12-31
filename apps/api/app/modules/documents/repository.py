@@ -86,6 +86,14 @@ class DocumentRepository:
             .execution_options(synchronize_session=False)
         )
 
+    async def list_references(self, page_id: uuid.UUID, target_type: str) -> set[uuid.UUID]:
+        rows = await self._session.scalars(
+            select(DocumentReference.target_id).where(
+                DocumentReference.page_id == page_id, DocumentReference.target_type == target_type
+            )
+        )
+        return set(rows)
+
     async def set_references(self, page_id: uuid.UUID, references: Iterable[Reference]) -> None:
         await self._session.execute(
             delete(DocumentReference).where(DocumentReference.page_id == page_id)

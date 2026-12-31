@@ -18,6 +18,7 @@ from app.integrations.storage import Storage
 from app.modules.audit.service import AuditService
 from app.modules.documents.service import DocumentService
 from app.modules.files.service import FileService
+from app.modules.notifications.service import NotificationService
 from app.modules.pages.models import Page, PagePermission, ShareLink
 from app.modules.pages.repository import PageRepository
 from app.modules.pages.service import PageAccess
@@ -75,6 +76,7 @@ class PageSharing:
         self._audit = audit
         self._realtime = realtime
         self._limiter = limiter
+        self._notifications = NotificationService(session, realtime)
 
     # --- People ---
 
@@ -141,7 +143,17 @@ class PageSharing:
                     "Guests can edit at most. Make them a member to give them full access.",
                     code="guest_full_access",
                 )
+        is_new = user_id is not None and not await self._pages.has_permission(page.id, user_id)
         await self._pages.grant(page, user_id, access)
+        if is_new and user_id is not None:
+            self._notifications.notify(
+                [user_id],
+                type="share",
+                workspace_id=page.workspace_id,
+                page_id=page.id,
+                actor_id=actor.user_id,
+                payload={"access_level": access.value},
+            )
         self._realtime.access_changed(self._session, page_id=page.id)
         self._record("page.shared", actor, page, client, user_id=user_id, access=access)
 

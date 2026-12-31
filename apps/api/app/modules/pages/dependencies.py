@@ -5,8 +5,10 @@ from fastapi import Depends, Request
 from app.core.db import SessionDep
 from app.core.rate_limit import LimiterDep
 from app.modules.audit.dependencies import AuditDep
+from app.modules.pages.comments import PageComments
 from app.modules.pages.databases import PageDatabases
 from app.modules.pages.files import PageFiles
+from app.modules.pages.inbox import PageInbox
 from app.modules.pages.revisions import PageRevisions
 from app.modules.pages.service import PageService
 from app.modules.pages.sharing import PageSharing
@@ -58,3 +60,17 @@ def get_page_sharing(
 
 
 PageSharingDep = Annotated[PageSharing, Depends(get_page_sharing)]
+
+
+def get_page_comments(request: Request, session: SessionDep) -> PageComments:
+    return PageComments(session, realtime=request.app.state.realtime)
+
+
+PageCommentsDep = Annotated[PageComments, Depends(get_page_comments)]
+
+
+def get_page_inbox(request: Request, session: SessionDep) -> PageInbox:
+    return PageInbox(session, realtime=request.app.state.realtime)
+
+
+PageInboxDep = Annotated[PageInbox, Depends(get_page_inbox)]

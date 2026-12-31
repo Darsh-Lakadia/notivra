@@ -104,8 +104,9 @@ layers = [
   "(schemas)", "(models)",
 ]
 containers = [
-  "app.modules.audit", "app.modules.auth", "app.modules.databases", "app.modules.documents",
-  "app.modules.files", "app.modules.health", "app.modules.pages", "app.modules.search",
+  "app.modules.audit", "app.modules.auth", "app.modules.comments", "app.modules.databases",
+  "app.modules.documents", "app.modules.files", "app.modules.health",
+  "app.modules.notifications", "app.modules.pages", "app.modules.search",
   "app.modules.sessions", "app.modules.users",
   "app.modules.workspaces",
 ]

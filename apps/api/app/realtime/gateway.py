@@ -31,7 +31,11 @@ from app.core.realtime import (
     RELOAD,
     SENDER_LENGTH,
     AccessChange,
+    Event,
+    EventType,
+    Realtime,
     document_channel,
+    workspace_events_channel,
 )
 from app.modules.documents.service import DERIVE_TASK, DocumentService
 from app.modules.pages.documents import DocumentGrant, PageDocuments, PageEdit
@@ -78,6 +82,8 @@ class Gateway:
         self._unannounced: set[Room] = set()
         self._checks = asyncio.Semaphore(MAX_PARALLEL_CHECKS)
         self._tasks: set[asyncio.Task[None]] = set()
+        # For workspace events, such as new titles.
+        self._events = Realtime(valkey)
 
     @asynccontextmanager
     async def running(self) -> AsyncIterator[None]:
@@ -340,9 +346,18 @@ class Gateway:
         except _DATABASE_ERRORS:
             logger.warning("record_edits_failed", exc_info=True)
             return
+        renamed = {
+            room.workspace_id for room, edit in due.items() if edit.title != room.stored_title
+        }
         for room, edit in due.items():
             room.stored_title = edit.title
             room.recorded_at = now
+        # The sidebars show the new titles.
+        for workspace_id in renamed:
+            await self._events.publish_now(
+                workspace_events_channel(workspace_id),
+                Event(type=EventType.PAGES, workspace_id=workspace_id),
+            )
 
     async def _derive(self, room: Room) -> None:
         if await self._jobs.send(DERIVE_TASK, str(room.page_id), queue=QueueName.REALTIME):

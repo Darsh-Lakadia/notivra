@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.core.authz import AccessLevel
 from app.core.client_info import ClientInfoDep
 from app.core.pagination import CursorPage, PageParams
+from app.modules.comments.models import CommentThread
 from app.modules.databases.schemas import (
     CreatePropertyRequest,
     CreateRowRequest,
@@ -36,15 +37,19 @@ from app.modules.files.schemas import (
 )
 from app.modules.files.service import DOWNLOAD_SECONDS
 from app.modules.pages.dependencies import (
+    PageCommentsDep,
     PageDatabasesDep,
     PageFilesDep,
+    PageInboxDep,
     PageRevisionsDep,
     PageServiceDep,
     PageSharingDep,
 )
+from app.modules.pages.inbox import InboxItem
 from app.modules.pages.models import Page
 from app.modules.pages.repository import SearchFilter
 from app.modules.pages.schemas import (
+    CommentRequest,
     CreatePageRequest,
     CreateShareLinkRequest,
     DuplicatePageRequest,
@@ -54,6 +59,8 @@ from app.modules.pages.schemas import (
     MoveFavoriteRequest,
     MovePageRequest,
     NewShareLink,
+    NotificationParams,
+    NotificationResponse,
     PageContent,
     PageCover,
     PageNode,
@@ -70,6 +77,10 @@ from app.modules.pages.schemas import (
     SharedPageInfo,
     ShareLinkResponse,
     SharingResponse,
+    StartThreadRequest,
+    ThreadParams,
+    ThreadResponse,
+    UnreadCount,
     UpdatePageRequest,
 )
 from app.modules.pages.service import TreeItem
@@ -89,6 +100,8 @@ databases_router = APIRouter(prefix="/databases", tags=["databases"])
 properties_router = APIRouter(prefix="/properties", tags=["databases"])
 views_router = APIRouter(prefix="/views", tags=["databases"])
 rows_router = APIRouter(prefix="/rows", tags=["databases"])
+threads_router = APIRouter(prefix="/comment-threads", tags=["comments"])
+comments_router = APIRouter(prefix="/comments", tags=["comments"])
 
 
 class ChildrenParams(PageParams):
@@ -791,4 +804,157 @@ async def get_shared_file(
     url = await sharing.sign_file(token, file_id, client)
     return RedirectResponse(
         url, HTTPStatus.FOUND, {"Cache-Control": f"private, max-age={DOWNLOAD_SECONDS // 2}"}
+    )
+
+
+# --- Comments ---
+
+
+@router.get("/{page_id}/comments", operation_id="listThreads", tags=["comments"])
+async def list_threads(
+    page_id: uuid.UUID,
+    actor: ActorDep,
+    comments: PageCommentsDep,
+    params: Annotated[ThreadParams, Query()],
+) -> list[ThreadResponse]:
+    """The page's threads, the oldest first, each with its comments. At most 500."""
+    return [_thread(thread) for thread in await comments.list(actor, page_id, params.status)]
+
+
+@router.post(
+    "/{page_id}/comments",
+    operation_id="startThread",
+    status_code=HTTPStatus.CREATED,
+    tags=["comments"],
+)
+async def start_thread(
+    page_id: uuid.UUID, body: StartThreadRequest, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    """A thread with its first comment, on the page or, `is_inline`, on a part of its text.
+    People who are mentioned and can open the page get a notification."""
+    thread = await comments.start(
+        actor,
+        page_id,
+        thread_id=body.id,
+        is_inline=body.is_inline,
+        quote=body.quote,
+        body=body.body,
+    )
+    return _thread(thread)
+
+
+@threads_router.post("/{thread_id}/comments", operation_id="replyToThread")
+async def reply_to_thread(
+    thread_id: uuid.UUID, body: CommentRequest, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    """Opens a resolved thread again. The others in the thread get a notification."""
+    return _thread(await comments.reply(actor, thread_id, body.body))
+
+
+@threads_router.post("/{thread_id}/resolve", operation_id="resolveThread")
+async def resolve_thread(
+    thread_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    return _thread(await comments.set_status(actor, thread_id, resolved=True))
+
+
+@threads_router.post("/{thread_id}/reopen", operation_id="reopenThread")
+async def reopen_thread(
+    thread_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    return _thread(await comments.set_status(actor, thread_id, resolved=False))
+
+
+@threads_router.delete(
+    "/{thread_id}", operation_id="deleteThread", status_code=HTTPStatus.NO_CONTENT
+)
+async def delete_thread(thread_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep) -> None:
+    """By who started it, or by people with full access."""
+    await comments.delete_thread(actor, thread_id)
+
+
+@comments_router.patch("/{comment_id}", operation_id="editComment")
+async def edit_comment(
+    comment_id: uuid.UUID, body: CommentRequest, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    """Only by who wrote it. People mentioned for the first time get a notification."""
+    return _thread(await comments.edit(actor, comment_id, body.body))
+
+
+@comments_router.delete("/{comment_id}", operation_id="deleteComment")
+async def delete_comment(
+    comment_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse | None:
+    """By who wrote it, or by people with full access. Null when the thread had no other
+    comments: it is deleted with it."""
+    thread = await comments.delete(actor, comment_id)
+    return _thread(thread) if thread else None
+
+
+def _thread(thread: CommentThread) -> ThreadResponse:
+    return ThreadResponse.model_validate(thread)
+
+
+# --- Notifications ---
+
+
+@lists_router.get("/notifications", operation_id="listNotifications", tags=["notifications"])
+async def list_notifications(
+    workspace_id: uuid.UUID,
+    actor: ActorDep,
+    inbox: PageInboxDep,
+    params: Annotated[NotificationParams, Query()],
+) -> CursorPage[NotificationResponse]:
+    """The user's notifications in the workspace, the newest first. `unread=true` for the
+    unread ones only. Those about pages the user cannot open any more are left out."""
+    items, cursor = await inbox.list(actor, workspace_id, params, unread_only=params.unread)
+    return CursorPage(data=[_notification(item) for item in items], next_cursor=cursor)
+
+
+@lists_router.get(
+    "/notifications/unread-count", operation_id="countUnreadNotifications", tags=["notifications"]
+)
+async def count_unread_notifications(
+    workspace_id: uuid.UUID, actor: ActorDep, inbox: PageInboxDep
+) -> UnreadCount:
+    return UnreadCount(count=await inbox.count_unread(actor, workspace_id))
+
+
+@lists_router.post(
+    "/notifications/read",
+    operation_id="markAllNotificationsRead",
+    status_code=HTTPStatus.NO_CONTENT,
+    tags=["notifications"],
+)
+async def mark_all_notifications_read(
+    workspace_id: uuid.UUID, actor: ActorDep, inbox: PageInboxDep
+) -> None:
+    await inbox.mark_read(actor, workspace_id, None)
+
+
+@lists_router.post(
+    "/notifications/{notification_id}/read",
+    operation_id="markNotificationRead",
+    status_code=HTTPStatus.NO_CONTENT,
+    tags=["notifications"],
+)
+async def mark_notification_read(
+    workspace_id: uuid.UUID, notification_id: uuid.UUID, actor: ActorDep, inbox: PageInboxDep
+) -> None:
+    await inbox.mark_read(actor, workspace_id, notification_id)
+
+
+def _notification(item: InboxItem) -> NotificationResponse:
+    notification, payload = item.notification, item.notification.payload
+    return NotificationResponse(
+        id=notification.id,
+        type=notification.type,
+        created_at=notification.created_at,
+        read_at=notification.read_at,
+        actor=UserSummary.model_validate(notification.actor) if notification.actor else None,
+        page=PageSummary.model_validate(item.page) if item.page else None,
+        thread_id=payload.get("thread_id"),
+        comment_id=payload.get("comment_id"),
+        excerpt=payload.get("excerpt"),
+        access_level=payload.get("access_level"),
     )

@@ -419,6 +419,15 @@ class PageRepository:
         )
         return result.all()
 
+    async def has_permission(self, page_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+        return bool(
+            await self._session.scalar(
+                select(PagePermission.id).where(
+                    PagePermission.page_id == page_id, PagePermission.user_id == user_id
+                )
+            )
+        )
+
     async def get_permission(self, permission_id: uuid.UUID) -> PagePermission | None:
         return await self._session.get(PagePermission, permission_id)
 

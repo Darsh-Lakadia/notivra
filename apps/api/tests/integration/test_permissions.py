@@ -45,6 +45,10 @@ R = "/revisions/{revision}"
 D = "/databases/{database}"
 FILE = {"name": "a.png", "size_bytes": 1}
 NEW_ID = "01a28dd5-c262-7634-b59b-7adf84468eb0"
+COMMENT = {
+    "type": "doc",
+    "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Hi"}]}],
+}
 
 MATRIX = [
     Rule("GET", W, EVERYONE),
@@ -96,6 +100,19 @@ MATRIX = [
     Rule("POST", f"{F}/complete", ("owner",), {}, page=True),
     Rule("GET", f"{P}/backlinks", MEMBERS, page=True),
     Rule("GET", f"{P}/sharing", MEMBERS, page=True),
+    Rule("GET", f"{P}/comments", MEMBERS, page=True),
+    Rule("POST", f"{P}/comments", MEMBERS, {"id": "{new}", "body": COMMENT}, page=True),
+    Rule("POST", "/comment-threads/{thread}/comments", MEMBERS, {"body": COMMENT}, page=True),
+    Rule("POST", "/comment-threads/{thread}/resolve", MEMBERS, page=True),
+    Rule("POST", "/comment-threads/{thread}/reopen", MEMBERS, page=True),
+    # Who started it, or people with full access.
+    Rule("DELETE", "/comment-threads/{thread}", MANAGERS, page=True),
+    Rule("PATCH", "/comments/{comment}", ("owner",), {"body": COMMENT}, page=True),
+    Rule("DELETE", "/comments/{comment}", MANAGERS, page=True),
+    Rule("GET", f"{W}/notifications", EVERYONE),
+    Rule("GET", f"{W}/notifications/unread-count", EVERYONE),
+    Rule("POST", f"{W}/notifications/read", EVERYONE),
+    Rule("POST", f"{W}/notifications/{{notification}}/read", EVERYONE),
     Rule(
         "PUT",
         f"{P}/permissions",
@@ -252,7 +269,14 @@ async def test_matrix(sign_in: SignIn, database: Database, rule: Rule, person: s
         json={"user_id": target_id, "access_level": "can_view"},
     )
     link = await owner.post(f"/pages/{page['id']}/share-links", json={})
+    thread = await owner.post(
+        f"/pages/{page['id']}/comments", json={"id": str(new_id()), "body": COMMENT}
+    )
     ids = {
+        "thread": thread.json()["id"],
+        "comment": thread.json()["comments"][0]["id"],
+        "new": str(new_id()),
+        "notification": NEW_ID,
         "permission": next(entry["id"] for entry in shared.json()["entries"] if entry["user"]),
         "link": link.json()["id"],
         "database": tasks["id"],
