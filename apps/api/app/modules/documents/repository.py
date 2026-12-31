@@ -153,7 +153,8 @@ class DocumentRepository:
         """Keep every revision of the last day, one per hour for a week and one per day for a
         month. Named revisions stay."""
         deleted = 0
-        for unit, newer, older in (("hour", "1 day", "7 days"), ("day", "7 days", "30 days")):
+        day = timedelta(days=1)
+        for unit, newer, older in (("hour", day, 7 * day), ("day", 7 * day, 30 * day)):
             result = await self._session.execute(
                 text(
                     """
