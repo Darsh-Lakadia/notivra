@@ -6,6 +6,9 @@ const contentOf = (page: Page) => page.getByRole("textbox", { name: "Page conten
 
 async function openNewPage(page: Page, title: string) {
   await page.getByRole("button", { name: "New page" }).first().click();
+  const titleBox = page.getByRole("textbox", { name: "Title" });
+  await expect(titleBox).toHaveValue("");
+  await expect(titleBox).toBeFocused();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(contentOf(page)).toBeFocused();
@@ -24,7 +27,7 @@ test("an earlier version comes back", async ({ page, request }) => {
   await signUp(page, request);
   await openNewPage(page, "Essay");
   await page.keyboard.type("The first draft");
-  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(page.locator("[role=status][data-status]")).toHaveAttribute("data-status", "saved");
 
   await page.getByRole("button", { name: "Page history" }).click();
   const history = page.getByRole("dialog", { name: "Page history" });
@@ -36,7 +39,7 @@ test("an earlier version comes back", async ({ page, request }) => {
   await contentOf(page).click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("Something else entirely");
-  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(page.locator("[role=status][data-status]")).toHaveAttribute("data-status", "saved");
 
   await page.getByRole("button", { name: "Page history" }).click();
   await history.getByRole("button", { name: /First draft/ }).click();

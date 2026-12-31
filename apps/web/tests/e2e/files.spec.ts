@@ -4,7 +4,7 @@ import { openSettings, signUp } from "./helpers";
 
 // Small real files, so that the API recognizes them by their content.
 const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGNk+M/AwMDAxMDAwMDAAAAhwQEHbxXJxAAAAABJRU5ErkJggg==",
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4nGM4EaDxH4QZYAwAT/QI/XT94xkAAAAASUVORK5CYII=",
   "base64",
 );
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n");
@@ -13,6 +13,9 @@ const contentOf = (page: Page) => page.getByRole("textbox", { name: "Page conten
 
 async function openNewPage(page: Page, title: string) {
   await page.getByRole("button", { name: "New page" }).first().click();
+  const titleBox = page.getByRole("textbox", { name: "Title" });
+  await expect(titleBox).toHaveValue("");
+  await expect(titleBox).toBeFocused();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
   await expect(contentOf(page)).toBeFocused();
