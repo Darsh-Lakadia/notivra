@@ -3863,6 +3863,38 @@ export type ListFavoritesResponses = {
 
 export type ListFavoritesResponse = ListFavoritesResponses[keyof ListFavoritesResponses];
 
+export type ListSharedPagesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/shared';
+};
+
+export type ListSharedPagesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListSharedPagesError = ListSharedPagesErrors[keyof ListSharedPagesErrors];
+
+export type ListSharedPagesResponses = {
+    /**
+     * Response Listsharedpages
+     *
+     * Successful Response
+     */
+    200: Array<PageNode>;
+};
+
+export type ListSharedPagesResponse = ListSharedPagesResponses[keyof ListSharedPagesResponses];
+
 export type ListRecentPagesData = {
     body?: never;
     path: {

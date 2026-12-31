@@ -1748,6 +1748,17 @@ export const zListFavoritesQuery = z.object({
  */
 export const zListFavoritesResponse = zCursorPagePageNode;
 
+export const zListSharedPagesPath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Response Listsharedpages
+ *
+ * Successful Response
+ */
+export const zListSharedPagesResponse = z.array(zPageNode);
+
 export const zListRecentPagesPath = z.object({
     workspace_id: z.uuid()
 });

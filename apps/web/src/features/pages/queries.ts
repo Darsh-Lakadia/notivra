@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { listFavorites, listPages } from "@/lib/api/generated/sdk.gen";
+import { listFavorites, listPages, listSharedPages } from "@/lib/api/generated/sdk.gen";
 import type { PageNode } from "@/lib/api/generated/types.gen";
 
 const LIMIT = 500;
@@ -13,6 +13,8 @@ export const levelKey = (workspaceId: string, parentId: string | null) =>
 
 export const favoritesKey = (workspaceId: string) =>
   [...pageListsKey(workspaceId), "favorites"] as const;
+
+export const sharedKey = (workspaceId: string) => [...pageListsKey(workspaceId), "shared"] as const;
 
 /** For requests that the server makes as the visitor. */
 interface RequestOptions {
@@ -67,6 +69,19 @@ export const levelOptions = (workspaceId: string, parentId: string | null) =>
   queryOptions({
     queryKey: levelKey(workspaceId, parentId),
     queryFn: () => fetchLevel(workspaceId, parentId),
+  });
+
+/** Pages shared with the user that the tree does not show, because the page above is not. */
+export const sharedOptions = (workspaceId: string) =>
+  queryOptions({
+    queryKey: sharedKey(workspaceId),
+    queryFn: async () => {
+      const { data } = await listSharedPages({
+        path: { workspace_id: workspaceId },
+        throwOnError: true,
+      });
+      return data;
+    },
   });
 
 export const favoritesOptions = (workspaceId: string) =>
