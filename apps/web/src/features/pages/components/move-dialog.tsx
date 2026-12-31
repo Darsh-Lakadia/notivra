@@ -94,7 +94,7 @@ export function MoveDialog({ page, onClose }: MoveDialogProps) {
                   className={itemStyle}
                   onSelect={() => moveTo(target.id, titleOf(target))}
                 >
-                  <PageIcon icon={target.icon} />
+                  <PageIcon icon={target.icon} fileId={target.icon_file_id} />
                   <span className="truncate">{titleOf(target)}</span>
                   <span className="max-w-2/5 shrink-0 truncate text-[0.8125rem] text-muted-foreground">
                     {target.breadcrumbs.map(titleOf).join(" / ")}

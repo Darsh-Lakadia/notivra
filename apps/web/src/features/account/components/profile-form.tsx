@@ -8,9 +8,17 @@ import { z } from "zod";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { TextField } from "@/components/shared/text-field";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { displayNameSchema, useCurrentUser } from "@/features/auth";
+import { pickFiles } from "@/features/files";
 import { showError } from "@/lib/form-errors";
 
+import { useAvatar } from "../hooks/use-avatar";
 import { useUpdateProfile } from "../hooks/use-update-profile";
 
 const profileSchema = z.object({ display_name: displayNameSchema });
@@ -38,7 +46,7 @@ export function ProfileForm() {
         ),
       )}
     >
-      <PersonAvatar person={user} className="mt-1 size-14 text-xl" />
+      <AvatarMenu />
       <div className="max-w-64 flex-1">
         <TextField
           label="Name"
@@ -53,5 +61,34 @@ export function ProfileForm() {
         </SubmitButton>
       )}
     </form>
+  );
+}
+
+function AvatarMenu() {
+  const user = useCurrentUser();
+  const avatar = useAvatar();
+  const choose = async () => {
+    const [file] = await pickFiles({ accept: "image/*" });
+    if (file) await avatar.upload(file);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Change picture"
+        disabled={avatar.isPending}
+        className="mt-1 rounded-full outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+      >
+        <PersonAvatar person={user} className="size-14 text-xl" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem onSelect={() => void choose()}>Upload a picture</DropdownMenuItem>
+        {user.avatar_id && (
+          <DropdownMenuItem variant="destructive" onSelect={avatar.remove}>
+            Remove picture
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -9,6 +9,7 @@ import {
   List,
   ListChecks,
   ListCollapse,
+  ImageIcon,
   ListOrdered,
   type LucideIcon,
   Minus,
@@ -16,7 +17,10 @@ import {
   Quote,
   SquareCode,
   Table,
+  Video,
 } from "lucide-react";
+
+import { requestPicker } from "./insert-files";
 
 export interface BlockType {
   id: string;
@@ -184,6 +188,28 @@ export const OTHER_BLOCKS: BlockType[] = [
     keywords: "grid rows columns",
     isActive: (is) => is("table"),
     apply: (chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+  },
+  {
+    id: "image",
+    label: "Image",
+    Icon: ImageIcon,
+    keywords: "picture photo upload",
+    isActive: (is) => is("image"),
+    apply: (chain) => {
+      requestPicker();
+      return chain.insertContent({ type: "image" });
+    },
+  },
+  {
+    id: "video",
+    label: "Video",
+    Icon: Video,
+    keywords: "movie clip upload",
+    isActive: (is) => is("video"),
+    apply: (chain) => {
+      requestPicker();
+      return chain.insertContent({ type: "video" });
+    },
   },
 ];
 

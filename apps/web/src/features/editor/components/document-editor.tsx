@@ -11,6 +11,7 @@ import type { PageResponse } from "@/lib/api/generated/types.gen";
 
 import type { DocumentConnection } from "../connection";
 import { editingExtensions, schemaExtensions } from "../extensions";
+import { FileDrop } from "../extensions/file-drop";
 import { createSuggestionStore, Suggestions } from "../extensions/suggestions";
 import { useSuggestionSources } from "../hooks/use-suggestion-sources";
 
@@ -25,6 +26,9 @@ interface DocumentEditorProps {
   connection: DocumentConnection;
 }
 
+// From this many blocks on, the browser skips the work for blocks that are off screen.
+const LONG_DOCUMENT = 200;
+
 export function DocumentEditor({ page, connection }: DocumentEditorProps) {
   const { editable, editorRef, goesOnRef } = useDocumentSession();
   const [store] = useState(createSuggestionStore);
@@ -34,8 +38,9 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
       ...schemaExtensions,
       ...editingExtensions(connection.doc),
       Suggestions.configure({ sources, store }),
+      FileDrop.configure({ pageId: page.id }),
     ],
-    [connection, sources, store],
+    [connection, sources, store, page.id],
   );
   const editor = useEditor(
     {
@@ -44,7 +49,12 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
       // This component never runs on the server.
       immediatelyRender: true,
       editorProps: {
-        attributes: { class: "document", role: "textbox", "aria-label": "Page content" },
+        attributes: (state) => ({
+          class: "document",
+          role: "textbox",
+          "aria-label": "Page content",
+          "data-long": String(state.doc.childCount > LONG_DOCUMENT),
+        }),
       },
     },
     [extensions],

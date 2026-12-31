@@ -32,7 +32,7 @@ export function PagesInside({ page, except }: PagesInsideProps) {
             href={pageHref(page.workspace_id, child.id)}
             className="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <PageIcon icon={child.icon} className="text-lg" />
+            <PageIcon icon={child.icon} fileId={child.icon_file_id} className="text-lg" />
             <span className="truncate font-medium underline decoration-foreground/20 underline-offset-4">
               {titleOf(child)}
             </span>

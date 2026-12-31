@@ -6,6 +6,13 @@
     line-height: 1.6;
     overflow-wrap: break-word;
 
+    /* Long pages: blocks that are off screen are neither laid out nor painted. Only plain blocks,
+       since this clips what is drawn outside them. The size is a guess until a block was shown. */
+    &[data-long="true"] > :is(p, h1, h2, h3, blockquote, pre, ul, ol, hr) {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 1.6em;
+    }
+
     /* The space between blocks belongs to the block below, so that lists stay close together. */
     > *,
     .callout > div > div > *,
@@ -367,5 +374,35 @@
   .hljs-tag,
   .hljs-deletion {
     color: light-dark(#c4362f, #f0837b);
+  }
+}
+
+/* Images, videos and files. */
+@layer components {
+  .document {
+    .media-block,
+    .file-block {
+      margin-block: 0.6rem;
+    }
+    .media-toolbar,
+    .media-resize {
+      opacity: 0;
+      transition: opacity 120ms;
+    }
+    .group\/media:hover .media-toolbar,
+    .group\/media:focus-within .media-toolbar,
+    .group\/media:hover .media-resize {
+      opacity: 1;
+    }
+    .ProseMirror-selectednode .media-toolbar {
+      opacity: 1;
+    }
+    .media-block.ProseMirror-selectednode,
+    .file-block.ProseMirror-selectednode {
+      background: none;
+    }
+    .file-block.ProseMirror-selectednode > div:first-child {
+      background: color-mix(in srgb, var(--ring) 20%, transparent);
+    }
   }
 }

@@ -24,7 +24,7 @@ function LinkedPage({ id, className }: { id: string; className: string }) {
         draggable={false}
         className={cn(linkStyle, className, page.data.deleted_at && "opacity-60")}
       >
-        <PageIcon icon={page.data.icon} className="text-[1.1em]" />
+        <PageIcon icon={page.data.icon} fileId={page.data.icon_file_id} className="text-[1.1em]" />
         <span className={cn(titleStyle, "truncate")}>{titleOf(page.data)}</span>
         {page.data.deleted_at && <span className="text-sm">(in the trash)</span>}
       </Link>

@@ -21,6 +21,7 @@ const page = (id: string, has_children = false): PageNode => ({
   has_children,
   title: id,
   icon: null,
+  icon_file_id: null,
   access: "full_access",
 });
 

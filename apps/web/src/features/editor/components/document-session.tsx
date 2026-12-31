@@ -14,12 +14,13 @@ import {
 } from "react";
 
 import { useCurrentUser } from "@/features/auth";
-import { canEdit, usePage } from "@/features/pages";
+import { canEdit, isEditable, usePage } from "@/features/pages";
 import { getPageQueryKey } from "@/lib/api/generated/@tanstack/react-query.gen";
 
 import { DocumentConnection, type DocumentState, INITIAL_STATE } from "../connection";
 
 interface Session {
+  pageId: string;
   connection: DocumentConnection | null;
   state: DocumentState;
   editable: boolean;
@@ -74,7 +75,10 @@ export function DocumentSession({ pageId, children }: { pageId: string; children
   // The page as the API knows it also has the access. Ask again when the gateway says otherwise,
   // unless there is something to rescue first.
   const { access, problem, unsaved } = state;
-  const isOutdated = (access !== null && !page.deleted_at && access !== page.access) || problem;
+  // In the trash or locked, the gateway allows looking only.
+  const expected = page.deleted_at || page.is_locked ? "can_view" : page.access;
+  const expectsLess = expected === "can_view" && access !== null && !canEdit(access);
+  const isOutdated = (access !== null && access !== expected && !expectsLess) || problem;
   useEffect(() => {
     if (!isOutdated || (unsaved && problem !== "signed_out")) return;
     void queryClient.invalidateQueries({
@@ -82,10 +86,10 @@ export function DocumentSession({ pageId, children }: { pageId: string; children
     });
   }, [isOutdated, unsaved, problem, queryClient, pageId]);
 
-  const editable = canEdit(access ?? page.access) && !page.deleted_at && !problem;
+  const editable = isEditable(page) && canEdit(access ?? page.access) && !problem;
   const session = useMemo(
-    () => ({ connection, state, editable, editorRef, goesOnRef }),
-    [connection, state, editable],
+    () => ({ pageId, connection, state, editable, editorRef, goesOnRef }),
+    [pageId, connection, state, editable],
   );
   return <SessionContext value={session}>{children}</SessionContext>;
 }

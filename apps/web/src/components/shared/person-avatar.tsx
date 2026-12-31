@@ -1,15 +1,15 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 // Each works with white text.
 const COLORS = ["#9065b0", "#448361", "#b45f1a", "#337ea9", "#c14c8a", "#a8552f", "#5f6b7a"];
 
 interface PersonAvatarProps {
-  person: { id: string; display_name: string };
+  person: { id: string; display_name: string; avatar_id?: string | null };
   className?: string;
 }
 
-/** Initials on a color that stays the same for a person. */
+/** The person's picture, or their initials on a color that stays the same for them. */
 export function PersonAvatar({ person, className }: PersonAvatarProps) {
   const words = person.display_name.split(/\s+/);
   const initials = [words[0], words.length > 1 ? words.at(-1) : ""]
@@ -20,6 +20,9 @@ export function PersonAvatar({ person, className }: PersonAvatarProps) {
 
   return (
     <Avatar className={cn("size-7", className)} aria-hidden>
+      {person.avatar_id && (
+        <AvatarImage src={`/api/v1/users/${person.id}/avatar/${person.avatar_id}`} alt="" />
+      )}
       <AvatarFallback className="text-[0.7em] text-white" style={{ backgroundColor: color }}>
         {initials.toUpperCase()}
       </AvatarFallback>

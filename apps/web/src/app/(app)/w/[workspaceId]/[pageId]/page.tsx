@@ -8,6 +8,7 @@ import {
   DocumentNotice,
   DocumentSession,
   DocumentTitle,
+  PageHistory,
   SaveStatus,
 } from "@/features/editor";
 import { PageHeader, PageView } from "@/features/pages";
@@ -40,6 +41,7 @@ export default async function PagePage({ params }: PageProps<"/w/[workspaceId]/[
         <ShellHeader>
           <PageHeader pageId={pageId}>
             <SaveStatus />
+            <PageHistory pageId={pageId} />
           </PageHeader>
         </ShellHeader>
         <DocumentNotice />

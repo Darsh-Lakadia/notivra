@@ -32,6 +32,25 @@ export const zChangePasswordRequest = z.object({
 });
 
 /**
+ * CompleteFileRequest
+ */
+export const zCompleteFileRequest = z.object({
+    content_type: z.string().max(255).optional().default('')
+});
+
+/**
+ * CreateFileRequest
+ *
+ * The client chooses the ID, so it can show the file at once and repeat a failed request.
+ */
+export const zCreateFileRequest = z.object({
+    id: z.uuid(),
+    page_id: z.uuid(),
+    name: z.string().min(1).max(255),
+    size_bytes: z.int().gte(1)
+});
+
+/**
  * CreatePageRequest
  *
  * The client chooses the ID, so it can show the page at once and repeat a failed request.
@@ -59,6 +78,7 @@ export const zCurrentUser = z.object({
     id: z.uuid(),
     email: z.string(),
     display_name: z.string(),
+    avatar_id: z.uuid().nullable(),
     locale: z.string().nullable(),
     timezone: z.string().nullable()
 });
@@ -96,6 +116,16 @@ export const zFieldError = z.object({
 });
 
 /**
+ * FileResponse
+ */
+export const zFileResponse = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    size_bytes: z.int(),
+    content_type: z.string().nullable()
+});
+
+/**
  * HiddenPage
  *
  * A page in the trash or the archive.
@@ -104,6 +134,7 @@ export const zHiddenPage = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
     hidden_at: z.iso.datetime(),
     access: zAccessLevel
 });
@@ -168,6 +199,35 @@ export const zMovePageRequest = z.object({
 });
 
 /**
+ * PageContent
+ */
+export const zPageContent = z.object({
+    content: z.record(z.string(), z.unknown()).nullable()
+});
+
+/**
+ * PageCover
+ *
+ * One of the app's own covers or an uploaded image.
+ */
+export const zPageCover = z.object({
+    preset: z.enum([
+        'stone',
+        'sky',
+        'sage',
+        'sand',
+        'rose',
+        'dusk',
+        'meadow',
+        'ocean',
+        'ember',
+        'night'
+    ]).nullish(),
+    file_id: z.uuid().nullish(),
+    position: z.int().gte(0).lte(100).optional().default(50)
+});
+
+/**
  * PageNode
  *
  * A page in the sidebar.
@@ -176,6 +236,7 @@ export const zPageNode = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
     parent_id: z.uuid().nullable(),
     has_children: z.boolean(),
     access: zAccessLevel
@@ -195,7 +256,8 @@ export const zCursorPagePageNode = z.object({
 export const zPageSummary = z.object({
     id: z.uuid(),
     title: z.string(),
-    icon: z.string().nullable()
+    icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable()
 });
 
 /**
@@ -207,6 +269,7 @@ export const zFoundPage = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
     breadcrumbs: z.array(zPageSummary)
 });
 
@@ -239,6 +302,7 @@ export const zRecentPage = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
     visited_at: z.iso.datetime()
 });
 
@@ -300,6 +364,13 @@ export const zCursorPageInvitationResponse = z.object({
 });
 
 /**
+ * SaveRevisionRequest
+ */
+export const zSaveRevisionRequest = z.object({
+    name: z.string().min(1).max(100)
+});
+
+/**
  * SessionResponse
  *
  * A device where the user is signed in.
@@ -325,6 +396,21 @@ export const zCursorPageSessionResponse = z.object({
 });
 
 /**
+ * SignPartsRequest
+ */
+export const zSignPartsRequest = z.object({
+    numbers: z.array(z.int().gte(1).lte(10000)).min(1).max(20)
+});
+
+/**
+ * SignedPart
+ */
+export const zSignedPart = z.object({
+    number: z.int(),
+    url: z.string()
+});
+
+/**
  * TokenRequest
  *
  * The token from a link in an email.
@@ -345,11 +431,15 @@ export const zUpdateMemberRequest = z.object({
 /**
  * UpdatePageRequest
  *
- * Fields that are left out do not change. The icon can be removed with `null`.
+ * Fields that are left out do not change. Icon and cover can be removed with `null`.
  */
 export const zUpdatePageRequest = z.object({
     title: z.string().max(2000).nullish(),
-    icon: z.string().min(1).max(32).nullish()
+    icon: z.string().min(1).max(32).nullish(),
+    icon_file_id: z.uuid().nullish(),
+    cover: zPageCover.nullish(),
+    full_width: z.boolean().nullish(),
+    is_locked: z.boolean().nullish()
 });
 
 /**
@@ -381,6 +471,26 @@ export const zUpdateWorkspaceRequest = z.object({
 });
 
 /**
+ * UploadInParts
+ *
+ * Every part has this size, except the last one.
+ */
+export const zUploadInParts = z.object({
+    part_size: z.int(),
+    received: z.array(z.int())
+});
+
+/**
+ * FileUpload
+ *
+ * Where to send the content: either to one address or in parts.
+ */
+export const zFileUpload = z.object({
+    url: z.string().nullable(),
+    parts: zUploadInParts.nullable()
+});
+
+/**
  * UserSummary
  *
  * What other members of a workspace see.
@@ -388,7 +498,8 @@ export const zUpdateWorkspaceRequest = z.object({
 export const zUserSummary = z.object({
     id: z.uuid(),
     email: z.string(),
-    display_name: z.string()
+    display_name: z.string(),
+    avatar_id: z.uuid().nullable()
 });
 
 /**
@@ -415,10 +526,14 @@ export const zPageResponse = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
     workspace_id: z.uuid(),
     parent_id: z.uuid().nullable(),
     access: zAccessLevel,
     is_favorite: z.boolean(),
+    cover: zPageCover.nullable(),
+    full_width: z.boolean(),
+    is_locked: z.boolean(),
     breadcrumbs: z.array(zPageSummary),
     creator: zUserSummary.nullable(),
     editor: zUserSummary.nullable(),
@@ -446,6 +561,40 @@ export const zReceivedInvitationResponse = z.object({
  */
 export const zCursorPageReceivedInvitationResponse = z.object({
     data: z.array(zReceivedInvitationResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * RevisionResponse
+ */
+export const zRevisionResponse = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    name: z.string().nullable(),
+    author: zUserSummary.nullable(),
+    created_at: z.iso.datetime(),
+    page_id: z.uuid(),
+    content: z.record(z.string(), z.unknown())
+});
+
+/**
+ * RevisionSummary
+ *
+ * A version of a page. Without a name it was kept automatically.
+ */
+export const zRevisionSummary = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    name: z.string().nullable(),
+    author: zUserSummary.nullable(),
+    created_at: z.iso.datetime()
+});
+
+/**
+ * CursorPage[RevisionSummary]
+ */
+export const zCursorPageRevisionSummary = z.object({
+    data: z.array(zRevisionSummary),
     next_cursor: z.string().nullish()
 });
 
@@ -552,6 +701,28 @@ export const zUpdateCurrentUserBody = zUpdateProfileRequest;
  * Successful Response
  */
 export const zUpdateCurrentUserResponse = zCurrentUser;
+
+/**
+ * Successful Response
+ */
+export const zRemoveAvatarResponse = zCurrentUser;
+
+export const zSetAvatarBody = z.string();
+
+/**
+ * Successful Response
+ */
+export const zSetAvatarResponse = zCurrentUser;
+
+export const zGetAvatarPath = z.object({
+    user_id: z.uuid(),
+    avatar_id: z.uuid()
+});
+
+/**
+ * Problem details
+ */
+export const zGetAvatarResponse = zProblemDetails;
 
 export const zChangePasswordBody = zChangePasswordRequest;
 
@@ -874,6 +1045,40 @@ export const zVisitPagePath = z.object({
  */
 export const zVisitPageResponse = z.void();
 
+export const zGetPageContentPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetPageContentResponse = zPageContent;
+
+export const zListRevisionsPath = z.object({
+    page_id: z.uuid()
+});
+
+export const zListRevisionsQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListRevisionsResponse = zCursorPageRevisionSummary;
+
+export const zSaveRevisionBody = zSaveRevisionRequest;
+
+export const zSaveRevisionPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSaveRevisionResponse = zRevisionSummary;
+
 export const zListPagesPath = z.object({
     workspace_id: z.uuid()
 });
@@ -961,3 +1166,83 @@ export const zListArchiveQuery = z.object({
  * Successful Response
  */
 export const zListArchiveResponse = zCursorPageHiddenPage;
+
+export const zCreateFileBody = zCreateFileRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateFileResponse = zFileUpload;
+
+export const zSignFilePartsBody = zSignPartsRequest;
+
+export const zSignFilePartsPath = z.object({
+    file_id: z.uuid()
+});
+
+/**
+ * Response Signfileparts
+ *
+ * Successful Response
+ */
+export const zSignFilePartsResponse = z.array(zSignedPart);
+
+export const zCompleteFileBody = zCompleteFileRequest;
+
+export const zCompleteFilePath = z.object({
+    file_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCompleteFileResponse = zFileResponse;
+
+export const zDeleteFilePath = z.object({
+    file_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteFileResponse = z.void();
+
+export const zGetFilePath = z.object({
+    file_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetFileResponse = zFileResponse;
+
+export const zGetFileContentPath = z.object({
+    file_id: z.uuid()
+});
+
+export const zGetFileContentQuery = z.object({
+    download: z.boolean().optional().default(false)
+});
+
+/**
+ * Problem details
+ */
+export const zGetFileContentResponse = zProblemDetails;
+
+export const zGetRevisionPath = z.object({
+    revision_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetRevisionResponse = zRevisionResponse;
+
+export const zRestoreRevisionPath = z.object({
+    revision_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRestoreRevisionResponse = z.void();

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, SearchPagesData, SearchPagesErrors, SearchPagesResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteFileData, CompleteFileErrors, CompleteFileResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFileData, GetFileErrors, GetFileResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageContentData, GetPageContentErrors, GetPageContentResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRevisionData, GetRevisionErrors, GetRevisionResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListRevisionsData, ListRevisionsErrors, ListRevisionsResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveAvatarData, RemoveAvatarErrors, RemoveAvatarResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreRevisionData, RestoreRevisionErrors, RestoreRevisionResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, SaveRevisionData, SaveRevisionErrors, SaveRevisionResponses, SearchPagesData, SearchPagesErrors, SearchPagesResponses, SetAvatarData, SetAvatarErrors, SetAvatarResponses, SignFilePartsData, SignFilePartsErrors, SignFilePartsResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -28,7 +28,7 @@ export const getLiveness = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Readiness
  *
- * The process can serve traffic: its dependencies answer.
+ * The process can serve traffic: the database, Valkey and the file storage answer.
  */
 export const getReadiness = <ThrowOnError extends boolean = false>(options?: Options<GetReadinessData, ThrowOnError>): RequestResult<GetReadinessResponses, GetReadinessErrors, ThrowOnError> => (options?.client ?? client).get<GetReadinessResponses, GetReadinessErrors, ThrowOnError>({ url: '/api/readyz', ...options });
 
@@ -166,6 +166,33 @@ export const updateCurrentUser = <ThrowOnError extends boolean = false>(options:
         ...options.headers
     }
 });
+
+/**
+ * Remove Avatar
+ */
+export const removeAvatar = <ThrowOnError extends boolean = false>(options?: Options<RemoveAvatarData, ThrowOnError>): RequestResult<RemoveAvatarResponses, RemoveAvatarErrors, ThrowOnError> => (options?.client ?? client).delete<RemoveAvatarResponses, RemoveAvatarErrors, ThrowOnError>({ url: '/api/v1/users/me/avatar', ...options });
+
+/**
+ * Set Avatar
+ *
+ * Use a JPEG image of at most 512 KB as the profile picture.
+ */
+export const setAvatar = <ThrowOnError extends boolean = false>(options: Options<SetAvatarData, ThrowOnError>): RequestResult<SetAvatarResponses, SetAvatarErrors, ThrowOnError> => (options.client ?? client).put<SetAvatarResponses, SetAvatarErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/api/v1/users/me/avatar',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Avatar
+ *
+ * Go to the picture of anyone, for people who are signed in.
+ */
+export const getAvatar = <ThrowOnError extends boolean = false>(options: Options<GetAvatarData, ThrowOnError>): RequestResult<GetAvatarResponses, GetAvatarErrors, ThrowOnError> => (options.client ?? client).get<GetAvatarResponses, GetAvatarErrors, ThrowOnError>({ url: '/api/v1/users/{user_id}/avatar/{avatar_id}', ...options });
 
 /**
  * Change Password
@@ -448,6 +475,35 @@ export const moveFavorite = <ThrowOnError extends boolean = false>(options: Opti
 export const visitPage = <ThrowOnError extends boolean = false>(options: Options<VisitPageData, ThrowOnError>): RequestResult<VisitPageResponses, VisitPageErrors, ThrowOnError> => (options.client ?? client).post<VisitPageResponses, VisitPageErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/visit', ...options });
 
 /**
+ * Get Page Content
+ *
+ * The content as it is now, for readers that do not speak Yjs. Editors use the realtime
+ * connection instead.
+ */
+export const getPageContent = <ThrowOnError extends boolean = false>(options: Options<GetPageContentData, ThrowOnError>): RequestResult<GetPageContentResponses, GetPageContentErrors, ThrowOnError> => (options.client ?? client).get<GetPageContentResponses, GetPageContentErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/content', ...options });
+
+/**
+ * List Revisions
+ *
+ * Earlier versions, the latest first.
+ */
+export const listRevisions = <ThrowOnError extends boolean = false>(options: Options<ListRevisionsData, ThrowOnError>): RequestResult<ListRevisionsResponses, ListRevisionsErrors, ThrowOnError> => (options.client ?? client).get<ListRevisionsResponses, ListRevisionsErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/revisions', ...options });
+
+/**
+ * Save Revision
+ *
+ * Keep the content as it is now, under a name. Named versions are never thinned out.
+ */
+export const saveRevision = <ThrowOnError extends boolean = false>(options: Options<SaveRevisionData, ThrowOnError>): RequestResult<SaveRevisionResponses, SaveRevisionErrors, ThrowOnError> => (options.client ?? client).post<SaveRevisionResponses, SaveRevisionErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/revisions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * List Pages
  *
  * One level of the page tree, in order.
@@ -482,3 +538,78 @@ export const listTrash = <ThrowOnError extends boolean = false>(options: Options
  * List Archive
  */
 export const listArchive = <ThrowOnError extends boolean = false>(options: Options<ListArchiveData, ThrowOnError>): RequestResult<ListArchiveResponses, ListArchiveErrors, ThrowOnError> => (options.client ?? client).get<ListArchiveResponses, ListArchiveErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/archive', ...options });
+
+/**
+ * Create File
+ *
+ * Start an upload. The content goes straight to the storage.
+ *
+ * Repeat the request to continue an upload that was interrupted.
+ */
+export const createFile = <ThrowOnError extends boolean = false>(options: Options<CreateFileData, ThrowOnError>): RequestResult<CreateFileResponses, CreateFileErrors, ThrowOnError> => (options.client ?? client).post<CreateFileResponses, CreateFileErrors, ThrowOnError>({
+    url: '/api/v1/files',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Sign File Parts
+ *
+ * Addresses for the next parts. Each works for an hour.
+ */
+export const signFileParts = <ThrowOnError extends boolean = false>(options: Options<SignFilePartsData, ThrowOnError>): RequestResult<SignFilePartsResponses, SignFilePartsErrors, ThrowOnError> => (options.client ?? client).post<SignFilePartsResponses, SignFilePartsErrors, ThrowOnError>({
+    url: '/api/v1/files/{file_id}/parts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Complete File
+ *
+ * Say that everything was sent. The file is checked, and can be used from then on.
+ */
+export const completeFile = <ThrowOnError extends boolean = false>(options: Options<CompleteFileData, ThrowOnError>): RequestResult<CompleteFileResponses, CompleteFileErrors, ThrowOnError> => (options.client ?? client).post<CompleteFileResponses, CompleteFileErrors, ThrowOnError>({
+    url: '/api/v1/files/{file_id}/complete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete File
+ *
+ * Pages that show the file keep a note that it is gone. Also cancels an upload.
+ */
+export const deleteFile = <ThrowOnError extends boolean = false>(options: Options<DeleteFileData, ThrowOnError>): RequestResult<DeleteFileResponses, DeleteFileErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFileResponses, DeleteFileErrors, ThrowOnError>({ url: '/api/v1/files/{file_id}', ...options });
+
+/**
+ * Get File
+ */
+export const getFile = <ThrowOnError extends boolean = false>(options: Options<GetFileData, ThrowOnError>): RequestResult<GetFileResponses, GetFileErrors, ThrowOnError> => (options.client ?? client).get<GetFileResponses, GetFileErrors, ThrowOnError>({ url: '/api/v1/files/{file_id}', ...options });
+
+/**
+ * Get File Content
+ *
+ * Go to the content. The address in the storage works for a short time only.
+ */
+export const getFileContent = <ThrowOnError extends boolean = false>(options: Options<GetFileContentData, ThrowOnError>): RequestResult<GetFileContentResponses, GetFileContentErrors, ThrowOnError> => (options.client ?? client).get<GetFileContentResponses, GetFileContentErrors, ThrowOnError>({ url: '/api/v1/files/{file_id}/content', ...options });
+
+/**
+ * Get Revision
+ */
+export const getRevision = <ThrowOnError extends boolean = false>(options: Options<GetRevisionData, ThrowOnError>): RequestResult<GetRevisionResponses, GetRevisionErrors, ThrowOnError> => (options.client ?? client).get<GetRevisionResponses, GetRevisionErrors, ThrowOnError>({ url: '/api/v1/revisions/{revision_id}', ...options });
+
+/**
+ * Restore Revision
+ *
+ * The page gets this content again. What it had before is kept as a version too.
+ */
+export const restoreRevision = <ThrowOnError extends boolean = false>(options: Options<RestoreRevisionData, ThrowOnError>): RequestResult<RestoreRevisionResponses, RestoreRevisionErrors, ThrowOnError> => (options.client ?? client).post<RestoreRevisionResponses, RestoreRevisionErrors, ThrowOnError>({ url: '/api/v1/revisions/{revision_id}/restore', ...options });

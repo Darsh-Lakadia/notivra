@@ -25,9 +25,11 @@ describe("the schema", () => {
         "detailsContent",
         "detailsSummary",
         "doc",
+        "file",
         "hardBreak",
         "heading",
         "horizontalRule",
+        "image",
         "listItem",
         "mention",
         "orderedList",
@@ -41,6 +43,7 @@ describe("the schema", () => {
         "taskItem",
         "taskList",
         "text",
+        "video",
       ]
     `);
     expect(Object.keys(schema.marks).sort()).toMatchInlineSnapshot(`
@@ -61,6 +64,38 @@ describe("the schema", () => {
     expect(schema.nodes.mention!.spec.attrs).toHaveProperty("id");
     expect(schema.nodes.pageMention!.spec.attrs).toHaveProperty("id");
     expect(schema.nodes.pageLink!.spec.attrs).toHaveProperty("id");
+    for (const name of ["image", "video", "file"]) {
+      expect(schema.nodes[name]!.spec.attrs).toHaveProperty("fileId");
+    }
+  });
+});
+
+describe("pasted pictures", () => {
+  const pasteHtml = (html: string) => {
+    const editor = new Editor({ extensions: schemaExtensions });
+    editor.commands.setContent(html);
+    return editor.getJSON().content ?? [];
+  };
+
+  it("keep addresses from other websites that use https", () => {
+    const [image] = pasteHtml('<img src="https://example.com/a.png" alt="A cat">');
+    expect(image).toMatchObject({
+      type: "image",
+      attrs: { src: "https://example.com/a.png", caption: "A cat", fileId: null },
+    });
+  });
+
+  it.each(["javascript:alert(1)", "http://example.com/a.png", "data:image/png;base64,AAAA"])(
+    "drop %s",
+    (src) => {
+      const [image] = pasteHtml(`<img src="${src}">`);
+      expect(image).toMatchObject({ type: "image", attrs: { src: null, fileId: null } });
+    },
+  );
+
+  it("keep the file of a copied block", () => {
+    const [image] = pasteHtml('<img src="https://x/api/v1/files/f1/content" data-file="f1">');
+    expect(image).toMatchObject({ attrs: { fileId: "f1", src: null } });
   });
 });
 
@@ -142,6 +177,8 @@ describe("Markdown", () => {
             },
           ],
         },
+        { type: "image", attrs: { fileId: "f1", caption: "Beach" } },
+        { type: "file", attrs: { fileId: "f2", name: "plan.pdf", size: 10 } },
         {
           type: "paragraph",
           content: [
@@ -161,6 +198,10 @@ describe("Markdown", () => {
       **More**
 
       Hidden
+
+      ![Beach](http://localhost:3000/api/v1/files/f1/content)
+
+      [plan.pdf](http://localhost:3000/api/v1/files/f2/content)
 
       @Bob red
       "

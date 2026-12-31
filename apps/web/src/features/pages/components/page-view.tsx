@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { SmilePlus } from "lucide-react";
+import { ImagePlus, Lock, SmilePlus } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 
 import { EmojiPicker } from "@/components/shared/emoji-picker";
@@ -10,13 +10,16 @@ import { useWorkspace } from "@/features/workspaces";
 import { listRecentPagesQueryKey } from "@/lib/api/generated/@tanstack/react-query.gen";
 import { visitPage } from "@/lib/api/generated/sdk.gen";
 import type { PageResponse } from "@/lib/api/generated/types.gen";
+import { cn } from "@/lib/utils";
 
 import { usePage } from "../hooks/use-page";
 import { usePageActions } from "../hooks/use-page-actions";
 import { useUpdatePage } from "../hooks/use-update-page";
-import { canEdit, canManage, titleOf } from "../utils/page";
+import { useUploadImage } from "../hooks/use-upload-image";
+import { canEdit, canManage, isEditable, titleOf } from "../utils/page";
 
 import { DeleteForever } from "./hidden-pages";
+import { PageCover, randomPreset } from "./page-cover";
 import { PageIcon } from "./page-icon";
 
 interface PageViewProps {
@@ -28,18 +31,74 @@ interface PageViewProps {
 
 export function PageView({ pageId, title, children }: PageViewProps) {
   const page = usePage(pageId);
-  const editable = canEdit(page.access) && !page.deleted_at;
+  const editable = isEditable(page);
+  const { mutate } = useUpdatePage(page.id);
+  const hasIcon = Boolean(page.icon ?? page.icon_file_id);
   useRecordVisit(page);
 
   return (
-    <>
+    <div className="group/page">
       <HiddenNotice page={page} />
-      <div className="group/page mx-auto max-w-3xl px-6 pt-[8vh] pb-32 sm:px-12">
-        <Icon page={page} editable={editable} />
+      <PageCover page={page} editable={editable} />
+      <div
+        className={cn(
+          "mx-auto px-6 pb-32 sm:px-12",
+          page.full_width ? "max-w-none sm:px-24" : "max-w-3xl",
+          page.cover ? "pt-6" : "pt-[8vh]",
+        )}
+      >
+        <div className={cn(page.cover && hasIcon && "-mt-16")}>
+          <Icon page={page} editable={editable} />
+        </div>
+        {editable && (
+          <div className="flex gap-1">
+            {!hasIcon && <AddIcon page={page} />}
+            {!page.cover && (
+              <Button
+                variant="ghost"
+                className={HIDDEN_BUTTON}
+                onClick={() =>
+                  mutate({
+                    path: { page_id: page.id },
+                    body: { cover: { preset: randomPreset(), file_id: null, position: 50 } },
+                  })
+                }
+              >
+                <ImagePlus />
+                Add cover
+              </Button>
+            )}
+          </div>
+        )}
+        {page.is_locked && !page.deleted_at && <LockedNotice page={page} />}
         {title}
         {children}
       </div>
-    </>
+    </div>
+  );
+}
+
+// Visible when the pointer is over the page, as in a notebook that keeps its tools aside.
+const HIDDEN_BUTTON =
+  "mb-1 -ml-2.5 text-muted-foreground opacity-0 group-hover/page:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100";
+
+function LockedNotice({ page }: { page: PageResponse }) {
+  const { mutate } = useUpdatePage(page.id);
+  return (
+    <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+      <Lock className="size-3.5" />
+      This page is locked, so that nothing changes by accident.
+      {canEdit(page.access) && (
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto p-0"
+          onClick={() => mutate({ path: { page_id: page.id }, body: { is_locked: false } })}
+        >
+          Unlock
+        </Button>
+      )}
+    </p>
   );
 }
 
@@ -107,32 +166,57 @@ function Notice({ text, children }: { text: string; children: ReactNode }) {
   );
 }
 
-function Icon({ page, editable }: { page: PageResponse; editable: boolean }) {
+/** Emoji or uploaded image. */
+function useIconPicker(page: PageResponse) {
   const { mutate } = useUpdatePage(page.id);
-  const change = (icon: string | null) => mutate({ path: { page_id: page.id }, body: { icon } });
+  const { upload, preview } = useUploadImage(page.id);
+  const body = (icon: string | null) => ({ path: { page_id: page.id }, body: { icon } });
+  return {
+    preview,
+    onSelect: (icon: string) => mutate(body(icon)),
+    onRemove: () => mutate(body(null)),
+    onUpload: () =>
+      void upload().then(
+        (fileId) =>
+          fileId && mutate({ path: { page_id: page.id }, body: { icon_file_id: fileId } }),
+      ),
+  };
+}
 
-  if (!editable) {
-    return page.icon && <PageIcon icon={page.icon} className="mb-3 size-20 text-7xl" />;
+const BIG_ICON = "mb-3 size-20 text-7xl";
+
+function Icon({ page, editable }: { page: PageResponse; editable: boolean }) {
+  const { preview, onSelect, onRemove, onUpload } = useIconPicker(page);
+  const hasIcon = Boolean(page.icon ?? page.icon_file_id);
+
+  if (preview) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={preview} alt="" className={cn(BIG_ICON, "rounded-lg object-cover")} />;
   }
+  if (!hasIcon) return null;
+  const icon = <PageIcon icon={page.icon} fileId={page.icon_file_id} className={BIG_ICON} />;
+  if (!editable) return icon;
   return (
-    <EmojiPicker onSelect={change} onRemove={page.icon ? () => change(null) : undefined}>
-      {page.icon ? (
-        <button
-          type="button"
-          aria-label="Change icon"
-          className="mb-3 -ml-1 grid size-20 place-items-center rounded-lg text-7xl leading-none outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {page.icon}
-        </button>
-      ) : (
-        <Button
-          variant="ghost"
-          className="mb-1 -ml-2.5 text-muted-foreground opacity-0 group-hover/page:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-        >
-          <SmilePlus />
-          Add icon
-        </Button>
-      )}
+    <EmojiPicker onSelect={onSelect} onRemove={onRemove} onUpload={onUpload}>
+      <button
+        type="button"
+        aria-label="Change icon"
+        className="relative -ml-1 block rounded-lg outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {icon}
+      </button>
+    </EmojiPicker>
+  );
+}
+
+function AddIcon({ page }: { page: PageResponse }) {
+  const { onSelect, onUpload } = useIconPicker(page);
+  return (
+    <EmojiPicker onSelect={onSelect} onUpload={onUpload}>
+      <Button variant="ghost" className={HIDDEN_BUTTON}>
+        <SmilePlus />
+        Add icon
+      </Button>
     </EmojiPicker>
   );
 }

@@ -10,4 +10,4 @@ export { useCreatePage } from "./hooks/use-create-page";
 export { usePage } from "./hooks/use-page";
 export { useShowTitle } from "./hooks/use-show-title";
 export { favoritesKey, levelKey } from "./queries";
-export { canEdit, pageHref, titleOf } from "./utils/page";
+export { canEdit, isEditable, pageHref, titleOf } from "./utils/page";

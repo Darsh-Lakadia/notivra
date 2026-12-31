@@ -2,10 +2,11 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
-import { FilePlus2, FileSymlink } from "lucide-react";
+import { File, FilePlus2, FileSymlink } from "lucide-react";
 import { useMemo } from "react";
 
 import { PersonAvatar } from "@/components/shared/person-avatar";
+import { pickFiles } from "@/features/files";
 import { PageIcon, titleOf, useCreatePage } from "@/features/pages";
 import { canSeeMembers, useWorkspace } from "@/features/workspaces";
 import {
@@ -15,6 +16,7 @@ import {
 
 import type { SuggestionItem } from "../extensions/suggestions";
 import { type BlockType, matches, OTHER_BLOCKS, TEXT_BLOCKS } from "../utils/block-types";
+import { insertFiles } from "../utils/insert-files";
 
 const MAX_PEOPLE = 5;
 const MAX_PAGES = 8;
@@ -51,7 +53,7 @@ export function useSuggestionSources(pageId: string) {
           group: "Pages",
           label: titleOf(page),
           hint: page.breadcrumbs.map(titleOf).join(" / "),
-          icon: <PageIcon icon={page.icon} />,
+          icon: <PageIcon icon={page.icon} fileId={page.icon_file_id} />,
           run: (editor) => run(editor, page.id),
         }));
     };
@@ -104,9 +106,21 @@ export function useSuggestionSources(pageId: string) {
       },
     ];
 
+    const fileBlock: SuggestionItem = {
+      id: "file",
+      group: "Insert",
+      label: "File",
+      icon: <File />,
+      run: (editor) =>
+        void pickFiles({ multiple: true }).then((files) => insertFiles(editor, pageId, files)),
+    };
+
     const findBlocks = (query: string): SuggestionItem[] => [
       ...TEXT_BLOCKS.filter((block) => matches(block, query)).map(toItem("Text")),
       ...OTHER_BLOCKS.filter((block) => matches(block, query)).map(toItem("Insert")),
+      ...("file attachment upload document pdf".includes(query.toLowerCase().trim())
+        ? [fileBlock]
+        : []),
       ...pageBlocks.filter(({ label }) => label.toLowerCase().includes(query.toLowerCase())),
     ];
 
