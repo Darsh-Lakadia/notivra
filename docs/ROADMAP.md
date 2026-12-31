@@ -303,7 +303,28 @@ Guests see a shared page in their sidebar only when it is at the top of the work
 - **Testing:** an automated performance test on the 5k and 20k-block fixtures in CI (trend tracking; it fails on a large regression).
 - **Acceptance:** targets met, or measured limits and mitigations documented and approved.
 
-**Phase 6 report.**
+### Changes made during Phase 6
+
+| Planned | Now | Why |
+|---|---|---|
+| The `y-websocket` provider in the browser | Our own small client (`features/editor/connection.ts`) for the same protocol | It needs the three added messages: stored, access and ping |
+| "Saved" from the provider's sync state | From the number of stored messages the server acknowledges | Only an acknowledgement means the edit is in the database |
+| `/ws/events` channel skeleton | Phase 9 | Nothing sends events before collaboration features exist |
+| Columns such as `workspace_id`, `state_vector`, `compacted_through` on `documents`, `user_id` on `document_updates`, `kind` on `document_references` | Left out | Nothing reads them. They can be derived or added when needed |
+| An outbox for non-document changes | Title, icon and similar changes wait in memory and are sent again; the document itself is stored in IndexedDB | A reload while offline needs the app shell offline too, which is a PWA feature (Phase 11) |
+| TipTap's binding unchanged | A patch to `@tiptap/y-tiptap` (`patches/`) that finds the edited block directly | Spike S1: typing at 5k blocks took 34–42 ms without it |
+| Unlimited undo | Undo covers one's own edits of the session; two fuzz seeds (169 and 472) show that undoing very long histories with tables can differ from what was typed | A known limit of the Yjs undo manager. Recorded, not hidden |
+| Magic-byte check in a worker | When the upload is completed, from the first 4 KB in the storage | The client learns at once that a file was refused, and no file is visible before it is checked |
+| `status`, `width`, `height`, `checksum_sha256`, `has_preview` on `files` | `content_type` is NULL until complete; the rest comes with previews in Phase 8 | Nothing reads them yet |
+| aioboto3 | aiobotocore, which aioboto3 wraps | The smaller library is enough |
+| Avatars uploaded straight to storage | Through the API, cropped by the browser to a 256 px JPEG of at most 512 KB | Small enough to check and store in one request |
+| Pasted pictures as data URIs | Pictures that are files are uploaded; data URIs in pasted HTML are left out | They can be megabytes inside a document |
+| `page_revisions.kind`, `content_hash` | `name` (NULL = automatic) and `state_vector` | The vector tells whether the content changed, which a hash of the bytes cannot |
+| A performance test at 5k and 20k blocks | At 2k, 5k and 20k blocks, failing at twice the target | CI machines are slower than the laptop the target is for. The medians are attached to each run |
+
+Files are not copied when a page moves to another workspace; they stay readable through the reference. Somebody who knows a file's ID and can see a page that refers to it can open the file: the ID is random and only appears in pages one can see.
+
+**Phase 6 report:** `docs/reports/phase-6-report.pdf`.
 
 ---
 

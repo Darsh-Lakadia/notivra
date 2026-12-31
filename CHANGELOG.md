@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Block editor in a Notion-like design: headings, lists, to-dos, toggles, callouts, quotes, code with highlighting, tables, dividers, page links and mentions, text color and highlight.
+- Slash menu, Markdown shortcuts and paste, a block handle for dragging and turning blocks into others, and undo of one's own edits.
+- Several people can write in a page at the same time. "Saved" appears only when the server has stored the edit.
+- Writing offline: changes stay on the device and are sent when the connection is back, with a notice to rescue changes that could not be saved.
+- Images, videos and files in pages: upload by slash menu, drop or paste, resize, align, caption, view full size and download. Large files are uploaded in parts and resume after a network drop.
+- Page covers (gradients or an uploaded image, with repositioning), image icons, full width and locking a page.
+- Profile pictures.
+- Page history: versions are kept while people write, can be named, looked at and restored.
+- Long pages stay quick to type in: blocks off the screen are not drawn.
+- The readiness check includes the file storage.
 - Pages that can be nested without a limit, with an emoji icon, a title and breadcrumbs.
 - Page tree in the sidebar: drag and drop, full keyboard control, and fast with thousands of pages.
 - Trash with search and restore for 30 days, archive, duplicate, move to another page, favorites and recent pages.

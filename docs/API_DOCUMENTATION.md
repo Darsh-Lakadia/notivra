@@ -34,6 +34,29 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `DELETE /api/v1/pages/{id}`, `POST …/restore`, `DELETE …/permanent` | To the trash, back, or gone for good |
 | `PUT`, `DELETE /api/v1/pages/{id}/favorite`, `POST …/favorite/move` | The user's own list |
 | `POST /api/v1/pages/{id}/visit` | Remember that the user opened the page |
+| `GET /api/v1/workspaces/{id}/page-search` | Pages by title, for links and the page picker. Members can be searched with `?q=` on the member list |
+| `GET /api/v1/pages/{id}/content` | The content as ProseMirror JSON, for readers without Yjs. `null` until somebody opened the page |
+| `GET`, `POST /api/v1/pages/{id}/revisions` | Earlier versions, the latest first; keep the content under a name |
+| `GET /api/v1/revisions/{id}`, `POST …/restore` | One version with its content; bring it back. The content from before is kept as a version too |
+| `POST /api/v1/files` | Start an upload. The client chooses the ID: calling it again resumes and returns the parts already received |
+| `POST /api/v1/files/{id}/parts`, `/complete` | Sign more parts of a large upload; finish it. The type is checked from the first bytes |
+| `GET`, `DELETE /api/v1/files/{id}` | The file's details; delete it |
+| `GET /api/v1/files/{id}/content` | A `302` to a short-lived address in the storage. `?download=true` asks the browser to save it |
+| `PUT`, `DELETE /api/v1/users/me/avatar` | Set the profile picture (a 256 px JPEG in the body, at most 512 KB), or remove it |
+| `GET /api/v1/users/{id}/avatar/{avatar_id}` | A `302` to the picture. The address changes with the picture, so it is cached for 12 hours |
+| `WS /ws/doc/{page_id}` | The realtime connection for one page (served by the `realtime` process, port 8001 locally). See below |
+
+## Realtime connection
+
+`/ws/doc/{page_id}` speaks the y-websocket protocol (sync and awareness) with three more message types, described in `apps/api/app/realtime/protocol.py`:
+
+| Type | Meaning |
+|---|---|
+| `100` ACK | How many messages with edits the server has stored. The editor shows "Saved" only when all of its messages are counted |
+| `101` ACCESS | What the person may do. Sent first and whenever it changes, for example when the page is locked or a role changes |
+| `102` PING | Sent back as it is, so that the browser notices a dead connection |
+
+The server closes with `4400` (malformed message), `4401` (signed out), `4403` (wrong origin) or `4404` (no such page, or no access): reconnecting does not help after these. After `1012` and `1013` the browser connects again with a growing delay.
 
 ## Authentication
 

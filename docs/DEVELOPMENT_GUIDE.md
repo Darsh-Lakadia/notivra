@@ -18,10 +18,11 @@ pnpm dev                           # the whole stack, with live reload
 |---|---|
 | Web app | http://localhost:3000 (system check: `/status`) |
 | API | http://localhost:8000/api/healthz, docs at `/api/docs` |
+| Realtime gateway | ws://localhost:8001/ws/doc/{page_id} |
 | Email inbox (Mailpit) | http://localhost:18025 |
 | PostgreSQL | `localhost:15432`, user, password and database `app` |
 | Valkey | `localhost:16379` |
-| Object storage (S3) | http://localhost:18333 |
+| Object storage (S3) | http://localhost:18333, bucket `app-files`, key `app`, secret `app-secret`. The `migrate` service creates the bucket |
 
 Ports are open on this machine only. They stay below 49152, because Windows reserves random blocks above it. To delete all local data: `docker compose -f infra/compose/compose.dev.yaml down --volumes`.
 

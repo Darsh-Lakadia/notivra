@@ -73,9 +73,21 @@ Limits are off in the local Compose stack (`RATE_LIMITS_ENABLED=false`). Staging
 - Ended sessions and email links are deleted every hour by a scheduled job.
 - Application logs redact credentials and leave out the arguments of background tasks, which contain email addresses.
 
+## Files
+
+- Browsers upload straight to the storage with signed addresses that are valid for one hour. A single upload must have exactly the announced size; for uploads in parts, the API checks the total before joining them. The API never receives the bytes, except for profile pictures.
+- The type is recognized from the first 4 KB of the stored file, not taken from the browser. A file whose content does not match its name, such as a program renamed to `.png`, is refused and deleted.
+- Downloads are a `302` to an address that is valid for 15 minutes (6 hours for video and audio, so that playback does not stop). Only images, video, audio and PDF are shown in the browser. Everything else, including SVG, is sent as an attachment; unknown types as `application/octet-stream`.
+- A file can be seen by the person who uploaded it, and by everybody who can see the page it was uploaded on or a page that refers to it.
+- The bucket is private. CORS allows only the web app's origin, for `GET` and `PUT`. Deployed environments must use `https` for the storage.
+- Uploads are rate limited (`file_upload`: 200 per minute, 3,000 per hour).
+- Locked pages are read-only for everybody, also on the realtime connection, until somebody with edit access unlocks them.
+
 ## Known gaps
 
 | Gap | Planned |
 |---|---|
 | Common or leaked passwords are accepted. The architecture lists a check as optional | Phase 11 |
 | The database does not yet stop the app from changing `audit_logs`. This needs a separate database role | M4.5 |
+| No Content Security Policy yet. It must allow the storage's origin for images and video | Phase 11 |
+| Uploaded files are not scanned for malware | Phase 11 |
