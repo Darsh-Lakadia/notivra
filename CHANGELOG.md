@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Databases: a page that holds rows with properties (text, number, select, multi-select, date, person, checkbox, URL, email, relation, rollup and formula).
+- Database views: table, board, list, gallery and calendar (month and week), with filters, sorts, grouping, search and the shown properties chosen per view.
+- Drag cards between board columns and rows to another day in the calendar. Resize table columns.
+- Relations between databases, shown on both sides if wanted, and rollups that sum, count, average or show the values of related rows.
+- Formulas, with the language described in `docs/FORMULA_LANGUAGE.md`. Renaming a property keeps formulas working.
+- Changing a property's type converts the values that fit.
+- Databases inside a page, from the slash menu, and "New database" on the home page.
+- Each row is a page, with its values above its content.
 - Block editor in a Notion-like design: headings, lists, to-dos, toggles, callouts, quotes, code with highlighting, tables, dividers, page links and mentions, text color and highlight.
 - Slash menu, Markdown shortcuts and paste, a block handle for dragging and turning blocks into others, and undo of one's own edits.
 - Several people can write in a page at the same time. "Saved" appears only when the server has stored the edit.

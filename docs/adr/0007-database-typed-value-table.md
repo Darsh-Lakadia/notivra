@@ -24,3 +24,7 @@ Databases (the Notion feature) need dynamic, user-defined properties with server
 - Every filter and sort can use an index, and keyset pagination works.
 - Writes touch more rows than a JSONB approach would.
 - A query compiler module is needed, and it is unit-tested heavily.
+
+## Amendment (Phase 7, 2026-12-31)
+
+The three tables for multi-valued properties (`row_value_options`, `row_value_people`, `row_relations`) were built as one table, `row_value_items (row_id, property_id, item_id, database_id, position)`. The item is an option, a user or a row, which the property's type tells. They had the same shape and the same queries; one table gives one code path for filters, groups, copies and reverse lookups. The cost is that `item_id` has no foreign key, so the service removes items when options or rows are deleted. Single values stay in `row_values` as decided.

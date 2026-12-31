@@ -1,9 +1,9 @@
 # Project Status
 
 **Last updated:** 2026-12-31
-**Current phase:** Phase 6 IN PROGRESS
-**Current milestone:** M6.5 to M6.7 written, waiting for the test runs on Docker. M4.5 waits for a host
-**Branch:** `feat/phase-6-editor`
+**Current phase:** Phase 7 IN REVIEW
+**Current milestone:** M7.1 to M7.4 written, waiting for CI. M4.5 waits for a host
+**Branch:** `feat/phase-7-databases`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -17,13 +17,22 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 3 | Project foundation (+ Spike S1) | COMPLETED | Merged 2026-12-19. [Report](docs/reports/phase-3-report.pdf) |
 | 4 | Authentication, workspaces, authorization, staging | IN PROGRESS | M4.5 (staging) needs a hosting decision |
 | 5 | Page management | COMPLETED | [Report](docs/reports/phase-5-report.pdf) |
-| 6 | Editor, realtime documents, core files | IN PROGRESS | Code complete. Integration and browser tests for M6.5–M6.7 not yet run |
-| 7 | Databases | NOT STARTED | |
+| 6 | Editor, realtime documents, core files | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-6-report.pdf) |
+| 7 | Databases | IN REVIEW | Code complete. Tests run in CI on the pull request |
 | 8 | Search and files completion | NOT STARTED | |
 | 9 | Collaboration | NOT STARTED | |
 | 10 | Export and import | NOT STARTED | |
 | 11 | Performance and security | NOT STARTED | |
 | 12 | Production deployment | NOT STARTED | |
+
+## Phase 7 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M7.1 Schema, properties, table view | IN REVIEW | Waiting for CI |
+| M7.2 Query engine | IN REVIEW | Waiting for CI. The 100k-row measurement (NFR-PERF-06) is not done yet |
+| M7.3 Board, list, gallery, calendar views | IN REVIEW | Waiting for CI |
+| M7.4 Relations, rollups, formulas | IN REVIEW | Waiting for CI. Formula unit tests pass (55, with fuzzing) |
 
 ## Phase 6 milestones
 
@@ -33,9 +42,9 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | M6.2 Blocks and formatting | COMPLETED | |
 | M6.3 Editor interaction | COMPLETED | Undo limit with very long histories, see the roadmap |
 | M6.4 Autosave states, offline and recovery | COMPLETED | Reloading while offline needs the PWA (Phase 11) |
-| M6.5 Core files | IN REVIEW | Integration tests and the browser tests not yet run |
-| M6.6 Page history | IN REVIEW | Integration tests and the browser test not yet run |
-| M6.7 Long-document performance | IN REVIEW | Measurements at 2k, 5k and 20k blocks not yet run |
+| M6.5 Core files | COMPLETED | Previews and the remaining file features come in Phase 8 |
+| M6.6 Page history | COMPLETED | |
+| M6.7 Long-document performance | COMPLETED | Measured in CI on the development build. A laptop measurement of the production build is still to be done |
 
 ## Phase 5 milestones
 
@@ -109,5 +118,5 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 
 ## Next actions
 
-1. Run the integration and browser tests of M6.5–M6.7 on the Compose stack, then the Phase 6 report, pull request and merge.
+1. Phase 7 pull request: fix what CI finds, merge, then the Phase 7 report.
 2. Owner chooses a host for M4.5.

@@ -320,7 +320,7 @@ Guests see a shared page in their sidebar only when it is at the top of the work
 | Avatars uploaded straight to storage | Through the API, cropped by the browser to a 256 px JPEG of at most 512 KB | Small enough to check and store in one request |
 | Pasted pictures as data URIs | Pictures that are files are uploaded; data URIs in pasted HTML are left out | They can be megabytes inside a document |
 | `page_revisions.kind`, `content_hash` | `name` (NULL = automatic) and `state_vector` | The vector tells whether the content changed, which a hash of the bytes cannot |
-| A performance test at 5k and 20k blocks | At 2k, 5k and 20k blocks, failing at twice the target | CI machines are slower than the laptop the target is for. The medians are attached to each run |
+| A performance test at 5k and 20k blocks | At 2k, 5k and 20k blocks, failing at four times the target after ten warm-up key presses | CI runs the development build on shared machines. The medians are attached to each run |
 
 Files are not copied when a page moves to another workspace; they stay readable through the reference. Somebody who knows a file's ID and can see a page that refers to it can open the file: the ID is random and only appears in pages one can see.
 
@@ -355,6 +355,21 @@ Files are not copied when a page moves to another workspace; they stay readable 
 - **Risks:** scope. The formula function set will be **frozen in a spec document** before implementation.
 
 **Phase 7 report.**
+
+### Changes made during Phase 7
+
+| Planned | Now | Why |
+|---|---|---|
+| `row_value_options`, `row_value_people`, `row_relations` | One table, `row_value_items`, for every multi-valued property | The three tables had the same shape and the same queries. One table means one code path for filters, groups and copies (ADR-0007, amended) |
+| `kind = database_row` | `kind = row` | Shorter, and the parent always is a database |
+| `workspace_id`, `version`, `deleted_at` on properties and views; `is_computed` on values | Left out | The database page has the workspace; deleted properties are gone with their values; computed values are known from the property type |
+| `PATCH /rows/{id}/values` | `PUT /rows/{id}/values/{property_id}`, one value per request | `If-Match` names the version of one value. Several values are set when a row is created |
+| `If-Match` on every value | On single values only | A multi-select or relation is replaced as a whole, so there is nothing to merge |
+| Recompute tasks | Computed in the same request for databases of up to 1,000 rows; the task `databases.recompute` for larger ones | People see their result at once in the usual case |
+| `now()` in formulas | Left out | A stored result would be wrong a moment later. See [FORMULA_LANGUAGE.md](FORMULA_LANGUAGE.md) |
+| Date filters by moment | By UTC day | "Is on 31 January" should match every time of that day |
+| TanStack Table | Our own table on TanStack Virtual, with virtual rows and columns | Sorting, filtering and grouping happen on the server, so the table library would only lay out cells. One fewer dependency |
+| Hypothesis tests comparing SQL with an in-memory evaluator; `EXPLAIN` plans on 100k rows | Not done yet | To be added with the Phase 11 performance work. Integration tests cover each operator |
 
 ---
 

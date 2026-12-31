@@ -44,6 +44,14 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `GET /api/v1/files/{id}/content` | A `302` to a short-lived address in the storage. `?download=true` asks the browser to save it |
 | `PUT`, `DELETE /api/v1/users/me/avatar` | Set the profile picture (a 256 px JPEG in the body, at most 512 KB), or remove it |
 | `GET /api/v1/users/{id}/avatar/{avatar_id}` | A `302` to the picture. The address changes with the picture, so it is cached for 12 hours |
+| `POST /api/v1/pages` with `"kind": "database"` | Add a database: a page with a title property, a Tags property and a table view |
+| `GET /api/v1/databases/{id}` | Properties (with options, result types and formula problems) and views |
+| `POST /api/v1/databases/{id}/properties`, `PATCH`, `DELETE /api/v1/properties/{id}` | Add, change or delete a property. A new type converts the values. `paired_name` makes a relation two-way |
+| `POST /api/v1/databases/{id}/views`, `PATCH`, `DELETE /api/v1/views/{id}` | Views and their filters, sorts, groups and columns. The last view cannot be deleted (`409 last_view`) |
+| `POST /api/v1/databases/{id}/query` | Rows, filtered, sorted and searched, 50 at a time with `next_cursor`. `group` gives one board column |
+| `POST /api/v1/databases/{id}/groups` | How many rows each option, person or checkbox state has |
+| `POST /api/v1/databases/{id}/rows`, `GET /api/v1/rows/{id}` | Add a row with values (the client chooses the ID); one row. Rows are pages: move, delete and restore them through `/pages` |
+| `PUT /api/v1/rows/{id}/values/{property_id}` | Set one value. With `If-Match: <version>`, a value somebody else changed gives `412 value_changed` |
 | `WS /ws/doc/{page_id}` | The realtime connection for one page (served by the `realtime` process, port 8001 locally). See below |
 
 ## Realtime connection
