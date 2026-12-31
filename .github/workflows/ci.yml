@@ -103,7 +103,9 @@ jobs:
         run: pnpm audit
       - name: Vulnerabilities (api)
         if: ${{ !cancelled() }}
-        run: uv run pip-audit
+        # CVE-2026-137940: Pillow's ImageMath with crafted TIFF files, not fixed yet. The app never
+        # uses ImageMath and opens only PNG, JPEG, GIF, WebP and AVIF. See the security guide.
+        run: uv run pip-audit --ignore-vuln CVE-2026-137940
         working-directory: apps/api
 
   images:
