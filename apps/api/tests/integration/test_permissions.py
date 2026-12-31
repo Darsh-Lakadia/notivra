@@ -94,6 +94,18 @@ MATRIX = [
     Rule("POST", f"{F}/parts", ("owner",), {"numbers": [1]}, accepted=(409,), page=True),
     Rule("POST", f"{F}/complete", ("owner",), {}, page=True),
     Rule("GET", f"{P}/backlinks", MEMBERS, page=True),
+    Rule("GET", f"{P}/sharing", MEMBERS, page=True),
+    Rule(
+        "PUT",
+        f"{P}/permissions",
+        MANAGERS,
+        {"user_id": "{target}", "access_level": "can_edit"},
+        page=True,
+    ),
+    Rule("DELETE", f"{P}/permissions/{{permission}}", MANAGERS, page=True),
+    Rule("PUT", f"{P}/inheritance", MANAGERS, {"inherit_permissions": False}, page=True),
+    Rule("POST", f"{P}/share-links", MANAGERS, {}, page=True),
+    Rule("DELETE", "/share-links/{link}", MANAGERS, page=True),
     # Guests search too, and find only what is shared with them.
     Rule("GET", "/search?q=Page&workspace_id={workspace}", EVERYONE),
     Rule("GET", "/search/suggest?q=Pag&workspace_id={workspace}", EVERYONE),
@@ -145,6 +157,10 @@ PUBLIC = {
     ("POST", "/auth/confirm-email-change"),
     ("POST", "/auth/login"),
     ("POST", "/auth/logout"),
+    # Anyone with a share link. The token is the permission.
+    ("GET", "/share/{token}"),
+    ("GET", "/share/{token}/pages/{page_id}"),
+    ("GET", "/share/{token}/files/{file_id}"),
 }
 
 UNKNOWN_ID = "01a28dd5-c262-7634-b59b-7adf84468ebf"
@@ -229,7 +245,15 @@ async def test_matrix(sign_in: SignIn, database: Database, rule: Rule, person: s
     )
     row = await owner.post(f"/databases/{tasks['id']}/rows", json={"id": str(new_id())})
     body = {"email": "someone@example.com", "role": "member"}
+    target_id = (await people["target"].get("/users/me")).json()["id"]
+    shared = await owner.put(
+        f"/pages/{page['id']}/permissions",
+        json={"user_id": target_id, "access_level": "can_view"},
+    )
+    link = await owner.post(f"/pages/{page['id']}/share-links", json={})
     ids = {
+        "permission": next(entry["id"] for entry in shared.json()["entries"] if entry["user"]),
+        "link": link.json()["id"],
         "database": tasks["id"],
         "property": stage.json()["id"],
         "view": schema["views"][0]["id"],

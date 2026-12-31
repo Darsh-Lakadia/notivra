@@ -178,3 +178,77 @@ class RevisionResponse(RevisionSummary):
     page_id: uuid.UUID
     # ProseMirror JSON, as the editor shows it.
     content: dict[str, Any]
+
+
+# --- Sharing ---
+
+SharedLevel = Literal["can_view", "can_comment", "can_edit", "full_access"]
+
+
+class PermissionEntry(BaseModel):
+    """Access shared with one person, or with every member when `user` is null."""
+
+    id: uuid.UUID
+    user: UserSummary | None
+    access_level: SharedLevel
+    # Set when it was shared on a page above, which this page inherits from.
+    inherited_from: PageSummary | None
+
+
+class ShareLinkResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    include_subpages: bool
+    expires_at: datetime | None
+    created_at: datetime
+
+
+class NewShareLink(ShareLinkResponse):
+    # Shown once. Only its hash is stored, so a lost link cannot be shown again.
+    token: str
+
+
+class SharingResponse(BaseModel):
+    inherit_permissions: bool
+    # Every member's access, unless the page or one above it stops inheriting.
+    member_default_access: AccessLevel
+    # The nearest page above that stops inheriting, if any.
+    restricted_by: PageSummary | None
+    entries: list[PermissionEntry]
+    # Only for those who can manage the page.
+    links: list[ShareLinkResponse] | None
+
+
+class SetPermissionRequest(BaseModel):
+    # Null shares with every member of the workspace. Guests are never included.
+    user_id: uuid.UUID | None
+    access_level: SharedLevel
+
+
+class InheritanceRequest(BaseModel):
+    inherit_permissions: bool
+
+
+class CreateShareLinkRequest(BaseModel):
+    include_subpages: bool = True
+    expires_at: datetime | None = None
+
+
+class SharedPageInfo(PageSummary):
+    cover: PageCover | None
+    full_width: bool
+
+
+class SharedPage(BaseModel):
+    """A page as anyone with the link sees it."""
+
+    page: SharedPageInfo
+    # ProseMirror JSON. Null until somebody wrote in the page.
+    content: dict[str, Any] | None
+    # The shared pages directly below.
+    children: list[PageSummary]
+    # From the shared page down to the parent of this one.
+    breadcrumbs: list[PageSummary]
+    # Pages the content links to that the link shows too. Other links show no title.
+    linked_pages: list[PageSummary]

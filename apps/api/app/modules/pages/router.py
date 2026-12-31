@@ -7,6 +7,7 @@ from fastapi import APIRouter, Header, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
+from app.core.authz import AccessLevel
 from app.core.client_info import ClientInfoDep
 from app.core.pagination import CursorPage, PageParams
 from app.modules.databases.schemas import (
@@ -39,35 +40,51 @@ from app.modules.pages.dependencies import (
     PageFilesDep,
     PageRevisionsDep,
     PageServiceDep,
+    PageSharingDep,
 )
 from app.modules.pages.models import Page
 from app.modules.pages.repository import SearchFilter
 from app.modules.pages.schemas import (
     CreatePageRequest,
+    CreateShareLinkRequest,
     DuplicatePageRequest,
     FoundPage,
     HiddenPage,
+    InheritanceRequest,
     MoveFavoriteRequest,
     MovePageRequest,
+    NewShareLink,
     PageContent,
     PageCover,
     PageNode,
     PageResponse,
+    PageSummary,
+    PermissionEntry,
     RecentPage,
     RevisionResponse,
     RevisionSummary,
     SaveRevisionRequest,
     SearchResult,
+    SetPermissionRequest,
+    SharedPage,
+    SharedPageInfo,
+    ShareLinkResponse,
+    SharingResponse,
     UpdatePageRequest,
 )
 from app.modules.pages.service import TreeItem
+from app.modules.pages.sharing import PublicPage, Sharing
 from app.modules.sessions.dependencies import ActorDep
+from app.modules.users.schemas import UserSummary
 
 router = APIRouter(prefix="/pages", tags=["pages"])
 files_router = APIRouter(prefix="/files", tags=["files"])
 revisions_router = APIRouter(prefix="/revisions", tags=["pages"])
 lists_router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["pages"])
 search_router = APIRouter(prefix="/search", tags=["search"])
+links_router = APIRouter(prefix="/share-links", tags=["sharing"])
+# Without an account: anyone who has the link.
+public_router = APIRouter(prefix="/share", tags=["sharing"])
 databases_router = APIRouter(prefix="/databases", tags=["databases"])
 properties_router = APIRouter(prefix="/properties", tags=["databases"])
 views_router = APIRouter(prefix="/views", tags=["databases"])
@@ -611,3 +628,158 @@ async def set_value(
 ) -> RowResponse:
     """One cell. With If-Match, a value somebody else changed in the meantime gives 412."""
     return await databases.set_value(actor, row_id, property_id, body.value, if_match)
+
+
+# --- Sharing ---
+
+
+def _sharing(sharing: Sharing) -> SharingResponse:
+    return SharingResponse(
+        inherit_permissions=sharing.page.inherit_permissions,
+        member_default_access=sharing.default_access,
+        restricted_by=sharing.restricted_by and PageSummary.model_validate(sharing.restricted_by),
+        entries=[
+            PermissionEntry.model_validate(
+                {
+                    "id": entry.permission.id,
+                    "user": entry.user and UserSummary.model_validate(entry.user),
+                    "access_level": entry.permission.access_level,
+                    "inherited_from": entry.inherited_from
+                    and PageSummary.model_validate(entry.inherited_from),
+                }
+            )
+            for entry in sharing.entries
+        ],
+        links=None
+        if sharing.links is None
+        else [ShareLinkResponse.model_validate(link) for link in sharing.links],
+    )
+
+
+@router.get("/{page_id}/sharing", operation_id="getSharing")
+async def get_sharing(
+    page_id: uuid.UUID, actor: ActorDep, sharing: PageSharingDep
+) -> SharingResponse:
+    """Who can open the page and how, and its links. Links only for those with full access."""
+    return _sharing(await sharing.get(actor, page_id))
+
+
+@router.put("/{page_id}/permissions", operation_id="setPermission")
+async def set_permission(
+    page_id: uuid.UUID,
+    body: SetPermissionRequest,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> SharingResponse:
+    """Share the page with a person, or with every member, or change their access. It applies
+    to the pages below too, except those that stop inheriting."""
+    await sharing.set_permission(
+        actor, page_id, body.user_id, AccessLevel(body.access_level), client
+    )
+    return _sharing(await sharing.get(actor, page_id))
+
+
+@router.delete(
+    "/{page_id}/permissions/{permission_id}",
+    operation_id="removePermission",
+    status_code=HTTPStatus.NO_CONTENT,
+)
+async def remove_permission(
+    page_id: uuid.UUID,
+    permission_id: uuid.UUID,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> None:
+    await sharing.remove_permission(actor, page_id, permission_id, client)
+
+
+@router.put("/{page_id}/inheritance", operation_id="setInheritance")
+async def set_inheritance(
+    page_id: uuid.UUID,
+    body: InheritanceRequest,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> SharingResponse:
+    """`false` restricts the page to the people it is shared with directly. Whoever does it
+    keeps full access."""
+    await sharing.set_inheritance(actor, page_id, inherit=body.inherit_permissions, client=client)
+    return _sharing(await sharing.get(actor, page_id))
+
+
+@router.post(
+    "/{page_id}/share-links", operation_id="createShareLink", status_code=HTTPStatus.CREATED
+)
+async def create_share_link(
+    page_id: uuid.UUID,
+    body: CreateShareLinkRequest,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> NewShareLink:
+    """A link that anyone can read the page with, without an account. The token is shown once."""
+    link, token = await sharing.create_link(
+        actor,
+        page_id,
+        include_subpages=body.include_subpages,
+        expires_at=body.expires_at,
+        client=client,
+    )
+    return NewShareLink.model_validate({**vars(link), "token": token})
+
+
+@links_router.delete(
+    "/{link_id}", operation_id="revokeShareLink", status_code=HTTPStatus.NO_CONTENT
+)
+async def revoke_share_link(
+    link_id: uuid.UUID, actor: ActorDep, sharing: PageSharingDep, client: ClientInfoDep
+) -> None:
+    """The link stops working at once."""
+    await sharing.revoke_link(actor, link_id, client)
+
+
+def _public(shared: PublicPage) -> SharedPage:
+    page = shared.page
+    return SharedPage(
+        page=SharedPageInfo.model_validate(
+            {**vars(page), "cover": _cover(page), "full_width": page.full_width}
+        ),
+        content=shared.content,
+        children=[PageSummary.model_validate(child) for child in shared.children],
+        breadcrumbs=[PageSummary.model_validate(item) for item in shared.breadcrumbs],
+        linked_pages=[PageSummary.model_validate(item) for item in shared.linked],
+    )
+
+
+@public_router.get("/{token}", operation_id="openSharedPage")
+async def open_shared_page(
+    token: str, sharing: PageSharingDep, client: ClientInfoDep
+) -> SharedPage:
+    """The shared page, for anyone with the link."""
+    return _public(await sharing.open(token, None, client))
+
+
+@public_router.get("/{token}/pages/{page_id}", operation_id="openSharedSubpage")
+async def open_shared_subpage(
+    token: str, page_id: uuid.UUID, sharing: PageSharingDep, client: ClientInfoDep
+) -> SharedPage:
+    """A page below the shared one, when the link includes them."""
+    return _public(await sharing.open(token, page_id, client))
+
+
+@public_router.get(
+    "/{token}/files/{file_id}",
+    operation_id="getSharedFile",
+    status_code=HTTPStatus.FOUND,
+    response_class=RedirectResponse,
+)
+async def get_shared_file(
+    token: str, file_id: uuid.UUID, sharing: PageSharingDep, client: ClientInfoDep
+) -> RedirectResponse:
+    """An image or file that a shared page shows."""
+    url = await sharing.sign_file(token, file_id, client)
+    return RedirectResponse(
+        url, HTTPStatus.FOUND, {"Cache-Control": f"private, max-age={DOWNLOAD_SECONDS // 2}"}
+    )

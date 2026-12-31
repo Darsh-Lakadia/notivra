@@ -6,6 +6,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    LargeBinary,
     SmallInteger,
     Text,
     UniqueConstraint,
@@ -156,6 +157,26 @@ class PagePermission(Base):
     # NULL stands for all members of the workspace. Guests are not included.
     user_id: Mapped[uuid.UUID | None]
     access_level: Mapped[str]
+
+
+class ShareLink(Base):
+    """A page that anyone with the link can read, without an account. Only its hash is kept."""
+
+    __tablename__ = "share_links"
+    __table_args__ = (Index("ix_share_links_page", "page_id", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    page_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pages.id", ondelete="CASCADE"))
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    # The pages below are shared too, except those that do not inherit access.
+    include_subpages: Mapped[bool] = mapped_column(server_default="true")
+    expires_at: Mapped[datetime | None]
+    revoked_at: Mapped[datetime | None]
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Favorite(Base):

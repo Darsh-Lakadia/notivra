@@ -9,6 +9,7 @@ from app.modules.pages.databases import PageDatabases
 from app.modules.pages.files import PageFiles
 from app.modules.pages.revisions import PageRevisions
 from app.modules.pages.service import PageService
+from app.modules.pages.sharing import PageSharing
 
 
 def get_page_service(request: Request, session: SessionDep, audit: AuditDep) -> PageService:
@@ -45,3 +46,15 @@ def get_page_databases(request: Request, session: SessionDep, audit: AuditDep) -
 
 
 PageDatabasesDep = Annotated[PageDatabases, Depends(get_page_databases)]
+
+
+def get_page_sharing(
+    request: Request, session: SessionDep, audit: AuditDep, limiter: LimiterDep
+) -> PageSharing:
+    state = request.app.state
+    return PageSharing(
+        session, storage=state.storage, audit=audit, realtime=state.realtime, limiter=limiter
+    )
+
+
+PageSharingDep = Annotated[PageSharing, Depends(get_page_sharing)]

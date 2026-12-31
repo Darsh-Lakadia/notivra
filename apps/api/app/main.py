@@ -24,7 +24,9 @@ from app.modules.health.router import router as health_router
 from app.modules.pages.router import (
     databases_router,
     files_router,
+    links_router,
     properties_router,
+    public_router,
     revisions_router,
     rows_router,
     search_router,
@@ -99,6 +101,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         databases_router,
         properties_router,
         views_router,
+        links_router,
+        public_router,
         rows_router,
         search_router,
         revisions_router,

@@ -2384,6 +2384,258 @@
         }
       }
     },
+    "/api/v1/pages/{page_id}/sharing": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Get Sharing",
+        "description": "Who can open the page and how, and its links. Links only for those with full access.",
+        "operationId": "getSharing",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/permissions": {
+      "put": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Set Permission",
+        "description": "Share the page with a person, or with every member, or change their access. It applies\nto the pages below too, except those that stop inheriting.",
+        "operationId": "setPermission",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPermissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/permissions/{permission_id}": {
+      "delete": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Remove Permission",
+        "operationId": "removePermission",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          },
+          {
+            "name": "permission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Permission Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/inheritance": {
+      "put": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Set Inheritance",
+        "description": "`false` restricts the page to the people it is shared with directly. Whoever does it\nkeeps full access.",
+        "operationId": "setInheritance",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InheritanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pages/{page_id}/share-links": {
+      "post": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Create Share Link",
+        "description": "A link that anyone can read the page with, without an account. The token is shown once.",
+        "operationId": "createShareLink",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewShareLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/pages": {
       "get": {
         "tags": [
@@ -3709,6 +3961,185 @@
         }
       }
     },
+    "/api/v1/share-links/{link_id}": {
+      "delete": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Revoke Share Link",
+        "description": "The link stops working at once.",
+        "operationId": "revokeShareLink",
+        "parameters": [
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Link Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/share/{token}": {
+      "get": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Open Shared Page",
+        "description": "The shared page, for anyone with the link.",
+        "operationId": "openSharedPage",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/share/{token}/pages/{page_id}": {
+      "get": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Open Shared Subpage",
+        "description": "A page below the shared one, when the link includes them.",
+        "operationId": "openSharedSubpage",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/share/{token}/files/{file_id}": {
+      "get": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Get Shared File",
+        "description": "An image or file that a shared page shows.",
+        "operationId": "getSharedFile",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/rows/{row_id}": {
       "get": {
         "tags": [
@@ -4474,6 +4905,29 @@
           "id"
         ],
         "title": "CreateRowRequest"
+      },
+      "CreateShareLinkRequest": {
+        "properties": {
+          "include_subpages": {
+            "type": "boolean",
+            "title": "Include Subpages",
+            "default": true
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "title": "CreateShareLinkRequest"
       },
       "CreateViewRequest": {
         "properties": {
@@ -5349,6 +5803,19 @@
         "title": "HiddenPage",
         "description": "A page in the trash or the archive."
       },
+      "InheritanceRequest": {
+        "properties": {
+          "inherit_permissions": {
+            "type": "boolean",
+            "title": "Inherit Permissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inherit_permissions"
+        ],
+        "title": "InheritanceRequest"
+      },
       "InvitationResponse": {
         "properties": {
           "id": {
@@ -5599,6 +6066,49 @@
           "parent_id"
         ],
         "title": "MovePageRequest"
+      },
+      "NewShareLink": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "include_subpages": {
+            "type": "boolean",
+            "title": "Include Subpages"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "include_subpages",
+          "expires_at",
+          "created_at",
+          "token"
+        ],
+        "title": "NewShareLink"
       },
       "OptionInput": {
         "properties": {
@@ -6051,6 +6561,54 @@
           "kind"
         ],
         "title": "PageSummary"
+      },
+      "PermissionEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access_level": {
+            "type": "string",
+            "enum": [
+              "can_view",
+              "can_comment",
+              "can_edit",
+              "full_access"
+            ],
+            "title": "Access Level"
+          },
+          "inherited_from": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user",
+          "access_level",
+          "inherited_from"
+        ],
+        "title": "PermissionEntry",
+        "description": "Access shared with one person, or with every member when `user` is null."
       },
       "ProblemDetails": {
         "properties": {
@@ -6907,6 +7465,38 @@
         "title": "SessionResponse",
         "description": "A device where the user is signed in."
       },
+      "SetPermissionRequest": {
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "access_level": {
+            "type": "string",
+            "enum": [
+              "can_view",
+              "can_comment",
+              "can_edit",
+              "full_access"
+            ],
+            "title": "Access Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "access_level"
+        ],
+        "title": "SetPermissionRequest"
+      },
       "SetValueRequest": {
         "properties": {
           "value": {
@@ -6915,6 +7505,215 @@
         },
         "type": "object",
         "title": "SetValueRequest"
+      },
+      "ShareLinkResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "include_subpages": {
+            "type": "boolean",
+            "title": "Include Subpages"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "include_subpages",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "ShareLinkResponse"
+      },
+      "SharedPage": {
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/SharedPageInfo"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/PageSummary"
+            },
+            "type": "array",
+            "title": "Children"
+          },
+          "breadcrumbs": {
+            "items": {
+              "$ref": "#/components/schemas/PageSummary"
+            },
+            "type": "array",
+            "title": "Breadcrumbs"
+          },
+          "linked_pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageSummary"
+            },
+            "type": "array",
+            "title": "Linked Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "content",
+          "children",
+          "breadcrumbs",
+          "linked_pages"
+        ],
+        "title": "SharedPage",
+        "description": "A page as anyone with the link sees it."
+      },
+      "SharedPageInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageCover"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "full_width": {
+            "type": "boolean",
+            "title": "Full Width"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "icon",
+          "icon_file_id",
+          "kind",
+          "cover",
+          "full_width"
+        ],
+        "title": "SharedPageInfo"
+      },
+      "SharingResponse": {
+        "properties": {
+          "inherit_permissions": {
+            "type": "boolean",
+            "title": "Inherit Permissions"
+          },
+          "member_default_access": {
+            "$ref": "#/components/schemas/AccessLevel"
+          },
+          "restricted_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "links": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ShareLinkResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inherit_permissions",
+          "member_default_access",
+          "restricted_by",
+          "entries",
+          "links"
+        ],
+        "title": "SharingResponse"
       },
       "SignPartsRequest": {
         "properties": {

@@ -32,7 +32,7 @@ from app.core.ids import new_id
 from app.core.pagination import PageParams, fetch_page
 from app.modules.databases.models import Item
 from app.modules.documents.models import DocumentReference
-from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit
+from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit, ShareLink
 from app.modules.search.models import SearchChunk
 from app.modules.workspaces.models import WorkspaceMember
 
@@ -419,8 +419,78 @@ class PageRepository:
         )
         return result.all()
 
-    async def grant(self, page: Page, user_id: uuid.UUID, access: AccessLevel) -> None:
-        """Share a page with one person, or change what was shared with them before."""
+    async def get_permission(self, permission_id: uuid.UUID) -> PagePermission | None:
+        return await self._session.get(PagePermission, permission_id)
+
+    async def delete_permission(self, permission: PagePermission) -> None:
+        await self._session.delete(permission)
+
+    async def pages_showing_file(self, file_id: uuid.UUID) -> Sequence[uuid.UUID]:
+        """Pages whose content, icon or cover shows the file."""
+        result = await self._session.scalars(
+            union_all(
+                select(DocumentReference.page_id).where(
+                    DocumentReference.target_type == "file", DocumentReference.target_id == file_id
+                ),
+                select(Page.id).where(Page.icon_file_id == file_id),
+                select(Page.id).where(Page.cover_file_id == file_id),
+            )
+        )
+        return result.all()
+
+    async def linked_pages(self, page_id: uuid.UUID) -> Sequence[uuid.UUID]:
+        """Pages that the content of this one links to or mentions."""
+        result = await self._session.scalars(
+            select(DocumentReference.target_id).where(
+                DocumentReference.page_id == page_id, DocumentReference.target_type == "page"
+            )
+        )
+        return result.all()
+
+    async def list_public_children(self, parent_id: uuid.UUID) -> Sequence[Page]:
+        """The pages a share link shows below this one: visible, and inheriting access."""
+        result = await self._session.scalars(
+            select(Page)
+            .where(
+                Page.parent_id == parent_id,
+                Page.kind != "row",
+                Page.inherit_permissions,
+                Page.deleted_at.is_(None),
+                Page.archived_at.is_(None),
+            )
+            .order_by(Page.position, Page.id)
+        )
+        return result.all()
+
+    # --- Share links ---
+
+    def add_link(self, link: ShareLink) -> None:
+        self._session.add(link)
+
+    async def get_link(self, link_id: uuid.UUID) -> ShareLink | None:
+        return await self._session.get(ShareLink, link_id)
+
+    async def find_link(self, token_hash: bytes) -> ShareLink | None:
+        return await self._session.scalar(
+            select(ShareLink).where(ShareLink.token_hash == token_hash)
+        )
+
+    async def list_links(self, page_id: uuid.UUID, now: datetime) -> Sequence[ShareLink]:
+        """Links that still work."""
+        result = await self._session.scalars(
+            select(ShareLink)
+            .where(
+                ShareLink.page_id == page_id,
+                ShareLink.revoked_at.is_(None),
+                or_(ShareLink.expires_at.is_(None), ShareLink.expires_at > now),
+            )
+            .order_by(ShareLink.created_at)
+        )
+        return result.all()
+
+    async def grant(self, page: Page, user_id: uuid.UUID | None, access: AccessLevel) -> None:
+        """Share a page with one person, or every member when `user_id` is None, or change
+        what was shared with them before."""
         statement = upsert(PagePermission).values(
             id=new_id(),
             workspace_id=page.workspace_id,

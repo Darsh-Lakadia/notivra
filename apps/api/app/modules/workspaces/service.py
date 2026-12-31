@@ -50,6 +50,12 @@ class WorkspaceAccess:
     async def lock(self, workspace_id: uuid.UUID) -> None:
         await self._workspaces.lock(workspace_id)
 
+    async def membership_of(
+        self, user_id: uuid.UUID, workspace_id: uuid.UUID
+    ) -> WorkspaceMember | None:
+        """Someone else's membership, for example of a person a page is shared with."""
+        return await self._workspaces.get_membership(workspace_id, user_id)
+
     async def memberships(self, actor: Actor) -> Sequence[WorkspaceMember]:
         """Every workspace the actor is in."""
         return await self._workspaces.list_memberships(actor.user_id)
