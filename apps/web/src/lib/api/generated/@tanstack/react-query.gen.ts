@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, createFile, createPage, createProperty, createRow, createView, createWorkspace, declineInvitation, deleteAccount, deleteFile, deletePage, deleteProperty, deleteView, deleteWorkspace, duplicatePage, forgotPassword, getAvatar, getCurrentUser, getDatabase, getFile, getFileContent, getLiveness, getPage, getPageContent, getReadiness, getRevision, getRow, getWorkspace, groupDatabase, inviteMember, listArchive, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, queryDatabase, register, removeAvatar, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, saveRevision, searchPages, setAvatar, setValue, signFileParts, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateProperty, updateView, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
-import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreatePropertyData, CreatePropertyError, CreatePropertyResponse, CreateRowData, CreateRowError, CreateRowResponse, CreateViewData, CreateViewError, CreateViewResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeletePropertyData, DeletePropertyError, DeletePropertyResponse, DeleteViewData, DeleteViewError, DeleteViewResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetDatabaseData, GetDatabaseError, GetDatabaseResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetRowData, GetRowError, GetRowResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, GroupDatabaseData, GroupDatabaseError, GroupDatabaseResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, QueryDatabaseData, QueryDatabaseError, QueryDatabaseResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SetValueData, SetValueError, SetValueResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdatePropertyData, UpdatePropertyError, UpdatePropertyResponse, UpdateViewData, UpdateViewError, UpdateViewResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
+import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, createFile, createPage, createProperty, createRow, createView, createWorkspace, declineInvitation, deleteAccount, deleteFile, deletePage, deleteProperty, deleteView, deleteWorkspace, duplicatePage, forgotPassword, getAvatar, getCurrentUser, getDatabase, getFile, getFileContent, getFilePreview, getLiveness, getPage, getPageContent, getReadiness, getRevision, getRow, getStorageUsage, getWorkspace, groupDatabase, inviteMember, listArchive, listBacklinks, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, queryDatabase, register, removeAvatar, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, saveRevision, searchContent, searchPages, setAvatar, setValue, signFileParts, suggestPages, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateProperty, updateView, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
+import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreatePropertyData, CreatePropertyError, CreatePropertyResponse, CreateRowData, CreateRowError, CreateRowResponse, CreateViewData, CreateViewError, CreateViewResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeletePropertyData, DeletePropertyError, DeletePropertyResponse, DeleteViewData, DeleteViewError, DeleteViewResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetDatabaseData, GetDatabaseError, GetDatabaseResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFilePreviewData, GetFilePreviewError, GetFilePreviewResponse, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetRowData, GetRowError, GetRowResponse, GetStorageUsageData, GetStorageUsageError, GetStorageUsageResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, GroupDatabaseData, GroupDatabaseError, GroupDatabaseResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListBacklinksData, ListBacklinksError, ListBacklinksResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, QueryDatabaseData, QueryDatabaseError, QueryDatabaseResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchContentData, SearchContentError, SearchContentResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SetValueData, SetValueError, SetValueResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, SuggestPagesData, SuggestPagesError, SuggestPagesResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdatePropertyData, UpdatePropertyError, UpdatePropertyResponse, UpdateViewData, UpdateViewError, UpdateViewResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1072,6 +1072,26 @@ export const visitPageMutation = (options?: Partial<Options<VisitPageData>>): Us
     return mutationOptions;
 };
 
+export const listBacklinksQueryKey = (options: Options<ListBacklinksData>) => createQueryKey('listBacklinks', options);
+
+/**
+ * List Backlinks
+ *
+ * Pages that link to or mention this one, as far as the user can see them.
+ */
+export const listBacklinksOptions = (options: Options<ListBacklinksData>) => queryOptions<ListBacklinksResponse, ListBacklinksError, ListBacklinksResponse, ReturnType<typeof listBacklinksQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listBacklinks({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listBacklinksQueryKey(options)
+});
+
 export const getPageContentQueryKey = (options: Options<GetPageContentData>) => createQueryKey('getPageContent', options);
 
 /**
@@ -1432,6 +1452,27 @@ export const listArchiveInfiniteOptions = (options: Options<ListArchiveData>) =>
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
+export const getStorageUsageQueryKey = (options: Options<GetStorageUsageData>) => createQueryKey('getStorageUsage', options);
+
+/**
+ * Get Storage Usage
+ *
+ * What the files of the workspace take up, by kind, and the largest ones. For owners and
+ * admins.
+ */
+export const getStorageUsageOptions = (options: Options<GetStorageUsageData>) => queryOptions<GetStorageUsageResponse, GetStorageUsageError, GetStorageUsageResponse, ReturnType<typeof getStorageUsageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getStorageUsage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getStorageUsageQueryKey(options)
+});
+
 /**
  * Create File
  *
@@ -1546,6 +1587,27 @@ export const getFileContentOptions = (options: Options<GetFileContentData>) => q
         return data;
     },
     queryKey: getFileContentQueryKey(options)
+});
+
+export const getFilePreviewQueryKey = (options: Options<GetFilePreviewData>) => createQueryKey('getFilePreview', options);
+
+/**
+ * Get File Preview
+ *
+ * A smaller picture of an image, or of the first page of a PDF, as WebP. It is made in the
+ * background after the upload, so it may not be there yet.
+ */
+export const getFilePreviewOptions = (options: Options<GetFilePreviewData>) => queryOptions<GetFilePreviewResponse, GetFilePreviewError, GetFilePreviewResponse, ReturnType<typeof getFilePreviewQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getFilePreview({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getFilePreviewQueryKey(options)
 });
 
 export const getDatabaseQueryKey = (options: Options<GetDatabaseData>) => createQueryKey('getDatabase', options);
@@ -1766,6 +1828,47 @@ export const setValueMutation = (options?: Partial<Options<SetValueData>>): UseM
     };
     return mutationOptions;
 };
+
+export const searchContentQueryKey = (options: Options<SearchContentData>) => createQueryKey('searchContent', options);
+
+/**
+ * Search Content
+ *
+ * Pages by the words in their title and content, the best matches first. Only pages the
+ * user can open are found.
+ */
+export const searchContentOptions = (options: Options<SearchContentData>) => queryOptions<SearchContentResponse, SearchContentError, SearchContentResponse, ReturnType<typeof searchContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await searchContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: searchContentQueryKey(options)
+});
+
+export const suggestPagesQueryKey = (options: Options<SuggestPagesData>) => createQueryKey('suggestPages', options);
+
+/**
+ * Suggest Pages
+ *
+ * Titles that look like what is typed, for the search box. Typos are forgiven.
+ */
+export const suggestPagesOptions = (options: Options<SuggestPagesData>) => queryOptions<SuggestPagesResponse, SuggestPagesError, SuggestPagesResponse, ReturnType<typeof suggestPagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await suggestPages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: suggestPagesQueryKey(options)
+});
 
 export const getRevisionQueryKey = (options: Options<GetRevisionData>) => createQueryKey('getRevision', options);
 

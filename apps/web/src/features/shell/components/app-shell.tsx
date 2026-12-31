@@ -13,6 +13,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { SearchDialog } from "@/features/search";
 import { SettingsDialog } from "@/features/settings";
 import { useWorkspace } from "@/features/workspaces";
 import { openWorkspace } from "@/lib/api/generated/sdk.gen";
@@ -99,6 +100,7 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
         <SidebarContext value={controls}>{children}</SidebarContext>
       </div>
       <SettingsDialog />
+      <SearchDialog />
     </div>
   );
 }

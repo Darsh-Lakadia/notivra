@@ -13,3 +13,4 @@ export { favoritesKey, levelKey } from "./queries";
 export { canEdit, isEditable, pageHref, titleOf } from "./utils/page";
 export { useDragSensors } from "./hooks/use-drag-sensors";
 export { COVER_PRESETS } from "./components/page-cover";
+export { timeAgo } from "./utils/time-ago";

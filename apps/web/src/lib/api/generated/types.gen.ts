@@ -466,6 +466,10 @@ export type FileResponse = {
      * Content Type
      */
     content_type: string | null;
+    /**
+     * Has Preview
+     */
+    has_preview: boolean;
 };
 
 /**
@@ -680,6 +684,36 @@ export type InvitedWorkspace = {
      * Icon
      */
     icon: string | null;
+};
+
+/**
+ * LargeFile
+ */
+export type LargeFile = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * Content Type
+     */
+    content_type: string | null;
+    /**
+     * Page Id
+     */
+    page_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -1304,6 +1338,48 @@ export type SaveRevisionRequest = {
 };
 
 /**
+ * SearchResult
+ */
+export type SearchResult = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
+    /**
+     * Breadcrumbs
+     */
+    breadcrumbs: Array<PageSummary>;
+    /**
+     * Workspace Id
+     */
+    workspace_id: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Snippet
+     */
+    snippet: string | null;
+};
+
+/**
  * SessionResponse
  *
  * A device where the user is signed in.
@@ -1381,6 +1457,46 @@ export type Sort = {
      * Direction
      */
     direction?: 'ascending' | 'descending';
+};
+
+/**
+ * StorageKind
+ */
+export type StorageKind = {
+    /**
+     * Kind
+     */
+    kind: 'image' | 'video' | 'audio' | 'pdf' | 'other';
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+};
+
+/**
+ * StorageUsage
+ */
+export type StorageUsage = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * By Kind
+     */
+    by_kind: Array<StorageKind>;
+    /**
+     * Largest
+     */
+    largest: Array<LargeFile>;
 };
 
 /**
@@ -3198,6 +3314,38 @@ export type VisitPageResponses = {
 
 export type VisitPageResponse = VisitPageResponses[keyof VisitPageResponses];
 
+export type ListBacklinksData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/backlinks';
+};
+
+export type ListBacklinksErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListBacklinksError = ListBacklinksErrors[keyof ListBacklinksErrors];
+
+export type ListBacklinksResponses = {
+    /**
+     * Response Listbacklinks
+     *
+     * Successful Response
+     */
+    200: Array<FoundPage>;
+};
+
+export type ListBacklinksResponse = ListBacklinksResponses[keyof ListBacklinksResponses];
+
 export type GetPageContentData = {
     body?: never;
     path: {
@@ -3541,6 +3689,36 @@ export type ListArchiveResponses = {
 
 export type ListArchiveResponse = ListArchiveResponses[keyof ListArchiveResponses];
 
+export type GetStorageUsageData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/storage';
+};
+
+export type GetStorageUsageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetStorageUsageError = GetStorageUsageErrors[keyof GetStorageUsageErrors];
+
+export type GetStorageUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: StorageUsage;
+};
+
+export type GetStorageUsageResponse = GetStorageUsageResponses[keyof GetStorageUsageResponses];
+
 export type CreateFileData = {
     body: CreateFileRequest;
     path?: never;
@@ -3722,6 +3900,36 @@ export type GetFileContentResponses = {
 };
 
 export type GetFileContentResponse = GetFileContentResponses[keyof GetFileContentResponses];
+
+export type GetFilePreviewData = {
+    body?: never;
+    path: {
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{file_id}/preview';
+};
+
+export type GetFilePreviewErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetFilePreviewError = GetFilePreviewErrors[keyof GetFilePreviewErrors];
+
+export type GetFilePreviewResponses = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetFilePreviewResponse = GetFilePreviewResponses[keyof GetFilePreviewResponses];
 
 export type GetDatabaseData = {
     body?: never;
@@ -4094,6 +4302,110 @@ export type SetValueResponses = {
 };
 
 export type SetValueResponse = SetValueResponses[keyof SetValueResponses];
+
+export type SearchContentData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Q
+         */
+        q: string;
+        /**
+         * Workspace Id
+         */
+        workspace_id?: string | null;
+        /**
+         * Kind
+         */
+        kind?: 'page' | 'database' | null;
+        /**
+         * Created By
+         */
+        created_by?: string | null;
+        /**
+         * Edited By
+         */
+        edited_by?: string | null;
+        /**
+         * Edited After
+         */
+        edited_after?: string | null;
+        /**
+         * Edited Before
+         */
+        edited_before?: string | null;
+        /**
+         * Include Archived
+         */
+        include_archived?: boolean;
+        /**
+         * Sort
+         */
+        sort?: 'relevance' | 'edited';
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/search';
+};
+
+export type SearchContentErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SearchContentError = SearchContentErrors[keyof SearchContentErrors];
+
+export type SearchContentResponses = {
+    /**
+     * Response Searchcontent
+     *
+     * Successful Response
+     */
+    200: Array<SearchResult>;
+};
+
+export type SearchContentResponse = SearchContentResponses[keyof SearchContentResponses];
+
+export type SuggestPagesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Q
+         */
+        q?: string;
+    };
+    url: '/api/v1/search/suggest';
+};
+
+export type SuggestPagesErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SuggestPagesError = SuggestPagesErrors[keyof SuggestPagesErrors];
+
+export type SuggestPagesResponses = {
+    /**
+     * Response Suggestpages
+     *
+     * Successful Response
+     */
+    200: Array<FoundPage>;
+};
+
+export type SuggestPagesResponse = SuggestPagesResponses[keyof SuggestPagesResponses];
 
 export type GetRevisionData = {
     body?: never;

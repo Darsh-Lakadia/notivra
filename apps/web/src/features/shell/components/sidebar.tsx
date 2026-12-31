@@ -4,6 +4,7 @@ import {
   Archive,
   House,
   type LucideIcon,
+  Search,
   Settings,
   SquarePen,
   Trash2,
@@ -16,6 +17,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { HiddenPages, SidebarPages, useCreatePage } from "@/features/pages";
+import { useSearchDialog } from "@/features/search";
 import { useSettings } from "@/features/settings";
 import { canCreatePages, canInvite, useWorkspace, WorkspaceSwitcher } from "@/features/workspaces";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,7 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
   const workspace = useWorkspace();
   const openSettings = useSettings((state) => state.open);
   const { createPage, isPending } = useCreatePage();
+  const openSearch = useSearchDialog((state) => state.open);
 
   return (
     <div className="flex h-full flex-col text-sidebar-foreground">
@@ -55,6 +58,17 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
         )}
       </div>
       <nav aria-label="Workspace" className="flex flex-col gap-px px-2">
+        <SidebarButton
+          icon={Search}
+          aria-keyshortcuts="Control+K Meta+K"
+          onClick={() => {
+            onNavigate?.();
+            openSearch();
+          }}
+        >
+          Search
+          <kbd className="ml-auto font-sans text-xs font-normal text-muted-foreground">Ctrl K</kbd>
+        </SidebarButton>
         <SidebarLink href={`/w/${workspace.id}` as Route} icon={House} onClick={onNavigate}>
           Home
         </SidebarLink>

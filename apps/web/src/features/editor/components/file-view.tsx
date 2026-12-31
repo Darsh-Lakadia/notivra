@@ -4,7 +4,7 @@ import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { Download, FileText, Music } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { downloadUrl, fileUrl, formatSize, useFile, useUpload } from "@/features/files";
+import { downloadUrl, fileUrl, formatSize, previewUrl, useFile, useUpload } from "@/features/files";
 import { getProblem } from "@/lib/api/problem";
 import { cn } from "@/lib/utils";
 
@@ -21,8 +21,12 @@ export function FileView({ node, deleteNode }: NodeViewProps) {
     type: string;
   };
   const upload = useUpload(fileId);
-  // Whether somebody else is still uploading it, or it is gone.
-  const file = useFile(fileId, { enabled: !upload });
+  const isPdf = type === "application/pdf";
+  // Whether somebody else is still uploading it, or it is gone. A PDF also shows its first page.
+  const file = useFile(fileId, {
+    enabled: !upload || (isPdf && upload.status === "done"),
+    waitForPreview: isPdf,
+  });
   const isGone = getProblem(file.error)?.status === 404 || !fileId;
   const isReady = upload ? upload.status === "done" : Boolean(file.data?.content_type);
   const isAudio = type.startsWith("audio/");
@@ -75,6 +79,24 @@ export function FileView({ node, deleteNode }: NodeViewProps) {
         )}
       </div>
       {upload && <UploadStatus upload={upload} onRemove={deleteNode} className="mt-1 w-fit" />}
+      {isPdf && isReady && fileId && file.data?.has_preview && (
+        <a
+          href={fileUrl(fileId)}
+          target="_blank"
+          rel="noopener"
+          aria-label={`Open ${name || "the PDF"}`}
+          className="mt-1 block w-fit overflow-hidden rounded-md border bg-white shadow-xs outline-none hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {/* The API sends the address of the picture in the storage, which next/image cannot load. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={previewUrl(fileId)}
+            alt={`The first page of ${name || "the PDF"}`}
+            loading="lazy"
+            className="block max-h-80 w-auto max-w-full"
+          />
+        </a>
+      )}
       {isAudio && isReady && fileId && (
         <audio controls preload="metadata" src={fileUrl(fileId)} className="mt-1 w-full" />
       )}

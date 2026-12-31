@@ -24,3 +24,6 @@ export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 export const fileUrl = (fileId: string) => `/api/v1/files/${fileId}/content`;
 
 export const downloadUrl = (fileId: string) => `${fileUrl(fileId)}?download=true`;
+
+/** A smaller picture of an image, or of the first page of a PDF. Made after the upload. */
+export const previewUrl = (fileId: string) => `/api/v1/files/${fileId}/preview`;

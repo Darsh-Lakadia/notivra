@@ -158,7 +158,8 @@ export const zFileResponse = z.object({
     id: z.uuid(),
     name: z.string(),
     size_bytes: z.int(),
-    content_type: z.string().nullable()
+    content_type: z.string().nullable(),
+    has_preview: z.boolean()
 });
 
 /**
@@ -263,6 +264,18 @@ export const zInvitedWorkspace = z.object({
     id: z.uuid(),
     name: z.string(),
     icon: z.string().nullable()
+});
+
+/**
+ * LargeFile
+ */
+export const zLargeFile = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    size_bytes: z.int(),
+    content_type: z.string().nullable(),
+    page_id: z.uuid().nullable(),
+    created_at: z.iso.datetime()
 });
 
 /**
@@ -623,6 +636,25 @@ export const zSaveRevisionRequest = z.object({
 });
 
 /**
+ * SearchResult
+ */
+export const zSearchResult = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
+    breadcrumbs: z.array(zPageSummary),
+    workspace_id: z.uuid(),
+    updated_at: z.iso.datetime(),
+    snippet: z.string().nullable()
+});
+
+/**
  * SessionResponse
  *
  * A device where the user is signed in.
@@ -687,6 +719,31 @@ export const zQueryRequest = z.object({
     group: zGroupFilter.nullish(),
     limit: z.int().gte(1).lte(200).optional().default(50),
     cursor: z.string().max(4096).nullish()
+});
+
+/**
+ * StorageKind
+ */
+export const zStorageKind = z.object({
+    kind: z.enum([
+        'image',
+        'video',
+        'audio',
+        'pdf',
+        'other'
+    ]),
+    count: z.int(),
+    size_bytes: z.int()
+});
+
+/**
+ * StorageUsage
+ */
+export const zStorageUsage = z.object({
+    count: z.int(),
+    size_bytes: z.int(),
+    by_kind: z.array(zStorageKind),
+    largest: z.array(zLargeFile)
 });
 
 /**
@@ -1458,6 +1515,17 @@ export const zVisitPagePath = z.object({
  */
 export const zVisitPageResponse = z.void();
 
+export const zListBacklinksPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Response Listbacklinks
+ *
+ * Successful Response
+ */
+export const zListBacklinksResponse = z.array(zFoundPage);
+
 export const zGetPageContentPath = z.object({
     page_id: z.uuid()
 });
@@ -1580,6 +1648,15 @@ export const zListArchiveQuery = z.object({
  */
 export const zListArchiveResponse = zCursorPageHiddenPage;
 
+export const zGetStorageUsagePath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetStorageUsageResponse = zStorageUsage;
+
 export const zCreateFileBody = zCreateFileRequest;
 
 /**
@@ -1641,6 +1718,15 @@ export const zGetFileContentQuery = z.object({
  * Problem details
  */
 export const zGetFileContentResponse = zProblemDetails;
+
+export const zGetFilePreviewPath = z.object({
+    file_id: z.uuid()
+});
+
+/**
+ * Problem details
+ */
+export const zGetFilePreviewResponse = zProblemDetails;
 
 export const zGetDatabasePath = z.object({
     database_id: z.uuid()
@@ -1770,6 +1856,38 @@ export const zSetValuePath = z.object({
  * Successful Response
  */
 export const zSetValueResponse = zRowResponse;
+
+export const zSearchContentQuery = z.object({
+    q: z.string().min(1).max(200),
+    workspace_id: z.uuid().nullish(),
+    kind: z.enum(['page', 'database']).nullish(),
+    created_by: z.uuid().nullish(),
+    edited_by: z.uuid().nullish(),
+    edited_after: z.iso.datetime().nullish(),
+    edited_before: z.iso.datetime().nullish(),
+    include_archived: z.boolean().optional().default(false),
+    sort: z.enum(['relevance', 'edited']).optional().default('relevance'),
+    limit: z.int().gte(1).lte(50).optional().default(20)
+});
+
+/**
+ * Response Searchcontent
+ *
+ * Successful Response
+ */
+export const zSearchContentResponse = z.array(zSearchResult);
+
+export const zSuggestPagesQuery = z.object({
+    workspace_id: z.uuid(),
+    q: z.string().max(200).optional().default('')
+});
+
+/**
+ * Response Suggestpages
+ *
+ * Successful Response
+ */
+export const zSuggestPagesResponse = z.array(zFoundPage);
 
 export const zGetRevisionPath = z.object({
     revision_id: z.uuid()
