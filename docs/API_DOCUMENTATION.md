@@ -47,6 +47,15 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `GET /api/v1/search?q=` | Pages by the words in their title and content, the best first, at most 50 (`limit`). Each word matches as a prefix, accents and case are ignored. `snippet` has the words around the matches, each match between U+E000 and U+E001. Filters: `workspace_id` (left out: every workspace of the user), `kind` (`page` or `database`), `created_by`, `edited_by`, `edited_after`, `edited_before`, `include_archived`, and `sort=edited` for the latest first. Pages the user cannot open are never found |
 | `GET /api/v1/search/suggest?workspace_id=&q=` | Up to 8 titles that look like what is typed, typos forgiven, for the search box |
 | `GET /api/v1/pages/{id}/backlinks` | Pages whose content links to or mentions this one, as far as the user may see them |
+| `GET /api/v1/pages/{id}/sharing` | Who can open the page: `entries` (a person, or `user: null` for every member), each with `inherited_from` when it comes from a page above. `restricted_by` is the nearest page above, or this one, that stops inheriting. `links` only for people with full access. Members |
+| `PUT /api/v1/pages/{id}/permissions` | Gives `user_id` (or every member, with `null`) an access level on the page and the pages below. Only people in the workspace, and never full access for guests (`422 guest_full_access`). Full access |
+| `DELETE /api/v1/pages/{id}/permissions/{permission_id}` | Takes it away again. Full access |
+| `PUT /api/v1/pages/{id}/inheritance` | `inherit_permissions: false` stops access from the pages above. Whoever does it keeps full access. Full access |
+| `POST /api/v1/pages/{id}/share-links` | A link that anyone can read the page with, without an account. `include_subpages` (default true), `expires_at`. The `token` is in this answer only: the server keeps a hash. At most 20 working links a page. Full access |
+| `DELETE /api/v1/share-links/{id}` | The link stops working. Full access on its page |
+| `GET /api/v1/share/{token}` | No session. The page, its content as ProseMirror JSON, its subpages and the linked pages the link shows. `404` for a link that is unknown, stopped or expired, and for a page in the trash or archived. 300 a minute and 5000 an hour from one address |
+| `GET /api/v1/share/{token}/pages/{id}` | A page below, only if the link includes subpages and no page between stops inheriting. Rows of databases are not shown |
+| `GET /api/v1/share/{token}/files/{id}` | A `302` to a file that a page the link shows uses |
 | `PUT`, `DELETE /api/v1/users/me/avatar` | Set the profile picture (a 256 px JPEG in the body, at most 512 KB), or remove it |
 | `GET /api/v1/users/{id}/avatar/{avatar_id}` | A `302` to the picture. The address changes with the picture, so it is cached for 12 hours |
 | `POST /api/v1/pages` with `"kind": "database"` | Add a database: a page with a title property, a Tags property and a table view |

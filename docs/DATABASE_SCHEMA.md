@@ -206,12 +206,12 @@ Unique `(page_id, user_id)` with `NULLS NOT DISTINCT`; index `(workspace_id, use
 |---|---|---|
 | id | uuid PK | |
 | workspace_id, page_id | uuid FK | |
-| token_hash | bytea UNIQUE | |
-| access_level | text CHECK IN ('can_view','can_comment','can_edit') | |
-| requires_login | boolean NOT NULL DEFAULT true | Forced to true for can_edit |
+| token_hash | bytea UNIQUE | SHA-256 of the token. The token itself is shown once |
 | include_subpages | boolean NOT NULL DEFAULT true | |
 | expires_at, revoked_at, created_at | timestamptz | |
-| created_by | uuid FK → users | |
+| created_by | uuid FK → users ON DELETE SET NULL | |
+
+Index `(page_id, created_at)`. Links are read-only and need no account (Phase 9 changes in the roadmap).
 
 **`favorites`**: PK `(user_id, page_id)`. Columns: `workspace_id`, `position text COLLATE "C"`. Index `(workspace_id, user_id, position)`.
 
