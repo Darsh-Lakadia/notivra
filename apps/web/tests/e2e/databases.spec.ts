@@ -66,7 +66,8 @@ test("a table with rows, a select property, a filter and a sort", async ({ page,
   const titles = grid(page).getByRole("row").locator("[aria-label='Name: change']");
   await expect(titles).toHaveText([/Book the venue/, /Send invitations/, /Write the plan/]);
 
-  await page.getByRole("button", { name: "Search" }).click();
+  // The sidebar has a search button too.
+  await page.getByRole("main").getByRole("button", { name: "Search" }).click();
   await page.keyboard.type("venue");
   await expect(titles).toHaveText([/Book the venue/]);
 

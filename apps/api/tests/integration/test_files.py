@@ -105,6 +105,7 @@ async def test_upload_and_download(ada: AsyncClient, bob: AsyncClient, page: str
         "name": "Übersicht 1.png",
         "size_bytes": len(PNG),
         "content_type": "image/png",
+        "has_preview": False,
     }
 
 

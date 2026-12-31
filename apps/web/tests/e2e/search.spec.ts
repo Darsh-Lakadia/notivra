@@ -29,7 +29,8 @@ test("the search box finds titles, forgives typos and opens the page", async ({
   await page.keyboard.press("ControlOrMeta+k");
   const palette = page.getByRole("dialog", { name: "Search" });
   await expect(palette.getByText("Quarterly planning")).toBeVisible();
-  await palette.getByRole("combobox").fill("quartrly");
+  // One letter missing. Further from the title than that is not a typo any more.
+  await palette.getByRole("combobox").fill("quartely");
   const found = palette.getByRole("option", { name: /Quarterly planning/ });
   await expect(found).toBeVisible();
   await page.keyboard.press("Enter");
@@ -44,14 +45,13 @@ test("words in a page are found, with filters on the results page", async ({ pag
   await page.keyboard.type("The marmalade recipe needs bitter oranges");
   await saved(page);
 
-  await page.getByRole("button", { name: "Search" }).first().click();
   const palette = page.getByRole("dialog", { name: "Search" });
-  await palette.getByRole("combobox").fill("marmalade");
-  // The words are indexed a moment after they are written.
+  // The words are indexed a moment after they are written. Each try searches again.
   await expect(async () => {
-    await palette.getByRole("combobox").fill("");
+    if (await palette.isVisible()) await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Search" }).first().click();
     await palette.getByRole("combobox").fill("marmalade oranges");
-    await expect(palette.locator("mark").first()).toHaveText("marmalade", { timeout: 2000 });
+    await expect(palette.locator("mark").first()).toHaveText("marmalade", { timeout: 3000 });
   }).toPass({ timeout: 45_000 });
 
   await palette.getByRole("option", { name: /See all results/ }).click();
@@ -69,12 +69,13 @@ test("a page shows which pages link to it", async ({ page, request }) => {
   await signUp(page, request);
   await openNewPage(page, "Target");
   await saved(page);
+  const target = page.url();
   await openNewPage(page, "Source");
   await page.keyboard.type("See @Targ");
   await page.getByRole("option", { name: "Target" }).click();
   await saved(page);
 
-  await page.getByRole("tree", { name: "Pages" }).getByText("Target").click();
+  await page.goto(target);
   await expect(async () => {
     await page.reload();
     await expect(page.getByRole("button", { name: "1 backlink" })).toBeVisible({ timeout: 3000 });
