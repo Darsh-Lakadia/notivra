@@ -15,6 +15,8 @@ MAX_SOURCE_BYTES = 64 * 1024 * 1024
 MAX_PIXELS = 80_000_000
 
 _IMAGES = {"image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"}
+# Pillow reads only these, whatever the bytes look like. Fewer decoders, fewer ways in.
+_FORMATS = ("PNG", "JPEG", "GIF", "WEBP", "AVIF")
 
 
 def can_preview(content_type: str | None, size: int) -> bool:
@@ -45,7 +47,7 @@ def _image(data: bytes) -> Image.Image:
         # A decompression bomb is an error here, not a warning.
         warnings.simplefilter("error", Image.DecompressionBombWarning)
         try:
-            image = Image.open(io.BytesIO(data))
+            image = Image.open(io.BytesIO(data), formats=_FORMATS)
             if image.width * image.height > MAX_PIXELS:
                 raise PreviewFailed("The image is too large.")
             image.load()
