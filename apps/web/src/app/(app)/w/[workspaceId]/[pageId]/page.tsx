@@ -11,6 +11,7 @@ import {
   DocumentSession,
   DocumentTitle,
   PageHistory,
+  PeopleHere,
   SaveStatus,
 } from "@/features/editor";
 import { PageHeader, PageView } from "@/features/pages";
@@ -42,6 +43,7 @@ export default async function PagePage({ params }: PageProps<"/w/[workspaceId]/[
       <DocumentSession key={pageId} pageId={pageId}>
         <ShellHeader>
           <PageHeader pageId={pageId}>
+            <PeopleHere />
             <SaveStatus />
             <CommentsButton pageId={pageId} />
             <PageHistory pageId={pageId} />

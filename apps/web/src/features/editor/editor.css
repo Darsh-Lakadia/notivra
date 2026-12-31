@@ -253,6 +253,29 @@
       pointer-events: none;
     }
 
+    /* Where the others are. */
+    .ProseMirror-yjs-cursor {
+      position: relative;
+      margin-inline: -1px;
+      border-inline: 1px solid;
+      word-break: normal;
+      pointer-events: none;
+
+      > div {
+        position: absolute;
+        top: -1.35em;
+        left: -1px;
+        border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 0;
+        padding: 0.05rem 0.3rem;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        user-select: none;
+      }
+    }
+
     /* The text of an open comment thread. */
     .comment-highlight {
       border-bottom: 2px solid color-mix(in srgb, var(--color-amber-400) 70%, transparent);

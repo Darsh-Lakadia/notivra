@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, type Page } from "@playwright/test";
+import { type APIRequestContext, type Browser, expect, type Page } from "@playwright/test";
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:18025";
 export const PASSWORD = "correct horse battery";
@@ -64,4 +64,34 @@ export async function openSettings(page: Page, section: string) {
   await dialog.getByRole("button", { name: section, exact: true }).click();
   await expect(dialog.getByRole("heading", { name: section, level: 2 })).toBeVisible();
   return dialog;
+}
+
+/** Ada, signed in on `page`, and Bob in a browser of his own, both members of a new workspace. */
+export async function withColleague(
+  page: Page,
+  browser: Browser,
+  request: APIRequestContext,
+): Promise<Page> {
+  await signUp(page, request);
+  const bob = await (await browser.newContext()).newPage();
+  const bobEmail = await signUp(bob, request, "Bob");
+
+  await page.getByRole("button", { name: "Ada's space" }).click();
+  await page.getByRole("menuitem", { name: "New workspace" }).click();
+  await page.getByLabel("Name").fill("Studio");
+  await page.getByRole("button", { name: "Create workspace" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Invite people" }).click();
+  const members = page.getByRole("dialog");
+  await members.getByLabel("Invite by email").fill(bobEmail);
+  await members.getByRole("button", { name: "Invite", exact: true }).click();
+  await expect(
+    members.getByRole("button", { name: `Withdraw invitation to ${bobEmail}` }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(members).toBeHidden();
+
+  await bob.goto(await linkFromEmail(request, bobEmail, "/invitations"));
+  await bob.getByRole("button", { name: "Join" }).click();
+  await expect(bob.getByRole("heading", { name: "Studio" })).toBeVisible();
+  return bob;
 }

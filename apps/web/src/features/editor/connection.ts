@@ -1,6 +1,12 @@
 import * as decoding from "lib0/decoding";
 import * as encoding from "lib0/encoding";
 import { IndexeddbPersistence } from "y-indexeddb";
+import {
+  applyAwarenessUpdate,
+  Awareness,
+  encodeAwarenessUpdate,
+  removeAwarenessStates,
+} from "y-protocols/awareness";
 import * as Y from "yjs";
 
 import type { AccessLevel } from "@/lib/api/generated/types.gen";
@@ -8,6 +14,7 @@ import { clearUnsaved, getUnsaved, localDocumentName, markUnsaved } from "@/lib/
 
 // The protocol of apps/api/app/realtime/protocol.py.
 const SYNC = 0;
+const AWARENESS = 1;
 const ACK = 100;
 const ACCESS = 101;
 const PING = 102;
@@ -31,6 +38,15 @@ const SAVE_TIMEOUT = 10_000;
 // From this attempt on, the interruption is worth mentioning.
 const NOTICED_ATTEMPTS = 3;
 const LOCAL_TIMEOUT = 3_000;
+// Somebody who just came hears from the others within this, and not all at the same moment.
+const ANNOUNCE_DELAY = 300;
+
+/** Who is on the page, as the others see them. */
+export interface Person {
+  id: string;
+  name: string;
+  color: string;
+}
 
 /** Why trying to connect again would not help. */
 export type Problem = "rejected" | "signed_out" | "no_access";
@@ -68,6 +84,8 @@ export class DocumentConnection {
   readonly doc = new Y.Doc();
   readonly title = this.doc.getText("title");
   readonly content = this.doc.getXmlFragment("default");
+  /** Who else is here, and where their cursor is. Not stored, and not part of the content. */
+  readonly awareness = new Awareness(this.doc);
 
   #state = INITIAL_STATE;
   readonly #id = crypto.randomUUID();
@@ -93,14 +111,25 @@ export class DocumentConnection {
   #saveTimer: number | undefined;
   #pingTimer: number | undefined;
   #pongTimer: number | undefined;
+  #announceTimer: number | undefined;
+  readonly #isSeen: boolean;
 
-  constructor(userId: string, pageId: string, onChange: (state: DocumentState) => void) {
+  /** Without `person`, the others do not see this connection, as for sending in the background. */
+  constructor(
+    userId: string,
+    pageId: string,
+    onChange: (state: DocumentState) => void,
+    person?: Person,
+  ) {
     this.#userId = userId;
     this.#pageId = pageId;
     this.#onChange = onChange;
     this.#previousOwner = getUnsaved(userId, pageId);
     this.#state = { ...INITIAL_STATE, unsaved: this.#previousOwner !== null };
     this.doc.on("update", this.#handleUpdate);
+    this.#isSeen = person !== undefined;
+    this.awareness.setLocalState(person ? { user: person } : null);
+    this.awareness.on("update", this.#handleAwareness);
     this.#local = new IndexeddbPersistence(localDocumentName(userId, pageId), this.doc);
     window.addEventListener("online", this.retry);
     window.addEventListener("offline", this.#handleOffline);
@@ -127,6 +156,10 @@ export class DocumentConnection {
     this.#destroyed = true;
     this.#stopTimers();
     window.clearTimeout(this.#retryTimer);
+    window.clearTimeout(this.#announceTimer);
+    // Tells the others at once. The server would also tell them when the socket closes.
+    this.awareness.setLocalState(null);
+    this.awareness.destroy();
     window.removeEventListener("online", this.retry);
     window.removeEventListener("offline", this.#handleOffline);
     document.removeEventListener("visibilitychange", this.#handleVisibility);
@@ -188,6 +221,49 @@ export class DocumentConnection {
     this.#refresh();
   }
 
+  // --- Who is here ---
+
+  #handleAwareness = (
+    { added, updated, removed }: { added: number[]; updated: number[]; removed: number[] },
+    origin: unknown,
+  ): void => {
+    if (!this.#isSeen) return;
+    if (origin === this) {
+      // Somebody who just came does not know about this device yet. The server keeps nothing.
+      if (added.some((id) => id !== this.doc.clientID)) this.#announceSoon();
+      return;
+    }
+    if (origin === "local") this.#sendAwareness([...added, ...updated, ...removed]);
+  };
+
+  #announceSoon(): void {
+    window.clearTimeout(this.#announceTimer);
+    this.#announceTimer = window.setTimeout(
+      () => this.#announce(),
+      ANNOUNCE_DELAY * (1 + Math.random()),
+    );
+  }
+
+  /** Tell the others who is here. A connection in the background stays unseen. */
+  #announce(): void {
+    if (this.awareness.getLocalState()) this.#sendAwareness([this.doc.clientID]);
+  }
+
+  #sendAwareness(clients: number[]): void {
+    if (this.#socket?.readyState !== WebSocket.OPEN || clients.length === 0) return;
+    const update = encodeAwarenessUpdate(this.awareness, clients);
+    this.#send((encoder) => {
+      encoding.writeVarUint(encoder, AWARENESS);
+      encoding.writeVarUint8Array(encoder, update);
+    });
+  }
+
+  /** The others are unknown while there is no connection. */
+  #forgetOthers(): void {
+    const others = [...this.awareness.getStates().keys()].filter((id) => id !== this.doc.clientID);
+    if (others.length > 0) removeAwarenessStates(this.awareness, others, this);
+  }
+
   // --- The socket ---
 
   #connect(): void {
@@ -219,6 +295,7 @@ export class DocumentConnection {
         encoding.writeVarUint8Array(encoder, Y.encodeStateVector(this.doc));
       });
       this.#pingTimer = window.setInterval(this.#ping, PING_INTERVAL);
+      this.#announce();
     });
     socket.onmessage = ifCurrent(({ data }: MessageEvent<ArrayBuffer>) => {
       window.clearTimeout(this.#pongTimer);
@@ -245,6 +322,9 @@ export class DocumentConnection {
         break;
       case ACK:
         this.#handleAcknowledged(decoding.readVarUint(decoder));
+        break;
+      case AWARENESS:
+        applyAwarenessUpdate(this.awareness, decoding.readVarUint8Array(decoder), this);
         break;
     }
   }
@@ -296,6 +376,7 @@ export class DocumentConnection {
 
   #handleClose(problem: Problem | null): void {
     this.#socket = null;
+    this.#forgetOthers();
     this.#exchanging = false;
     this.#received = false;
     this.#stopTimers();

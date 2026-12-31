@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 import { getRowQueryKey } from "@/lib/api/generated/@tanstack/react-query.gen";
 import {
@@ -10,6 +9,7 @@ import {
   createView,
   deleteProperty,
   deleteView,
+  getRow,
   setValue,
   updateProperty,
   updateView,
@@ -27,7 +27,19 @@ import type {
 import { getProblem } from "@/lib/api/problem";
 import { toastError } from "@/lib/toast-error";
 
+import { useValueConflict } from "../conflicts";
 import { databaseKey, placeRow, refreshDatabase, refreshRows } from "../queries";
+
+async function saveValue(row: RowResponse, propertyId: string, value: unknown) {
+  const version = row.versions[propertyId];
+  const { data } = await setValue({
+    path: { row_id: row.id, property_id: propertyId },
+    body: { value },
+    headers: version === undefined ? {} : { "If-Match": version },
+    throwOnError: true,
+  });
+  return data;
+}
 
 /** Properties and views. Every change loads the database again, as values may be converted. */
 export function useSchemaActions(databaseId: string) {
@@ -96,6 +108,7 @@ export function useSchemaActions(databaseId: string) {
 /** Rows and their values. */
 export function useRowActions(databaseId: string) {
   const client = useQueryClient();
+  const askAboutConflict = useValueConflict((state) => state.ask);
 
   const addRow = useMutation({
     mutationFn: async (body: Omit<CreateRowRequest, "id">) =>
@@ -123,17 +136,7 @@ export function useRowActions(databaseId: string) {
       propertyId: string;
       value: unknown;
       isTitle?: boolean;
-    }) => {
-      const version = row.versions[propertyId];
-      return (
-        await setValue({
-          path: { row_id: row.id, property_id: propertyId },
-          body: { value },
-          headers: version === undefined ? {} : { "If-Match": version },
-          throwOnError: true,
-        })
-      ).data;
-    },
+    }) => saveValue(row, propertyId, value),
     onMutate: ({ row, propertyId, value, isTitle }) => {
       const values = { ...row.values };
       if (value === null || (Array.isArray(value) && value.length === 0)) delete values[propertyId];
@@ -145,13 +148,22 @@ export function useRowActions(databaseId: string) {
       // Other rows may show new rollups, and this one may now be in another group.
       await refreshRows(client, databaseId);
     },
-    onError: async (error) => {
-      if (getProblem(error)?.status === 412) {
-        toast.error("Somebody changed this value in the meantime. It now shows their change.");
-      } else {
+    onError: async (error, { row, propertyId, value }) => {
+      if (getProblem(error)?.status !== 412) {
         toastError(error);
+        await refreshRows(client, databaseId);
+        return;
       }
+      // Their change, and the version to replace it with this one.
+      const latest = (await getRow({ path: { row_id: row.id }, throwOnError: true })).data;
+      placeRow(client, latest);
       await refreshRows(client, databaseId);
+      askAboutConflict({
+        useMine: async () => {
+          placeRow(client, await saveValue(latest, propertyId, value));
+          await refreshRows(client, databaseId);
+        },
+      });
     },
   });
 

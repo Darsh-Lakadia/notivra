@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { linkFromEmail, signUp } from "./helpers";
+import { signUp, withColleague } from "./helpers";
 
 const contentOf = (page: Page) => page.getByRole("textbox", { name: "Page content" });
 
@@ -64,22 +64,7 @@ test("a mention in a comment reaches the inbox of the person mentioned", async (
   browser,
   request,
 }) => {
-  await signUp(page, request);
-  const bob = await (await browser.newContext()).newPage();
-  const bobEmail = await signUp(bob, request, "Bob");
-
-  await page.getByRole("button", { name: "Ada's space" }).click();
-  await page.getByRole("menuitem", { name: "New workspace" }).click();
-  await page.getByLabel("Name").fill("Studio");
-  await page.getByRole("button", { name: "Create workspace" }).click();
-  await page.getByRole("main").getByRole("button", { name: "Invite people" }).click();
-  const members = page.getByRole("dialog");
-  await members.getByLabel("Invite by email").fill(bobEmail);
-  await members.getByRole("button", { name: "Invite", exact: true }).click();
-  await bob.goto(await linkFromEmail(request, bobEmail, "/invitations"));
-  await bob.getByRole("button", { name: "Join" }).click();
-  await expect(bob.getByRole("heading", { name: "Studio" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  const bob = await withColleague(page, browser, request);
 
   await openNewPage(page, "Brand colors");
   await page.keyboard.type("Blue and orange.");

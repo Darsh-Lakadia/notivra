@@ -13,6 +13,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { ValueConflictDialog } from "@/features/databases";
 import { SearchDialog } from "@/features/search";
 import { SettingsDialog } from "@/features/settings";
 import { useWorkspace } from "@/features/workspaces";
@@ -103,6 +104,7 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
       </div>
       <SettingsDialog />
       <SearchDialog />
+      <ValueConflictDialog />
     </div>
   );
 }

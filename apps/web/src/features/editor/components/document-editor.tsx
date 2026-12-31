@@ -13,6 +13,7 @@ import { threadAt, useComments } from "../comments";
 import type { DocumentConnection } from "../connection";
 import { editingExtensions, schemaExtensions } from "../extensions";
 import { CommentHighlights, refreshHighlights } from "../extensions/comment";
+import { CollaborationCursors } from "../extensions/cursors";
 import { FileDrop } from "../extensions/file-drop";
 import { createSuggestionStore, Suggestions } from "../extensions/suggestions";
 import { useSuggestionSources } from "../hooks/use-suggestion-sources";
@@ -42,6 +43,7 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
       Suggestions.configure({ sources, store }),
       FileDrop.configure({ pageId: page.id }),
       CommentHighlights.configure({ read: readHighlights }),
+      CollaborationCursors.configure({ awareness: connection.awareness }),
     ],
     [connection, sources, store, page.id],
   );

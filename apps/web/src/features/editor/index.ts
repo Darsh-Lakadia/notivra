@@ -1,6 +1,7 @@
 export { type CommentDraft, useCommentControls, useComments } from "./comments";
 export { CommentEditor } from "./components/comment-editor";
 export { CommentText } from "./components/comment-text";
+export { PeopleHere } from "./components/people-here";
 export { DocumentContent } from "./components/document-content";
 export { DocumentSession } from "./components/document-session";
 export { DocumentTitle } from "./components/document-title";

@@ -13,11 +13,12 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { personColor } from "@/components/shared/person-avatar";
 import { useCurrentUser } from "@/features/auth";
 import { canEdit, isEditable, usePage } from "@/features/pages";
 import { getPageQueryKey } from "@/lib/api/generated/@tanstack/react-query.gen";
 
-import { DocumentConnection, type DocumentState, INITIAL_STATE } from "../connection";
+import { DocumentConnection, type DocumentState, INITIAL_STATE, type Person } from "../connection";
 
 interface Session {
   pageId: string;
@@ -38,16 +39,21 @@ export function useDocumentSession(): Session {
 }
 
 /** Opens a connection while somebody listens, which fits how React starts and stops effects. */
-function createStore(userId: string, pageId: string) {
+function createStore(person: Person, pageId: string) {
   let connection: DocumentConnection | null = null;
   let snapshot: Pick<Session, "connection" | "state"> = { connection, state: INITIAL_STATE };
   return {
     getSnapshot: () => snapshot,
     subscribe(onChange: () => void) {
-      const opened = new DocumentConnection(userId, pageId, (state) => {
-        snapshot = { connection: opened, state };
-        onChange();
-      });
+      const opened = new DocumentConnection(
+        person.id,
+        pageId,
+        (state) => {
+          snapshot = { connection: opened, state };
+          onChange();
+        },
+        person,
+      );
       connection = opened;
       snapshot = { connection, state: opened.state };
       onChange();
@@ -63,7 +69,11 @@ export function DocumentSession({ pageId, children }: { pageId: string; children
   const user = useCurrentUser();
   const page = usePage(pageId);
   const queryClient = useQueryClient();
-  const store = useMemo(() => createStore(user.id, pageId), [user.id, pageId]);
+  const { id: userId, display_name: name } = user;
+  const store = useMemo(
+    () => createStore({ id: userId, name, color: personColor(userId) }, pageId),
+    [userId, name, pageId],
+  );
   const { connection, state } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
