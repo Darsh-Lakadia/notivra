@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Sharing: a Share button on every page. Give a person or everyone in the workspace full access, edit, comment or view rights, on the page and the pages inside it.
+- "Shared with you" in the sidebar: pages shared with you inside pages you cannot open.
 - "Only people invited": a page can stop the access that comes from the pages above it.
 - Publish to the web: links that anyone can read a page with, without an account, with or without the pages inside, and with an end date if wanted. A link can be stopped at any time. Pages that are only for people invited are never shown.
 - Search with Ctrl+K (⌘K on a Mac): recent pages, titles as you type with typos forgiven, and the words of pages with the matches highlighted.

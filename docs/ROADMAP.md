@@ -249,7 +249,7 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 | Keyboard dragging with dnd-kit | Alt+Shift+arrow keys | Moves in one step, also to lines that are not on the screen |
 | RTL tests for keyboard navigation | Unit tests for the logic, and an end-to-end test in a real browser | The list depends on real sizes, which the test DOM does not have |
 
-Guests see a shared page in their sidebar only when it is at the top of the workspace. A "Shared" section comes with sharing itself (M9.1). Until then they can open it by its address.
+Guests see a shared page in their sidebar only when it is at the top of the workspace. Since M9.1, pages shared with someone below a page they cannot open are in a "Shared with you" section of the sidebar.
 
 **Phase 5 report:** `docs/reports/phase-5-report.pdf`.
 
