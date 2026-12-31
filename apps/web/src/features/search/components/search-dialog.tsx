@@ -92,10 +92,22 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
   };
   const seen = new Set((titles.data ?? []).map(({ id }) => id));
   const matches = (content.data ?? []).filter(({ id }) => !seen.has(id));
+  // The best result is chosen when results arrive, so that Enter opens it.
+  const best = typed ? (titles.data?.[0] ?? matches[0])?.id : recent.data?.data[0]?.id;
+  // What the user moved to, as long as the best result stays the same.
+  const [chosen, setChosen] = useState<{ best: string | undefined; value: string } | null>(null);
+  const selected =
+    chosen && chosen.best === best ? chosen.value : (best ?? (typed ? "all-results" : ""));
   const error = titles.error ?? content.error;
 
   return (
-    <Command shouldFilter={false} label="Search" loop>
+    <Command
+      shouldFilter={false}
+      label="Search"
+      loop
+      value={selected}
+      onValueChange={(value) => setChosen({ best, value })}
+    >
       <div className="flex items-center gap-2 border-b px-4">
         <Search aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
         <Command.Input

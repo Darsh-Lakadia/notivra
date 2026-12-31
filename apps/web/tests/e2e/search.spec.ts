@@ -60,7 +60,7 @@ test("words in a page are found, with filters on the results page", async ({ pag
   await expect(results.locator("mark")).toHaveText(["marmalade", "oranges"]);
 
   await page.getByRole("combobox", { name: "Type" }).click();
-  await page.getByRole("option", { name: "Databases" }).click();
+  await page.getByRole("option", { name: "Databases", exact: true }).click();
   await expect(page).toHaveURL(/type=database/);
   await expect(results.getByRole("status")).toHaveText(/Nothing matches/);
 });
