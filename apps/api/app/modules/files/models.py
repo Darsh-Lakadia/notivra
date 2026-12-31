@@ -43,9 +43,15 @@ class File(Base):
     content_type: Mapped[str | None]
     # The bucket's ID of an upload in parts.
     upload_id: Mapped[str | None]
+    # A smaller picture of it: of an image, or of the first page of a PDF.
+    has_preview: Mapped[bool] = mapped_column(server_default="false")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     completed_at: Mapped[datetime | None]
 
     @property
     def key(self) -> str:
         return f"files/{self.id}/original"
+
+    @property
+    def preview_key(self) -> str:
+        return f"files/{self.id}/preview.webp"

@@ -1,9 +1,9 @@
 # Project Status
 
 **Last updated:** 2026-12-31
-**Current phase:** Phase 7 IN REVIEW
-**Current milestone:** M7.1 to M7.4 written, waiting for CI. M4.5 waits for a host
-**Branch:** `feat/phase-7-databases`
+**Current phase:** Phase 8 IN REVIEW
+**Current milestone:** M8.1 and M8.2 written, waiting for CI. M4.5 waits for a host
+**Branch:** `feat/phase-8-search-files`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -18,21 +18,28 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 4 | Authentication, workspaces, authorization, staging | IN PROGRESS | M4.5 (staging) needs a hosting decision |
 | 5 | Page management | COMPLETED | [Report](docs/reports/phase-5-report.pdf) |
 | 6 | Editor, realtime documents, core files | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-6-report.pdf) |
-| 7 | Databases | IN REVIEW | Code complete. Tests run in CI on the pull request |
-| 8 | Search and files completion | NOT STARTED | |
+| 7 | Databases | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-7-report.pdf) |
+| 8 | Search and files completion | IN REVIEW | Code complete. Tests run in CI on the pull request |
 | 9 | Collaboration | NOT STARTED | |
 | 10 | Export and import | NOT STARTED | |
 | 11 | Performance and security | NOT STARTED | |
 | 12 | Production deployment | NOT STARTED | |
 
+## Phase 8 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M8.1 Search | IN REVIEW | Waiting for CI. NFR-PERF-05 on a 1M-chunk seed is not measured yet |
+| M8.2 Files completion | IN REVIEW | Waiting for CI. Video poster frames need ffmpeg, which needs approval |
+
 ## Phase 7 milestones
 
 | Milestone | Status | Open point |
 |---|---|---|
-| M7.1 Schema, properties, table view | IN REVIEW | Waiting for CI |
-| M7.2 Query engine | IN REVIEW | Waiting for CI. The 100k-row measurement (NFR-PERF-06) is not done yet |
-| M7.3 Board, list, gallery, calendar views | IN REVIEW | Waiting for CI |
-| M7.4 Relations, rollups, formulas | IN REVIEW | Waiting for CI. Formula unit tests pass (55, with fuzzing) |
+| M7.1 Schema, properties, table view | COMPLETED | |
+| M7.2 Query engine | COMPLETED | The 100k-row measurement (NFR-PERF-06) moves to Phase 11 |
+| M7.3 Board, list, gallery, calendar views | COMPLETED | |
+| M7.4 Relations, rollups, formulas | COMPLETED | |
 
 ## Phase 6 milestones
 

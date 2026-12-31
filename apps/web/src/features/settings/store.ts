@@ -3,7 +3,7 @@
 import { create } from "zustand";
 
 export type SettingsSection =
-  "account" | "preferences" | "devices" | "general" | "members" | "deleted";
+  "account" | "preferences" | "devices" | "general" | "members" | "storage" | "deleted";
 
 interface SettingsState {
   /** Null while the dialog is closed. */

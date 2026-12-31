@@ -31,6 +31,7 @@ celery.conf.beat_schedule = {
         "auth.delete_ended_tokens": crontab(minute="10", hour="*"),
         "sessions.delete_ended": crontab(minute="20", hour="*"),
         "files.delete_unfinished": crontab(minute="0", hour="4"),
+        "files.delete_unused": crontab(minute="5", hour="4"),
         "documents.thin_revisions": crontab(minute="15", hour="4"),
         "documents.compact_all": crontab(minute="50", hour="2"),
         "workspaces.delete_trashed": crontab(minute="30", hour="3"),

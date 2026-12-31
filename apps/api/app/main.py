@@ -27,6 +27,7 @@ from app.modules.pages.router import (
     properties_router,
     revisions_router,
     rows_router,
+    search_router,
     views_router,
 )
 from app.modules.pages.router import lists_router as page_lists_router
@@ -99,6 +100,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         properties_router,
         views_router,
         rows_router,
+        search_router,
         revisions_router,
     ):
         v1.include_router(router)

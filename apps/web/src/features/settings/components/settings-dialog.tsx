@@ -5,6 +5,7 @@ import {
   CircleUser,
   type LucideIcon,
   MonitorSmartphone,
+  HardDrive,
   Settings,
   SlidersHorizontal,
   Users,
@@ -17,7 +18,9 @@ import {
   canSeeMembers,
   DeletedWorkspaces,
   GeneralSettings,
+  isManager,
   MemberSettings,
+  StorageSettings,
   useWorkspace,
 } from "@/features/workspaces";
 import { cn } from "@/lib/utils";
@@ -34,6 +37,7 @@ const SECTIONS: Record<
   deleted: { title: "Deleted workspaces", icon: ArchiveRestore, content: DeletedWorkspaces },
   general: { title: "General", icon: Settings, content: GeneralSettings },
   members: { title: "Members", icon: Users, content: MemberSettings },
+  storage: { title: "Storage", icon: HardDrive, content: StorageSettings },
 };
 
 export function SettingsDialog() {
@@ -54,7 +58,14 @@ function SettingsContent({ section }: { section: SettingsSection }) {
   const { title, content: Content } = SECTIONS[section];
   const groups: { label: string; sections: SettingsSection[] }[] = [
     { label: "Account", sections: ["account", "preferences", "devices", "deleted"] },
-    { label: "Workspace", sections: canSeeMembers(role) ? ["general", "members"] : ["general"] },
+    {
+      label: "Workspace",
+      sections: [
+        "general",
+        ...(canSeeMembers(role) ? (["members"] as const) : []),
+        ...(isManager(role) ? (["storage"] as const) : []),
+      ],
+    },
   ];
 
   return (

@@ -9,9 +9,10 @@ from sqlalchemy import (
     Identity,
     Index,
     LargeBinary,
+    Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -73,6 +74,7 @@ class Revision(Base):
         CheckConstraint(f"char_length(name) BETWEEN 1 AND {MAX_REVISION_NAME}", name="name"),
         Index("ix_page_revisions_page", "page_id", "created_at"),
         Index("ix_page_revisions_created_by", "created_by"),
+        Index("ix_page_revisions_file_ids", "file_ids", postgresql_using="gin"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
@@ -83,6 +85,8 @@ class Revision(Base):
     state_vector: Mapped[bytes] = mapped_column(LargeBinary)
     title: Mapped[str]
     name: Mapped[str | None]
+    # The files it shows, which are kept while it exists.
+    file_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid()), server_default="{}")
     # Who saved it by name, or who had edited the page last.
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")

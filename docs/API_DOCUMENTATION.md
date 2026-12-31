@@ -42,6 +42,11 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `POST /api/v1/files/{id}/parts`, `/complete` | Sign more parts of a large upload; finish it. The type is checked from the first bytes |
 | `GET`, `DELETE /api/v1/files/{id}` | The file's details; delete it |
 | `GET /api/v1/files/{id}/content` | A `302` to a short-lived address in the storage. `?download=true` asks the browser to save it |
+| `GET /api/v1/files/{id}/preview` | A `302` to a WebP picture of an image, or of the first page of a PDF, at most 1600 px wide. Made by a worker after the upload: `has_preview` on the file says when it is there. `404` until then |
+| `GET /api/v1/workspaces/{id}/storage` | What the files take up, by kind, and the 20 largest. Owners and admins only |
+| `GET /api/v1/search?q=` | Pages by the words in their title and content, the best first, at most 50 (`limit`). Each word matches as a prefix, accents and case are ignored. `snippet` has the words around the matches, each match between U+E000 and U+E001. Filters: `workspace_id` (left out: every workspace of the user), `kind` (`page` or `database`), `created_by`, `edited_by`, `edited_after`, `edited_before`, `include_archived`, and `sort=edited` for the latest first. Pages the user cannot open are never found |
+| `GET /api/v1/search/suggest?workspace_id=&q=` | Up to 8 titles that look like what is typed, typos forgiven, for the search box |
+| `GET /api/v1/pages/{id}/backlinks` | Pages whose content links to or mentions this one, as far as the user may see them |
 | `PUT`, `DELETE /api/v1/users/me/avatar` | Set the profile picture (a 256 px JPEG in the body, at most 512 KB), or remove it |
 | `GET /api/v1/users/{id}/avatar/{avatar_id}` | A `302` to the picture. The address changes with the picture, so it is cached for 12 hours |
 | `POST /api/v1/pages` with `"kind": "database"` | Add a database: a page with a title property, a Tags property and a table view |

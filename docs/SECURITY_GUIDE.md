@@ -91,3 +91,4 @@ Limits are off in the local Compose stack (`RATE_LIMITS_ENABLED=false`). Staging
 | The database does not yet stop the app from changing `audit_logs`. This needs a separate database role | M4.5 |
 | No Content Security Policy yet. It must allow the storage's origin for images and video | Phase 11 |
 | Uploaded files are not scanned for malware | Phase 11 |
+| CVE-2026-137940 in Pillow (ImageMath with crafted TIFF files) has no fix yet. CI ignores it: previews never use ImageMath, and Pillow is limited to PNG, JPEG, GIF, WebP and AVIF | Remove the exception when a fixed Pillow is released |

@@ -18,6 +18,7 @@ import { useUpdatePage } from "../hooks/use-update-page";
 import { useUploadImage } from "../hooks/use-upload-image";
 import { canEdit, canManage, isEditable, titleOf } from "../utils/page";
 
+import { Backlinks } from "./backlinks";
 import { DeleteForever } from "./hidden-pages";
 import { PageCover, randomPreset } from "./page-cover";
 import { PageIcon } from "./page-icon";
@@ -73,6 +74,7 @@ export function PageView({ pageId, title, children }: PageViewProps) {
         )}
         {page.is_locked && !page.deleted_at && <LockedNotice page={page} />}
         {title}
+        <Backlinks pageId={page.id} />
         {children}
       </div>
     </div>

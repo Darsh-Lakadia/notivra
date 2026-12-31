@@ -1,5 +1,6 @@
 import uuid
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -56,3 +57,28 @@ class FileResponse(BaseModel):
     size_bytes: int
     # `null` while the file is still being uploaded.
     content_type: str | None
+    # A smaller picture is at /files/{id}/preview.
+    has_preview: bool
+
+
+class StorageKind(BaseModel):
+    kind: Literal["image", "video", "audio", "pdf", "other"]
+    count: int
+    size_bytes: int
+
+
+class LargeFile(BaseModel):
+    id: uuid.UUID
+    name: str
+    size_bytes: int
+    content_type: str | None
+    page_id: uuid.UUID | None
+    created_at: datetime
+
+
+class StorageUsage(BaseModel):
+    count: int
+    size_bytes: int
+    by_kind: list[StorageKind]
+    # The largest files, for deciding what to delete.
+    largest: list[LargeFile]

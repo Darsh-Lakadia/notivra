@@ -1,9 +1,11 @@
 """Uploading files and handing them out. Who may do what is up to the caller."""
 
+import asyncio
 import math
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflict, ValidationFailed
@@ -16,8 +18,19 @@ from app.modules.files.content_types import (
     recognize,
 )
 from app.modules.files.models import File
+from app.modules.files.previews import PREVIEW_TYPE, PreviewFailed, can_preview, make_preview
 from app.modules.files.repository import FileRepository
-from app.modules.files.schemas import CreateFileRequest, FileUpload, SignedPart, UploadInParts
+from app.modules.files.schemas import (
+    CreateFileRequest,
+    FileUpload,
+    LargeFile,
+    SignedPart,
+    StorageKind,
+    StorageUsage,
+    UploadInParts,
+)
+
+logger = structlog.stdlib.get_logger(__name__)
 
 # Files up to this size are sent in one piece.
 PART_SIZE = 16 * 1024**2
@@ -28,6 +41,11 @@ DOWNLOAD_SECONDS = 15 * 60
 PLAYBACK_SECONDS = 6 * 3600
 # Uploads that were not completed by then are given up.
 UPLOAD_EXPIRY = timedelta(days=2)
+# Files nothing shows are deleted after this long. An upload is in no page's content for a moment,
+# and somebody may undo removing a file.
+UNUSED_EXPIRY = timedelta(days=7)
+LARGEST_FILES = 20
+PREVIEW_TASK = "files.make_preview"
 
 
 class FileService:
@@ -137,12 +155,61 @@ class FileService:
             seconds=PLAYBACK_SECONDS if is_playable(content_type) else DOWNLOAD_SECONDS,
         )
 
+    async def sign_preview(self, file: File) -> str:
+        return await self._storage.sign_download(
+            file.preview_key,
+            name=f"{file.name}.webp",
+            content_type=PREVIEW_TYPE,
+            inline=True,
+            seconds=DOWNLOAD_SECONDS,
+        )
+
+    def wants_preview(self, file: File) -> bool:
+        return not file.has_preview and can_preview(file.content_type, file.size_bytes)
+
+    async def make_preview(self, file_id: uuid.UUID) -> bool:
+        """In a worker. False when the file cannot have one."""
+        file = await self._files.get(file_id)
+        if file is None or file.content_type is None or not self.wants_preview(file):
+            return False
+        data = await self._storage.read(file.key)
+        try:
+            preview = await asyncio.to_thread(make_preview, data, file.content_type)
+        except PreviewFailed as exc:
+            logger.info("preview_failed", file_id=str(file_id), reason=str(exc))
+            return False
+        await self._storage.write(file.preview_key, preview, PREVIEW_TYPE)
+        file.has_preview = True
+        return True
+
+    async def usage(self, workspace_id: uuid.UUID) -> StorageUsage:
+        kinds = [
+            StorageKind.model_validate({"kind": kind, "count": count, "size_bytes": size})
+            for kind, count, size in await self._files.usage(workspace_id)
+        ]
+        largest = await self._files.largest(workspace_id, LARGEST_FILES)
+        return StorageUsage(
+            count=sum(kind.count for kind in kinds),
+            size_bytes=sum(kind.size_bytes for kind in kinds),
+            by_kind=kinds,
+            largest=[LargeFile.model_validate(file, from_attributes=True) for file in largest],
+        )
+
     async def delete(self, file: File) -> None:
         """The content goes first: without the row, nothing would remember to delete it."""
         if file.upload_id is not None:
             await self._storage.discard_parts(file.key, file.upload_id)
+        if file.has_preview:
+            await self._storage.delete(file.preview_key)
         await self._storage.delete(file.key)
         await self._files.delete(file)
+
+    async def delete_unused(self, limit: int) -> int:
+        """Files no page, no version of a page and no icon or cover shows any more."""
+        files = await self._files.list_unused(datetime.now(UTC) - UNUSED_EXPIRY, limit)
+        for file in files:
+            await self.delete(file)
+        return len(files)
 
     async def delete_unfinished(self, limit: int) -> int:
         files = await self._files.list_unfinished(datetime.now(UTC) - UPLOAD_EXPIRY, limit)

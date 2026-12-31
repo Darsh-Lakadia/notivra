@@ -108,6 +108,14 @@ class FoundPage(PageSummary):
     breadcrumbs: list[PageSummary]
 
 
+class SearchResult(FoundPage):
+    workspace_id: uuid.UUID
+    updated_at: datetime
+    # A few words around the matches in the content, which are between U+E000 and U+E001.
+    # None when only the title matched.
+    snippet: str | None
+
+
 class PageResponse(PageSummary):
     workspace_id: uuid.UUID
     parent_id: uuid.UUID | None

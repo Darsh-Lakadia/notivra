@@ -1,10 +1,12 @@
 import uuid
 from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import (
     ColumnElement,
+    Integer,
     Select,
     and_,
     delete,
@@ -15,10 +17,12 @@ from sqlalchemy import (
     or_,
     select,
     true,
+    tuple_,
+    type_coerce,
     union_all,
     update,
 )
-from sqlalchemy.dialects.postgresql import array
+from sqlalchemy.dialects.postgresql import ARRAY, aggregate_order_by, array
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, joinedload
@@ -29,6 +33,7 @@ from app.core.pagination import PageParams, fetch_page
 from app.modules.databases.models import Item
 from app.modules.documents.models import DocumentReference
 from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit
+from app.modules.search.models import SearchChunk
 from app.modules.workspaces.models import WorkspaceMember
 
 _VISIT_INTERVAL = timedelta(minutes=1)
@@ -297,6 +302,103 @@ class PageRepository:
         )
         return result.all()
 
+    async def full_text(
+        self,
+        member: WorkspaceMember,
+        terms: str,
+        filters: SearchFilter,
+        *,
+        limit: int,
+    ) -> list[tuple[Page, float, int]]:
+        """Pages whose words match, the best first, with the rank and the best chunk."""
+        query = func.to_tsquery("simple", func.f_unaccent(terms))
+        rank = func.ts_rank_cd(SearchChunk.tsv, query)
+        best = func.array_agg(aggregate_order_by(SearchChunk.chunk_no, rank.desc()))
+        score = func.max(rank)
+        statement = (
+            select(Page, score, type_coerce(best, ARRAY(Integer))[1])
+            .join(SearchChunk, SearchChunk.page_id == Page.id)
+            .where(
+                Page.workspace_id == member.workspace_id,
+                SearchChunk.tsv.op("@@")(query),
+                Page.deleted_at.is_(None),
+                _is_readable(member),
+                *_filtered(filters),
+            )
+            .group_by(Page.id)
+            .order_by(
+                *(
+                    (Page.updated_at.desc(),)
+                    if filters.sort == "edited"
+                    else (score.desc(), Page.updated_at.desc())
+                ),
+                Page.id,
+            )
+            .limit(limit)
+        )
+        rows = await self._session.execute(statement)
+        return [(page, float(found), int(chunk)) for page, found, chunk in rows]
+
+    async def snippets(
+        self, terms: str, chunks: Collection[tuple[uuid.UUID, int]]
+    ) -> dict[uuid.UUID, str]:
+        """A few words around each match, the matches between \ue000 and \ue001."""
+        if not chunks:
+            return {}
+        query = func.to_tsquery("simple", func.f_unaccent(terms))
+        headline = func.ts_headline(
+            "simple",
+            SearchChunk.body,
+            query,
+            "StartSel=\ue000, StopSel=\ue001, MaxWords=28, MinWords=10, "
+            'MaxFragments=2, FragmentDelimiter=" … "',
+        )
+        rows = await self._session.execute(
+            select(SearchChunk.page_id, headline).where(
+                tuple_(SearchChunk.page_id, SearchChunk.chunk_no).in_(list(chunks)),
+                SearchChunk.body != "",
+            )
+        )
+        return {page_id: text for page_id, text in rows if "\ue000" in text}
+
+    async def suggest(self, member: WorkspaceMember, text: str, limit: int) -> Sequence[Page]:
+        """Pages whose titles look like the text, even with a typo."""
+        title = func.f_unaccent(func.lower(Page.title))
+        wanted = func.f_unaccent(func.lower(text))
+        likeness = func.word_similarity(wanted, title)
+        result = await self._session.scalars(
+            select(Page)
+            .where(
+                Page.workspace_id == member.workspace_id,
+                or_(title.contains(wanted, autoescape=False), wanted.op("<%")(title)),
+                Page.deleted_at.is_(None),
+                Page.archived_at.is_(None),
+                _is_readable(member),
+            )
+            .order_by(likeness.desc(), Page.updated_at.desc(), Page.id)
+            .limit(limit)
+        )
+        return result.all()
+
+    async def backlinks(
+        self, member: WorkspaceMember, page_id: uuid.UUID, limit: int
+    ) -> Sequence[Page]:
+        """Pages whose content links to or mentions this one."""
+        result = await self._session.scalars(
+            select(Page)
+            .join(DocumentReference, DocumentReference.page_id == Page.id)
+            .where(
+                DocumentReference.target_type == "page",
+                DocumentReference.target_id == page_id,
+                Page.id != page_id,
+                Page.deleted_at.is_(None),
+                _is_readable(member),
+            )
+            .order_by(Page.updated_at.desc(), Page.id)
+            .limit(limit)
+        )
+        return result.all()
+
     async def list_subtree(
         self, page_id: uuid.UUID, member: WorkspaceMember, limit: int
     ) -> Sequence[Page]:
@@ -416,6 +518,36 @@ def _owned_by(
     model: type[Favorite] | type[PageVisit], member: WorkspaceMember
 ) -> ColumnElement[bool]:
     return and_(model.workspace_id == member.workspace_id, model.user_id == member.user_id)
+
+
+@dataclass(frozen=True)
+class SearchFilter:
+    kind: str | None = None
+    created_by: uuid.UUID | None = None
+    edited_by: uuid.UUID | None = None
+    edited_after: datetime | None = None
+    edited_before: datetime | None = None
+    include_archived: bool = False
+    sort: str = "relevance"
+
+
+def _filtered(filters: SearchFilter) -> list[ColumnElement[bool]]:
+    conditions: list[ColumnElement[bool]] = []
+    if not filters.include_archived:
+        conditions.append(Page.archived_at.is_(None))
+    if filters.kind == "database":
+        conditions.append(Page.kind == "database")
+    elif filters.kind == "page":
+        conditions.append(Page.kind != "database")
+    if filters.created_by:
+        conditions.append(Page.created_by == filters.created_by)
+    if filters.edited_by:
+        conditions.append(Page.updated_by == filters.edited_by)
+    if filters.edited_after:
+        conditions.append(Page.updated_at >= filters.edited_after)
+    if filters.edited_before:
+        conditions.append(Page.updated_at < filters.edited_before)
+    return conditions
 
 
 def _matches(search: str | None) -> ColumnElement[bool]:

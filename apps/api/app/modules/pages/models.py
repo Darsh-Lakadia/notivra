@@ -127,6 +127,15 @@ class Page(Base):
     editor: Mapped[User | None] = relationship(lazy="raise", foreign_keys=updated_by)
 
 
+# Suggestions that forgive typos. Written here, because the operator class needs the column.
+Index(
+    "ix_pages_title_trgm",
+    func.f_unaccent(func.lower(Page.title)).label("title_words"),
+    postgresql_using="gin",
+    postgresql_ops={"title_words": "gin_trgm_ops"},
+)
+
+
 class PagePermission(Base):
     """Access to a page and the pages below it, for one person or for all members."""
 

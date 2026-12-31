@@ -126,6 +126,11 @@ class Storage:
         async with answer["Body"] as body:
             return await body.read()
 
+    async def read(self, key: str) -> bytes:
+        answer = await self._client.get_object(Bucket=self._bucket, Key=key)
+        async with answer["Body"] as body:
+            return await body.read()
+
     async def write(self, key: str, data: bytes, content_type: str) -> None:
         await self._client.put_object(
             Bucket=self._bucket, Key=key, Body=data, ContentType=content_type
