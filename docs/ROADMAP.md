@@ -320,7 +320,7 @@ Guests see a shared page in their sidebar only when it is at the top of the work
 | Avatars uploaded straight to storage | Through the API, cropped by the browser to a 256 px JPEG of at most 512 KB | Small enough to check and store in one request |
 | Pasted pictures as data URIs | Pictures that are files are uploaded; data URIs in pasted HTML are left out | They can be megabytes inside a document |
 | `page_revisions.kind`, `content_hash` | `name` (NULL = automatic) and `state_vector` | The vector tells whether the content changed, which a hash of the bytes cannot |
-| A performance test at 5k and 20k blocks | At 2k, 5k and 20k blocks, failing at four times the target after ten warm-up key presses | CI runs the development build on shared machines. The medians are attached to each run |
+| A performance test at 5k and 20k blocks | At 2k, 5k and 20k blocks, failing at four times the target, and never below 100 ms, after ten warm-up key presses | CI runs the development build on shared machines. The medians are attached to each run |
 
 Files are not copied when a page moves to another workspace; they stay readable through the reference. Somebody who knows a file's ID and can see a page that refers to it can open the file: the ID is random and only appears in pages one can see.
 
