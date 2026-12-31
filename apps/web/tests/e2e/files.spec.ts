@@ -52,7 +52,7 @@ test("images and files go on a page, and stay there", async ({ page, request }) 
   await choose(page, () => page.getByRole("option", { name: "File" }).click(), [
     { name: "plan.pdf", mimeType: "application/pdf", buffer: PDF },
   ]);
-  const link = contentOf(page).getByRole("link", { name: "plan.pdf" });
+  const link = contentOf(page).getByRole("link", { name: "plan.pdf", exact: true });
   await expect(link).toBeVisible();
 
   await page.reload();
