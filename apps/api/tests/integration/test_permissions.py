@@ -3,14 +3,19 @@
 A new endpoint makes `test_every_endpoint_is_in_the_matrix` fail until it has a row here.
 """
 
+import uuid
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
+from app.core.db import Database
 from app.core.ids import new_id
+from app.modules.documents.service import DocumentService
+from app.modules.files.models import File
 from tests.integration.conftest import SignIn, join
 
 ROLES = ("owner", "admin", "member", "guest")
@@ -35,6 +40,9 @@ MANAGERS = ("owner", "admin")
 MEMBERS = ("owner", "admin", "member")
 W = "/workspaces/{workspace}"
 P = "/pages/{page}"
+F = "/files/{file}"
+R = "/revisions/{revision}"
+FILE = {"name": "a.png", "size_bytes": 1}
 NEW_ID = "01a28dd5-c262-7634-b59b-7adf84468eb0"
 
 MATRIX = [
@@ -70,12 +78,27 @@ MATRIX = [
     Rule("PUT", f"{P}/favorite", MEMBERS, page=True),
     Rule("POST", f"{P}/favorite/move", MEMBERS, {"after_id": None}, accepted=(404,), page=True),
     Rule("POST", f"{P}/visit", MEMBERS, page=True),
+    Rule("GET", f"{P}/content", MEMBERS, page=True),
+    Rule("GET", f"{P}/revisions", MEMBERS, page=True),
+    Rule("POST", f"{P}/revisions", MEMBERS, {"name": "Draft"}, page=True),
+    Rule("GET", R, MEMBERS, page=True),
+    Rule("POST", f"{R}/restore", MEMBERS, page=True),
+    Rule("POST", "/files", MEMBERS, {"id": NEW_ID, "page_id": "{page}", **FILE}, page=True),
+    Rule("GET", F, MEMBERS, page=True),
+    Rule("GET", f"{F}/content", MEMBERS, accepted=(302,), page=True),
+    Rule("DELETE", F, MEMBERS, page=True),
+    # Only for the person who uploads the file.
+    Rule("POST", f"{F}/parts", ("owner",), {"numbers": [1]}, accepted=(409,), page=True),
+    Rule("POST", f"{F}/complete", ("owner",), {}, page=True),
 ]
 
 # Endpoints without a workspace role: for everyone who is signed in, about their own account.
 PERSONAL = {
     ("GET", "/users/me"),
     ("PATCH", "/users/me"),
+    ("PUT", "/users/me/avatar"),
+    ("DELETE", "/users/me/avatar"),
+    ("GET", "/users/{user_id}/avatar/{avatar_id}"),
     ("POST", "/users/me/password"),
     ("POST", "/users/me/email"),
     ("POST", "/users/me/delete"),
@@ -142,7 +165,8 @@ async def test_signed_out_visitors_reach_only_public_endpoints(
 
 @pytest.mark.parametrize("person", [*ROLES, "outsider"])
 @pytest.mark.parametrize("rule", MATRIX, ids=lambda rule: f"{rule.method} {rule.path}")
-async def test_matrix(sign_in: SignIn, rule: Rule, person: str) -> None:
+@pytest.mark.usefixtures("storage")
+async def test_matrix(sign_in: SignIn, database: Database, rule: Rule, person: str) -> None:
     people = {name: await sign_in(name) for name in ("owner", "target", "outsider", person)}
     owner = people["owner"]
     workspace = (await owner.post("/workspaces", json={"name": "Team"})).json()["id"]
@@ -153,8 +177,31 @@ async def test_matrix(sign_in: SignIn, rule: Rule, person: str) -> None:
         await join(owner, workspace, people[name], role)
     page = {"id": str(new_id()), "workspace_id": workspace, "title": "Page"}
     assert (await owner.post("/pages", json=page)).is_success
+    file_id = new_id()
+    async with database.unit_of_work() as session:
+        session.add(
+            File(
+                id=file_id,
+                workspace_id=uuid.UUID(workspace),
+                page_id=uuid.UUID(page["id"]),
+                uploaded_by=uuid.UUID((await owner.get("/users/me")).json()["id"]),
+                name="a.png",
+                size_bytes=1,
+                content_type="image/png",
+                completed_at=datetime.now(UTC),
+            )
+        )
+    async with database.unit_of_work() as session:
+        await DocumentService(session).create(uuid.UUID(page["id"]), "Page")
+        revision = await DocumentService(session).save_revision(
+            uuid.UUID(page["id"]), name="First", created_by=None
+        )
+        assert revision is not None
+        await session.flush()
     body = {"email": "someone@example.com", "role": "member"}
     ids = {
+        "revision": str(revision.id),
+        "file": str(file_id),
         "workspace": workspace,
         "page": page["id"],
         "invitation": (await owner.post(invitations, json=body)).json()["id"],

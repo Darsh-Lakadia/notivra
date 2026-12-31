@@ -59,6 +59,35 @@ def replace_title(document: Doc[Any], title: str) -> bytes | None:
     return document.get_update(before)
 
 
+def replace_content(document: Doc[Any], source: Doc[Any]) -> bytes | None:
+    """Make the content and title the same as in `source`. Returns the update that does it.
+
+    Copies instead of going back in time: Yjs never forgets, so others who edit at the same
+    moment keep their changes, as with any other edit.
+    """
+    before = document.get_state()
+    content = document.get(CONTENT, type=XmlFragment)
+    with document.transaction():
+        del content.children[0 : len(content.children)]
+        _copy_children(source.get(CONTENT, type=XmlFragment), content)
+    update = replace_title(document, read_title(source))
+    changed = document.get_update(before)
+    return changed if update is not None or changed != EMPTY_UPDATE else None
+
+
+def _copy_children(source: XmlFragment | XmlElement, target: XmlFragment | XmlElement) -> None:
+    for child in source.children:
+        if isinstance(child, XmlText):
+            text = target.children.append(XmlText())
+            for value, marks in child.diff():
+                # Positions count bytes, so add at the end instead of counting.
+                text.insert(len(text), value, marks or None)
+        elif isinstance(child, XmlElement):
+            attributes = cast("Iterable[tuple[str, Any]]", child.attributes)
+            element = target.children.append(XmlElement(child.tag, dict(attributes)))
+            _copy_children(child, element)
+
+
 def to_prosemirror(document: Doc[Any]) -> dict[str, Any]:
     fragment = document.get(CONTENT, type=XmlFragment)
     return {"type": "doc", "content": list(_convert_children(fragment))}
@@ -102,7 +131,8 @@ def _convert_text(text: XmlText) -> Iterator[dict[str, Any]]:
             node["marks"] = [
                 # Marks that may overlap, such as comments, are stored as `name--hash`.
                 {"type": name.split("--")[0], **({"attrs": _clean(attrs)} if attrs else {})}
-                for name, attrs in marks.items()
+                # Yjs keeps no order. The editor puts marks in its own order anyway.
+                for name, attrs in sorted(marks.items())
             ]
         yield node
 

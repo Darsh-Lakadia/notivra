@@ -1,17 +1,33 @@
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Any
+from datetime import datetime, timedelta
+from typing import Any, cast
 
-from sqlalchemy import ColumnElement, LargeBinary, Uuid, column, delete, func, insert, select
+from sqlalchemy import (
+    ColumnElement,
+    LargeBinary,
+    Uuid,
+    column,
+    delete,
+    func,
+    insert,
+    select,
+    table,
+)
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.dialects.postgresql import insert as upsert
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql import Values, values
+from sqlalchemy.orm import joinedload
+from sqlalchemy.sql import Values, text, values
 
+from app.core.pagination import PageParams, fetch_page
 from app.modules.documents.content import Reference
-from app.modules.documents.models import Document, DocumentReference, DocumentUpdate
+from app.modules.documents.models import Document, DocumentReference, DocumentUpdate, Revision
+
+# Only the column that is needed. This module does not know the pages module.
+_pages = table("pages", column("id", Uuid), column("updated_by", Uuid))
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +113,73 @@ class DocumentRepository:
             await self._session.execute(
                 insert(model).from_select(["page_id", *(item.key for item in columns)], source)
             )
+
+    # --- Revisions ---
+
+    def add_revision(self, revision: Revision) -> None:
+        self._session.add(revision)
+
+    async def get_revision(self, revision_id: uuid.UUID) -> Revision | None:
+        return await self._session.get(Revision, revision_id, options=[joinedload(Revision.author)])
+
+    async def get_latest_revision(self, page_id: uuid.UUID) -> Revision | None:
+        return await self._session.scalar(
+            select(Revision)
+            .where(Revision.page_id == page_id)
+            .order_by(Revision.created_at.desc())
+            .limit(1)
+        )
+
+    async def get_last_editor(self, page_id: uuid.UUID) -> uuid.UUID | None:
+        editor: uuid.UUID | None = await self._session.scalar(
+            select(_pages.c.updated_by).where(_pages.c.id == page_id)
+        )
+        return editor
+
+    async def list_revisions(
+        self, page_id: uuid.UUID, params: PageParams
+    ) -> tuple[list[Revision], str | None]:
+        return await fetch_page(
+            self._session,
+            select(Revision)
+            .where(Revision.page_id == page_id)
+            .options(joinedload(Revision.author)),
+            keys=[Revision.created_at, Revision.id],
+            params=params,
+            descending=True,
+        )
+
+    async def thin_revisions(self, now: datetime) -> int:
+        """Keep every revision of the last day, one per hour for a week and one per day for a
+        month. Named revisions stay."""
+        deleted = 0
+        for unit, newer, older in (("hour", "1 day", "7 days"), ("day", "7 days", "30 days")):
+            result = await self._session.execute(
+                text(
+                    """
+                    DELETE FROM page_revisions WHERE id IN (
+                        SELECT id FROM (
+                            SELECT id, row_number() OVER (
+                                PARTITION BY page_id, date_trunc(:unit, created_at)
+                                ORDER BY created_at DESC
+                            ) AS rank
+                            FROM page_revisions
+                            WHERE name IS NULL
+                              AND created_at < :now - CAST(:newer AS interval)
+                              AND created_at >= :now - CAST(:older AS interval)
+                        ) AS ranked WHERE rank > 1
+                    )
+                    """
+                ),
+                {"unit": unit, "now": now, "newer": newer, "older": older},
+            )
+            deleted += cast("CursorResult[Any]", result).rowcount
+        result = await self._session.execute(
+            delete(Revision).where(
+                Revision.name.is_(None), Revision.created_at < now - timedelta(days=30)
+            )
+        )
+        return deleted + cast("CursorResult[Any]", result).rowcount
 
     async def list_edited(self, before: datetime) -> Sequence[uuid.UUID]:
         """Pages with edits from before this moment that were not compacted."""

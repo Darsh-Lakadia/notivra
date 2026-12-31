@@ -6,6 +6,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI
 
+import app.models  # noqa: F401
 from app.core.celery import create_celery
 from app.core.config import Settings, get_settings
 from app.core.csrf import verify_csrf
@@ -16,12 +17,14 @@ from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.realtime import Realtime
 from app.core.valkey import create_valkey
+from app.integrations.storage import connect_storage
 from app.modules.auth.router import account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.pages.router import files_router, revisions_router
 from app.modules.pages.router import lists_router as page_lists_router
 from app.modules.pages.router import router as pages_router
-from app.modules.sessions.router import me_router
+from app.modules.sessions.router import me_router, users_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.workspaces.router import invitations_router
 from app.modules.workspaces.router import router as workspaces_router
@@ -50,7 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.valkey = create_valkey(settings)
         app.state.realtime = Realtime(app.state.valkey)
         try:
-            yield
+            async with connect_storage(settings) as app.state.storage:
+                yield
         finally:
             await app.state.valkey.aclose()
             await app.state.database.dispose()
@@ -77,11 +81,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         auth_router,
         sessions_router,
         me_router,
+        users_router,
         account_router,
         workspaces_router,
         invitations_router,
         pages_router,
         page_lists_router,
+        files_router,
+        revisions_router,
     ):
         v1.include_router(router)
     api.include_router(v1)

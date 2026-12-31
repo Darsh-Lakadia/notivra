@@ -43,8 +43,9 @@ class PageDocuments:
         """Raises NotFound when the actor cannot see the page."""
         grant = await self._access.authorize(actor, page_id, PageAction.VIEW)
         page = grant.page
-        # Pages in the trash can be looked at, but not changed.
-        access = grant.access if page.deleted_at is None else AccessLevel.CAN_VIEW
+        # Pages in the trash and locked pages can be looked at, but not changed.
+        can_change = page.deleted_at is None and not page.is_locked
+        access = grant.access if can_change else AccessLevel.CAN_VIEW
         return DocumentGrant(access, page.workspace_id, page.path)
 
     async def open(self, page_id: uuid.UUID) -> tuple[str, StoredDocument]:

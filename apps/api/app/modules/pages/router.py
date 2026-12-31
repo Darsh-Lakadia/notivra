@@ -3,11 +3,22 @@ from http import HTTPStatus
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from fastapi.responses import RedirectResponse
 from pydantic import Field
 
 from app.core.client_info import ClientInfoDep
 from app.core.pagination import CursorPage, PageParams
-from app.modules.pages.dependencies import PageServiceDep
+from app.modules.files.schemas import (
+    CompleteFileRequest,
+    CreateFileRequest,
+    FileResponse,
+    FileUpload,
+    SignedPart,
+    SignPartsRequest,
+)
+from app.modules.files.service import DOWNLOAD_SECONDS
+from app.modules.pages.dependencies import PageFilesDep, PageRevisionsDep, PageServiceDep
+from app.modules.pages.models import Page
 from app.modules.pages.schemas import (
     CreatePageRequest,
     DuplicatePageRequest,
@@ -15,15 +26,22 @@ from app.modules.pages.schemas import (
     HiddenPage,
     MoveFavoriteRequest,
     MovePageRequest,
+    PageContent,
+    PageCover,
     PageNode,
     PageResponse,
     RecentPage,
+    RevisionResponse,
+    RevisionSummary,
+    SaveRevisionRequest,
     UpdatePageRequest,
 )
 from app.modules.pages.service import TreeItem
 from app.modules.sessions.dependencies import ActorDep
 
 router = APIRouter(prefix="/pages", tags=["pages"])
+files_router = APIRouter(prefix="/files", tags=["files"])
+revisions_router = APIRouter(prefix="/revisions", tags=["pages"])
 lists_router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["pages"])
 
 
@@ -44,6 +62,18 @@ def _node(item: TreeItem) -> PageNode:
     )
 
 
+def _cover(page: Page) -> PageCover | None:
+    if page.cover_preset is None and page.cover_file_id is None:
+        return None
+    return PageCover.model_validate(
+        {
+            "preset": page.cover_preset,
+            "file_id": page.cover_file_id,
+            "position": page.cover_position,
+        }
+    )
+
+
 @router.post("", operation_id="createPage", status_code=HTTPStatus.CREATED)
 async def create_page(
     body: CreatePageRequest, actor: ActorDep, service: PageServiceDep
@@ -61,6 +91,7 @@ async def get_page(page_id: uuid.UUID, actor: ActorDep, service: PageServiceDep)
             "access": details.access,
             "breadcrumbs": details.breadcrumbs,
             "is_favorite": details.is_favorite,
+            "cover": _cover(details.page),
         }
     )
 
@@ -244,3 +275,111 @@ async def list_archive(
         for page, access in items
     ]
     return CursorPage(data=data, next_cursor=cursor)
+
+
+# --- Files ---
+
+
+@files_router.post("", operation_id="createFile", status_code=HTTPStatus.CREATED)
+async def create_file(body: CreateFileRequest, actor: ActorDep, files: PageFilesDep) -> FileUpload:
+    """Start an upload. The content goes straight to the storage.
+
+    Repeat the request to continue an upload that was interrupted.
+    """
+    return await files.start(actor, body)
+
+
+@files_router.post("/{file_id}/parts", operation_id="signFileParts")
+async def sign_file_parts(
+    file_id: uuid.UUID, body: SignPartsRequest, actor: ActorDep, files: PageFilesDep
+) -> list[SignedPart]:
+    """Addresses for the next parts. Each works for an hour."""
+    return await files.sign_parts(actor, file_id, body.numbers)
+
+
+@files_router.post("/{file_id}/complete", operation_id="completeFile")
+async def complete_file(
+    file_id: uuid.UUID, body: CompleteFileRequest, actor: ActorDep, files: PageFilesDep
+) -> FileResponse:
+    """Say that everything was sent. The file is checked, and can be used from then on."""
+    return FileResponse.model_validate(await files.complete(actor, file_id, body.content_type))
+
+
+@files_router.get("/{file_id}", operation_id="getFile")
+async def get_file(file_id: uuid.UUID, actor: ActorDep, files: PageFilesDep) -> FileResponse:
+    return FileResponse.model_validate(await files.get(actor, file_id))
+
+
+@files_router.get(
+    "/{file_id}/content",
+    operation_id="getFileContent",
+    status_code=HTTPStatus.FOUND,
+    response_class=RedirectResponse,
+)
+async def get_file_content(
+    file_id: uuid.UUID, actor: ActorDep, files: PageFilesDep, *, download: bool = False
+) -> RedirectResponse:
+    """Go to the content. The address in the storage works for a short time only."""
+    url = await files.sign_download(actor, file_id, as_download=download)
+    # Shorter than the address works, so that the browser never goes to one that expired.
+    return RedirectResponse(
+        url, HTTPStatus.FOUND, {"Cache-Control": f"private, max-age={DOWNLOAD_SECONDS // 2}"}
+    )
+
+
+@files_router.delete("/{file_id}", operation_id="deleteFile", status_code=HTTPStatus.NO_CONTENT)
+async def delete_file(file_id: uuid.UUID, actor: ActorDep, files: PageFilesDep) -> None:
+    """Pages that show the file keep a note that it is gone. Also cancels an upload."""
+    await files.delete(actor, file_id)
+
+
+# --- Content and history ---
+
+
+@router.get("/{page_id}/content", operation_id="getPageContent")
+async def get_page_content(
+    page_id: uuid.UUID, actor: ActorDep, revisions: PageRevisionsDep
+) -> PageContent:
+    """The content as it is now, for readers that do not speak Yjs. Editors use the realtime
+    connection instead."""
+    return PageContent(content=await revisions.read_current(actor, page_id))
+
+
+@router.get("/{page_id}/revisions", operation_id="listRevisions")
+async def list_revisions(
+    page_id: uuid.UUID,
+    actor: ActorDep,
+    revisions: PageRevisionsDep,
+    params: Annotated[PageParams, Query()],
+) -> CursorPage[RevisionSummary]:
+    """Earlier versions, the latest first."""
+    items, cursor = await revisions.list(actor, page_id, params)
+    return CursorPage(
+        data=[RevisionSummary.model_validate(item) for item in items], next_cursor=cursor
+    )
+
+
+@router.post("/{page_id}/revisions", operation_id="saveRevision", status_code=HTTPStatus.CREATED)
+async def save_revision(
+    page_id: uuid.UUID, body: SaveRevisionRequest, actor: ActorDep, revisions: PageRevisionsDep
+) -> RevisionSummary:
+    """Keep the content as it is now, under a name. Named versions are never thinned out."""
+    return RevisionSummary.model_validate(await revisions.save(actor, page_id, body.name))
+
+
+@revisions_router.get("/{revision_id}", operation_id="getRevision")
+async def get_revision(
+    revision_id: uuid.UUID, actor: ActorDep, revisions: PageRevisionsDep
+) -> RevisionResponse:
+    revision, content = await revisions.get(actor, revision_id)
+    return RevisionResponse.model_validate({**vars(revision), "content": content})
+
+
+@revisions_router.post(
+    "/{revision_id}/restore", operation_id="restoreRevision", status_code=HTTPStatus.NO_CONTENT
+)
+async def restore_revision(
+    revision_id: uuid.UUID, actor: ActorDep, revisions: PageRevisionsDep
+) -> None:
+    """The page gets this content again. What it had before is kept as a version too."""
+    await revisions.restore(actor, revision_id)

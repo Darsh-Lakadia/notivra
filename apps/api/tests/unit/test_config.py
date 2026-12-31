@@ -10,7 +10,18 @@ from tests.conftest import UNREACHABLE
 
 @pytest.mark.parametrize(
     "missing",
-    ["environment", "database_url", "valkey_url", "web_base_url", "email_from", "smtp_host"],
+    [
+        "environment",
+        "database_url",
+        "valkey_url",
+        "web_base_url",
+        "email_from",
+        "smtp_host",
+        "s3_endpoint_url",
+        "s3_bucket",
+        "s3_access_key_id",
+        "s3_secret_access_key",
+    ],
 )
 def test_required_settings_have_no_default(missing: str, monkeypatch: pytest.MonkeyPatch) -> None:
     for name in UNREACHABLE:
@@ -40,6 +51,7 @@ def test_invalid_settings_are_rejected(override: dict[str, Any]) -> None:
 DEPLOYED = UNREACHABLE | {
     "environment": Environment.PRODUCTION,
     "web_base_url": "https://app.example.com",
+    "s3_endpoint_url": "https://storage.example.com",
 }
 
 

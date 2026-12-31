@@ -2,24 +2,32 @@
 
 import uuid
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
+from pycrdt import Doc
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.pagination import PageParams
 from app.core.realtime import Realtime
 from app.modules.documents.content import (
     find_references,
     load_document,
     new_state,
+    read_title,
+    replace_content,
     replace_title,
     to_prosemirror,
 )
+from app.modules.documents.models import Revision
 from app.modules.documents.repository import DocumentRepository, StoredDocument
 
 # Merge the stored edits once a page has this many of them, or this many bytes.
 COMPACT_ROWS = 500
 COMPACT_BYTES = 1024 * 1024
 DERIVE_TASK = "documents.derive"
+# While somebody keeps writing, one automatic revision per this time.
+REVISION_INTERVAL = timedelta(minutes=10)
 
 
 class DocumentService:
@@ -63,8 +71,98 @@ class DocumentService:
         document.snapshot = to_prosemirror(content)
         document.snapshot_at = datetime.now(UTC)
         await self._documents.set_references(page_id, find_references(document.snapshot))
+        await self._keep_revision(page_id, content)
         size = sum(map(len, stored.updates))
         if compact or len(stored.updates) >= COMPACT_ROWS or size >= COMPACT_BYTES:
             document.state = content.get_update()
             # Only those that were read: more may have arrived since.
             await self._documents.delete_updates(stored.update_ids)
+
+    async def read(self, page_id: uuid.UUID) -> dict[str, Any] | None:
+        """The content as it is now, as ProseMirror JSON. None when nobody has opened the page."""
+        stored = await self._documents.load(page_id)
+        return (
+            None if stored is None else to_prosemirror(load_document(stored.state, stored.updates))
+        )
+
+    # --- Revisions ---
+
+    async def save_revision(
+        self, page_id: uuid.UUID, *, name: str | None, created_by: uuid.UUID | None
+    ) -> Revision | None:
+        """None when the page has no content yet."""
+        stored = await self._documents.load(page_id)
+        if stored is None:
+            return None
+        return self._add_revision(
+            page_id, load_document(stored.state, stored.updates), name=name, created_by=created_by
+        )
+
+    async def get_revision(self, revision_id: uuid.UUID) -> Revision | None:
+        return await self._documents.get_revision(revision_id)
+
+    async def list_revisions(
+        self, page_id: uuid.UUID, params: PageParams
+    ) -> tuple[list[Revision], str | None]:
+        return await self._documents.list_revisions(page_id, params)
+
+    def read_revision(self, revision: Revision) -> dict[str, Any]:
+        return to_prosemirror(load_document(revision.state))
+
+    async def restore(
+        self, realtime: Realtime, revision: Revision, *, restored_by: uuid.UUID
+    ) -> str | None:
+        """Make the page look like the revision again. Returns the title it gets, if any.
+
+        The content from before is kept as a revision too, so that this can be undone.
+        """
+        await self._documents.lock(revision.page_id)
+        stored = await self._documents.load(revision.page_id)
+        if stored is None:
+            return None
+        current = load_document(stored.state, stored.updates)
+        update = replace_content(current, load_document(revision.state))
+        if update is None:
+            return None
+        self._add_revision(
+            revision.page_id,
+            load_document(stored.state, stored.updates),
+            name=None,
+            created_by=restored_by,
+        )
+        await self._documents.append({revision.page_id: update})
+        realtime.document_changed(self._session, revision.page_id, update)
+        return read_title(current)
+
+    async def thin_revisions(self) -> int:
+        return await self._documents.thin_revisions(datetime.now(UTC))
+
+    async def _keep_revision(self, page_id: uuid.UUID, content: Doc[Any]) -> None:
+        latest = await self._documents.get_latest_revision(page_id)
+        if latest is not None and (
+            latest.created_at > datetime.now(UTC) - REVISION_INTERVAL
+            or latest.state_vector == content.get_state()
+        ):
+            return
+        editor = await self._documents.get_last_editor(page_id)
+        self._add_revision(page_id, content, name=None, created_by=editor)
+
+    def _add_revision(
+        self,
+        page_id: uuid.UUID,
+        content: Doc[Any],
+        *,
+        name: str | None,
+        created_by: uuid.UUID | None,
+    ) -> Revision:
+        revision = Revision(
+            page_id=page_id,
+            state=content.get_update(),
+            state_vector=content.get_state(),
+            title=read_title(content),
+            name=name,
+            created_by=created_by,
+            created_at=datetime.now(UTC),
+        )
+        self._documents.add_revision(revision)
+        return revision

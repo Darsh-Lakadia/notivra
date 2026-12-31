@@ -4,6 +4,7 @@ version = "0.0.0"
 description = "Backend API, realtime gateway and background workers"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+  "aiobotocore>=3.10.0",
   "alembic>=1.20",
   "argon2-cffi>=25.1",
   "asyncpg>=0.32",
@@ -34,6 +35,7 @@ dev = [
   "pytest-cov>=7.1",
   "ruff>=0.17",
   "testcontainers>=4.15",
+  "types-aiobotocore[s3]>=3.10.0",
 ]
 
 [tool.uv]
@@ -101,7 +103,7 @@ layers = [
 ]
 containers = [
   "app.modules.audit", "app.modules.auth", "app.modules.documents",
-  "app.modules.health", "app.modules.pages", "app.modules.sessions", "app.modules.users",
+  "app.modules.files", "app.modules.health", "app.modules.pages", "app.modules.sessions", "app.modules.users",
   "app.modules.workspaces",
 ]
 

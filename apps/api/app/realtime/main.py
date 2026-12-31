@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI, WebSocket
 from starlette.websockets import WebSocketState
 
+import app.models  # noqa: F401
 from app.core.celery import create_celery
 from app.core.config import Settings, get_settings
 from app.core.csrf import SESSION_COOKIE

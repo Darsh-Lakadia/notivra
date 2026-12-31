@@ -23,6 +23,10 @@ def main() -> None:
             "web_base_url": "http://localhost",
             "email_from": "unused@example.com",
             "smtp_host": "localhost",
+            "s3_endpoint_url": "http://localhost",
+            "s3_bucket": "unused",
+            "s3_access_key_id": "unused",
+            "s3_secret_access_key": "unused",
         }
     )
     document = json.dumps(create_app(settings).openapi(), indent=2, ensure_ascii=False)

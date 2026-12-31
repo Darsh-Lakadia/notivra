@@ -34,6 +34,7 @@ class CurrentUser(BaseModel):
     id: uuid.UUID
     email: str
     display_name: str
+    avatar_id: uuid.UUID | None
     locale: str | None
     timezone: str | None
 
@@ -46,6 +47,7 @@ class UserSummary(BaseModel):
     id: uuid.UUID
     email: str
     display_name: str
+    avatar_id: uuid.UUID | None
 
 
 class UpdateProfileRequest(BaseModel):

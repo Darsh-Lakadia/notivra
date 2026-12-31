@@ -18,11 +18,6 @@ from tests.integration.conftest import RecordingCelery, SignIn, join
 
 
 @pytest.fixture
-async def ada(sign_in: SignIn) -> AsyncClient:
-    return await sign_in("ada")
-
-
-@pytest.fixture
 async def bob(sign_in: SignIn) -> AsyncClient:
     return await sign_in("bob")
 

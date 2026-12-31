@@ -14,6 +14,7 @@ from sqlalchemy import (
     or_,
     select,
     true,
+    union_all,
     update,
 )
 from sqlalchemy.dialects.postgresql import array
@@ -24,6 +25,7 @@ from sqlalchemy.orm import aliased, joinedload
 from app.core.authz import AccessLevel, PageRule, Role
 from app.core.ids import new_id
 from app.core.pagination import PageParams, fetch_page
+from app.modules.documents.models import DocumentReference
 from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit
 from app.modules.workspaces.models import WorkspaceMember
 
@@ -58,6 +60,29 @@ class PageRepository:
         if edited_by is not None:
             changes |= {"updated_by": edited_by, "updated_at": now}
         await self._session.execute(update(Page).where(Page.id == page_id).values(changes))
+
+    async def shows_file(
+        self, file_id: uuid.UUID, uploaded_on: uuid.UUID | None, member: WorkspaceMember
+    ) -> bool:
+        """Whether the member can see a page with this file, or the one it was uploaded on."""
+        places = union_all(
+            select(DocumentReference.page_id).where(
+                DocumentReference.target_type == "file", DocumentReference.target_id == file_id
+            ),
+            select(Page.id).where(Page.icon_file_id == file_id),
+            select(Page.id).where(Page.cover_file_id == file_id),
+        )
+        return bool(
+            await self._session.scalar(
+                select(
+                    exists().where(
+                        Page.workspace_id == member.workspace_id,
+                        or_(Page.id == uploaded_on, Page.id.in_(places)),
+                        _is_readable(member),
+                    )
+                )
+            )
+        )
 
     async def list_summaries(self, page_ids: Collection[uuid.UUID]) -> Sequence[Page]:
         return (await self._session.scalars(select(Page).where(Page.id.in_(page_ids)))).all()

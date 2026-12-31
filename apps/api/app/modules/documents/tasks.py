@@ -35,3 +35,12 @@ def compact_documents() -> None:
 
     for page_id in bridge.run(find()):
         compact_document.apply_async(args=(str(page_id),), queue=QueueName.MAINTENANCE.value)
+
+
+@shared_task(name="documents.thin_revisions", ignore_result=True)
+def thin_revisions() -> None:
+    async def run() -> None:
+        async with get_worker_database().unit_of_work() as session:
+            await DocumentService(session).thin_revisions()
+
+    bridge.run(run())

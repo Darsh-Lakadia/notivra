@@ -24,7 +24,7 @@ from app.modules.documents.content import load_document, to_prosemirror
 from app.modules.documents.service import DocumentService
 from app.realtime import gateway as gateway_module
 from app.realtime.protocol import CloseCode, MessageType
-from tests.conftest import WEB_AND_EMAIL
+from tests.conftest import REQUIRED_SETTINGS
 from tests.integration.browser import Tab, running_gateway
 from tests.integration.conftest import SignIn, join
 
@@ -39,11 +39,6 @@ BROKEN_UPDATE = bytes.fromhex(
 async def gateway(settings: Settings, database: Database) -> AsyncIterator[str]:  # noqa: ARG001
     async with running_gateway(settings) as address:
         yield address
-
-
-@pytest.fixture
-async def ada(sign_in: SignIn) -> AsyncClient:
-    return await sign_in("ada")
 
 
 async def create_workspace(owner: AsyncClient) -> str:
@@ -229,6 +224,23 @@ async def test_losing_access_takes_effect_at_once(
         await tab.until(lambda tab: tab.close_code == CloseCode.NOT_FOUND)
 
 
+async def test_a_locked_page_can_only_be_looked_at(
+    gateway: str, ada: AsyncClient, page: str, database: Database
+) -> None:
+    async with Tab.open(gateway, page, ada) as tab:
+        await tab.add_paragraph("before")
+        await tab.until_saved()
+
+        await ada.patch(f"/pages/{page}", json={"is_locked": True})
+        await tab.until(lambda tab: tab.access == "can_view")
+        await tab.add_paragraph("while locked")
+        await asyncio.sleep(0.2)
+        assert await stored_paragraphs(database, page) == ["before"]
+
+        await ada.patch(f"/pages/{page}", json={"is_locked": False})
+        await tab.until(lambda tab: tab.access == "full_access")
+
+
 async def test_signing_out_ends_the_connection(gateway: str, ada: AsyncClient, page: str) -> None:
     async with Tab.open(gateway, page, ada) as tab:
         await tab.until_saved()
@@ -410,7 +422,7 @@ async def test_no_acknowledged_edit_is_lost_when_the_process_is_killed(
         "ENVIRONMENT": "test",
         "DATABASE_URL": str(settings.database_url),
         "VALKEY_URL": str(settings.valkey_url),
-        **{name.upper(): value for name, value in WEB_AND_EMAIL.items()},
+        **{name.upper(): value for name, value in REQUIRED_SETTINGS.items()},
     }
     command = [sys.executable, "-m", "uvicorn", "app.realtime.main:create_app", "--factory"]
     document = None

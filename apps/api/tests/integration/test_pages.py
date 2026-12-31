@@ -21,33 +21,7 @@ from app.modules.pages.service import TRASH_RETENTION, PageAccess
 from app.modules.users.models import User
 from app.modules.workspaces.models import Workspace, WorkspaceMember
 from app.modules.workspaces.repository import WorkspaceRepository
-from tests.integration.conftest import SignIn, join
-
-
-@pytest.fixture
-async def ada(sign_in: SignIn) -> AsyncClient:
-    return await sign_in("ada")
-
-
-@pytest.fixture
-async def team(ada: AsyncClient) -> str:
-    workspace: str = (await ada.post("/workspaces", json={"name": "Team"})).json()["id"]
-    return workspace
-
-
-@pytest.fixture
-async def bob(sign_in: SignIn, ada: AsyncClient, team: str) -> AsyncClient:
-    """A member of the team."""
-    bob = await sign_in("bob")
-    await join(ada, team, bob, "member")
-    return bob
-
-
-@pytest.fixture
-async def guest(sign_in: SignIn, ada: AsyncClient, team: str) -> AsyncClient:
-    guest = await sign_in("guest")
-    await join(ada, team, guest, "guest")
-    return guest
+from tests.integration.conftest import join
 
 
 async def create(

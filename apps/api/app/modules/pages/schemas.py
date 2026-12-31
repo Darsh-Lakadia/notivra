@@ -1,15 +1,19 @@
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.core.authz import AccessLevel
+from app.modules.documents.models import MAX_REVISION_NAME
 from app.modules.pages.models import MAX_TITLE
 from app.modules.users.schemas import UserSummary
 from app.modules.workspaces.schemas import Emoji
 
 Title = Annotated[str, StringConstraints(max_length=MAX_TITLE)]
+CoverPreset = Literal[
+    "stone", "sky", "sage", "sand", "rose", "dusk", "meadow", "ocean", "ember", "night"
+]
 
 
 class CreatePageRequest(BaseModel):
@@ -23,11 +27,37 @@ class CreatePageRequest(BaseModel):
     icon: Emoji | None = None
 
 
+class PageCover(BaseModel):
+    """One of the app's own covers or an uploaded image."""
+
+    preset: CoverPreset | None = None
+    file_id: uuid.UUID | None = None
+    # Which part of a tall image shows, in percent from its top.
+    position: int = Field(default=50, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def _require_one(self) -> Self:
+        if (self.preset is None) == (self.file_id is None):
+            raise ValueError("Choose either a preset or a file.")
+        return self
+
+
 class UpdatePageRequest(BaseModel):
-    """Fields that are left out do not change. The icon can be removed with `null`."""
+    """Fields that are left out do not change. Icon and cover can be removed with `null`."""
 
     title: Title | None = None
+    # An emoji replaces an image, and the other way round.
     icon: Emoji | None = None
+    icon_file_id: uuid.UUID | None = None
+    cover: PageCover | None = None
+    full_width: bool | None = None
+    is_locked: bool | None = None
+
+    @model_validator(mode="after")
+    def _require_one_icon(self) -> Self:
+        if self.icon is not None and self.icon_file_id is not None:
+            raise ValueError("Choose either an emoji or an image.")
+        return self
 
 
 class MovePageRequest(BaseModel):
@@ -52,6 +82,7 @@ class PageSummary(BaseModel):
     id: uuid.UUID
     title: str
     icon: str | None
+    icon_file_id: uuid.UUID | None
 
 
 class PageNode(PageSummary):
@@ -77,6 +108,9 @@ class PageResponse(PageSummary):
     # What the user may do with this page.
     access: AccessLevel
     is_favorite: bool
+    cover: PageCover | None
+    full_width: bool
+    is_locked: bool
     # The pages above that the user can see, from the top.
     breadcrumbs: list[PageSummary]
     creator: UserSummary | None
@@ -97,3 +131,36 @@ class HiddenPage(PageSummary):
 
     hidden_at: datetime
     access: AccessLevel
+
+
+class PageContent(BaseModel):
+    # ProseMirror JSON. None until somebody opened the page for the first time.
+    content: dict[str, Any] | None
+
+
+RevisionName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_REVISION_NAME)
+]
+
+
+class SaveRevisionRequest(BaseModel):
+    name: RevisionName
+
+
+class RevisionSummary(BaseModel):
+    """A version of a page. Without a name it was kept automatically."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    title: str
+    name: str | None
+    # Who saved it, or who had edited the page last.
+    author: UserSummary | None
+    created_at: datetime
+
+
+class RevisionResponse(RevisionSummary):
+    page_id: uuid.UUID
+    # ProseMirror JSON, as the editor shows it.
+    content: dict[str, Any]

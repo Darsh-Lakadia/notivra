@@ -17,7 +17,7 @@ from app.core.authz import (
     page_allows,
 )
 from app.core.client_info import ClientInfo
-from app.core.errors import Conflict, NotFound, PermissionDenied
+from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.core.ids import new_id
 from app.core.ordering import key_between
 from app.core.pagination import PageParams
@@ -25,6 +25,9 @@ from app.core.realtime import Realtime
 from app.core.security import Actor
 from app.modules.audit.service import AuditService
 from app.modules.documents.service import DocumentService
+from app.modules.files.content_types import is_image
+from app.modules.files.models import File
+from app.modules.files.repository import FileRepository
 from app.modules.pages.models import MAX_TITLE, Favorite, Page, PageVisit
 from app.modules.pages.repository import PageRepository
 from app.modules.pages.schemas import CreatePageRequest, UpdatePageRequest
@@ -111,6 +114,28 @@ class PageAccess:
         }
 
 
+class FileAccess:
+    """Files can be used by everyone who can see a page that shows them."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._files = FileRepository(session)
+        self._pages = PageRepository(session)
+        self._workspaces = WorkspaceAccess(session)
+
+    async def authorize(self, actor: Actor, file_id: uuid.UUID) -> File:
+        file = await self._files.get(file_id)
+        if file is None or file.workspace_id is None:
+            raise NotFound("This file does not exist.")
+        member = await self._workspaces.find(actor, file.workspace_id)
+        if member is None or (
+            file.uploaded_by != actor.user_id
+            and not await self._pages.shows_file(file_id, file.page_id, member)
+        ):
+            # The same answer as for a file that does not exist.
+            raise NotFound("This file does not exist.")
+        return file
+
+
 class PageService:
     def __init__(self, session: AsyncSession, *, audit: AuditService, realtime: Realtime) -> None:
         self._session = session
@@ -120,6 +145,7 @@ class PageService:
         self._audit = audit
         self._realtime = realtime
         self._documents = DocumentService(session)
+        self._files = FileAccess(session)
 
     # --- Reading ---
 
@@ -185,6 +211,7 @@ class PageService:
             position=await self._end_position(body.workspace_id, body.parent_id),
             title=body.title,
             icon=body.icon,
+            icon_file_id=None,
             created_by=actor.user_id,
             updated_by=actor.user_id,
         )
@@ -195,16 +222,33 @@ class PageService:
 
     async def update(self, actor: Actor, page_id: uuid.UUID, body: UpdatePageRequest) -> TreeItem:
         grant = await self._access.authorize(actor, page_id, PageAction.EDIT)
-        for field, value in body.model_dump(exclude_unset=True).items():
-            if value is not None or field == "icon":
-                setattr(grant.page, field, value)
-        grant.page.updated_at = datetime.now(UTC)
-        grant.page.updated_by = actor.user_id
+        page, given = grant.page, body.model_fields_set
+        if page.is_locked and given - {"is_locked", "full_width"} and body.is_locked is not False:
+            raise Conflict("This page is locked. Unlock it first.", code="page_locked")
+        if body.title is not None:
+            page.title = body.title
+        if given & {"icon", "icon_file_id"}:
+            await self._check_image(actor, page, body.icon_file_id)
+            page.icon, page.icon_file_id = body.icon, body.icon_file_id
+        if "cover" in given:
+            cover = body.cover
+            if cover is not None:
+                await self._check_image(actor, page, cover.file_id)
+                page.cover_position = cover.position
+            page.cover_preset = cover.preset if cover else None
+            page.cover_file_id = cover.file_id if cover else None
+        if body.full_width is not None:
+            page.full_width = body.full_width
+        if body.is_locked is not None and body.is_locked != page.is_locked:
+            page.is_locked = body.is_locked
+            self._realtime.access_changed(self._session, page_id=page_id)
+        page.updated_at = datetime.now(UTC)
+        page.updated_by = actor.user_id
         if body.title is not None:
             # Locks the page, so that a document created right now gets the new title too.
             await self._session.flush()
             await self._documents.set_title(self._realtime, page_id, body.title)
-        return (await self._with_children(grant.member, [grant.page]))[0]
+        return (await self._with_children(grant.member, [page]))[0]
 
     async def move(
         self,
@@ -284,6 +328,11 @@ class PageService:
                     "position": position if source.id == page.id else source.position,
                     "title": _copy_title(source.title) if source.id == page.id else source.title,
                     "icon": source.icon,
+                    "icon_file_id": source.icon_file_id,
+                    "cover_preset": source.cover_preset,
+                    "cover_file_id": source.cover_file_id,
+                    "cover_position": source.cover_position,
+                    "full_width": source.full_width,
                     "inherit_permissions": source.inherit_permissions,
                     "created_by": actor.user_id,
                     "updated_by": actor.user_id,
@@ -399,6 +448,14 @@ class PageService:
         return await self._pages.list_recent(member, params)
 
     # --- Steps ---
+
+    async def _check_image(self, actor: Actor, page: Page, file_id: uuid.UUID | None) -> None:
+        """Everyone who sees the page will see the image, so the actor must be able to."""
+        if file_id is None or file_id in (page.icon_file_id, page.cover_file_id):
+            return
+        file = await self._files.authorize(actor, file_id)
+        if file.workspace_id != page.workspace_id or not is_image(file.content_type):
+            raise ValidationFailed("Choose an image from this workspace.", code="not_an_image")
 
     async def _authorize_structure(
         self, actor: Actor, page_id: uuid.UUID, action: PageAction, *, in_trash: bool = False

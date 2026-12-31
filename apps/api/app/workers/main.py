@@ -5,6 +5,7 @@ from typing import Any
 from celery.schedules import crontab
 from celery.signals import setup_logging, worker_process_shutdown
 
+import app.models  # noqa: F401
 from app.core.celery import QueueName, create_celery
 from app.core.config import get_settings
 from app.core.logging import configure_logging
@@ -16,8 +17,10 @@ celery.autodiscover_tasks(
     [
         "app.modules.auth",
         "app.modules.documents",
+        "app.modules.files",
         "app.modules.pages",
         "app.modules.sessions",
+        "app.modules.users",
         "app.modules.workspaces",
     ]
 )
@@ -26,6 +29,8 @@ celery.conf.beat_schedule = {
     for name, schedule in {
         "auth.delete_ended_tokens": crontab(minute="10", hour="*"),
         "sessions.delete_ended": crontab(minute="20", hour="*"),
+        "files.delete_unfinished": crontab(minute="0", hour="4"),
+        "documents.thin_revisions": crontab(minute="15", hour="4"),
         "documents.compact_all": crontab(minute="50", hour="2"),
         "workspaces.delete_trashed": crontab(minute="30", hour="3"),
         "pages.delete_trashed": crontab(minute="40", hour="3"),

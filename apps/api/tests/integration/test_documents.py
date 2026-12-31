@@ -19,12 +19,6 @@ from app.modules.documents.repository import DocumentRepository
 from app.modules.documents.service import DocumentService
 from app.modules.pages.documents import PageDocuments
 from tests.integration.browser import Tab
-from tests.integration.conftest import SignIn
-
-
-@pytest.fixture
-async def ada(sign_in: SignIn) -> AsyncClient:
-    return await sign_in("ada")
 
 
 async def create_page(ada: AsyncClient, parent: uuid.UUID | None = None) -> uuid.UUID:

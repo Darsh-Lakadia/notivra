@@ -24,6 +24,8 @@ class User(Base):
     email_verified_at: Mapped[datetime | None]
     password_hash: Mapped[str]
     display_name: Mapped[str]
+    # The picture is in the bucket under this ID. A new picture gets a new one.
+    avatar_id: Mapped[uuid.UUID | None]
     # NULL means: whatever the browser uses.
     locale: Mapped[str | None]
     timezone: Mapped[str | None]

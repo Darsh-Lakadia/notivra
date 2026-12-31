@@ -51,6 +51,16 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
 
+    # Any S3-compatible storage. The public address is the one that browsers use, for when it is
+    # not the same as from here.
+    s3_endpoint_url: HttpUrl
+    s3_public_url: HttpUrl | None = None
+    s3_region: str = "us-east-1"
+    s3_bucket: str
+    s3_access_key_id: str
+    s3_secret_access_key: SecretStr
+    max_upload_bytes: int = Field(default=5 * 1024**3, ge=1)
+
     rate_limits_enabled: bool = True
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -61,6 +71,8 @@ class Settings(BaseSettings):
         if self.environment in (Environment.STAGING, Environment.PRODUCTION):
             if self.web_base_url.scheme != "https":
                 raise ValueError("web_base_url must use https")
+            if (self.s3_public_url or self.s3_endpoint_url).scheme != "https":
+                raise ValueError("the address of the storage for browsers must use https")
             if self.smtp_security == "none":
                 raise ValueError("smtp_security must not be none")
             if not self.rate_limits_enabled:
