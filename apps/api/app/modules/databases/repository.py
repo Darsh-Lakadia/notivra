@@ -326,7 +326,7 @@ class DatabaseRepository:
         rows = await self._session.execute(
             select(pages.c.id, pages.c.title).where(pages.c.id.in_(page_ids))
         )
-        return dict(rows.tuples())
+        return dict(rows.all())
 
     async def set_title(self, row_id: uuid.UUID, title: str, by: uuid.UUID) -> None:
         await self._session.execute(
@@ -346,7 +346,7 @@ class DatabaseRepository:
         rows = await self._session.execute(
             select(_users.c.id, _users.c.display_name).where(_users.c.id.in_(user_ids))
         )
-        return dict(rows.tuples())
+        return dict(rows.all())
 
     async def people(
         self, user_ids: Collection[uuid.UUID]
@@ -359,7 +359,7 @@ class DatabaseRepository:
                 _users.c.id.in_(user_ids)
             )
         )
-        return {user_id: (name, avatar_id) for user_id, name, avatar_id in rows.tuples()}
+        return {user_id: (name, avatar_id) for user_id, name, avatar_id in rows}
 
     async def members(
         self, workspace_id: uuid.UUID, user_ids: Collection[uuid.UUID]
