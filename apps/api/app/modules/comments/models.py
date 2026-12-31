@@ -39,7 +39,11 @@ class CommentThread(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     comments: Mapped[list[Comment]] = relationship(
-        order_by="Comment.created_at, Comment.id", lazy="raise", passive_deletes=True
+        order_by="Comment.created_at, Comment.id",
+        lazy="raise",
+        # The database deletes the comments with their thread.
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
 

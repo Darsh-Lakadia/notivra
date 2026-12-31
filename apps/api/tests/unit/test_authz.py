@@ -62,7 +62,7 @@ def test_every_action_needs_its_level() -> None:
     assert allowed == {
         NONE: set(),
         VIEW: {PageAction.VIEW},
-        AccessLevel.CAN_COMMENT: {PageAction.VIEW},
-        EDIT: {PageAction.VIEW, PageAction.EDIT},
+        AccessLevel.CAN_COMMENT: {PageAction.VIEW, PageAction.COMMENT},
+        EDIT: {PageAction.VIEW, PageAction.COMMENT, PageAction.EDIT},
         FULL: set(PageAction),
     }

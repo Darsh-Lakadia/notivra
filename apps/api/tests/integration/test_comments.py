@@ -189,7 +189,9 @@ async def test_mentions_notify_only_people_who_can_open_the_page(
         {"mention": await me(ada)},
     )
 
-    [notification] = await inbox(bob, team)
+    # The latest first, after the one about sharing the page.
+    [notification, shared] = await inbox(bob, team)
+    assert shared["type"] == "share"
     assert notification["type"] == "mention"
     assert notification["page"]["title"] == "Salaries"
     assert notification["actor"]["display_name"] == "Ada"
