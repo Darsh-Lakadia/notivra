@@ -11,6 +11,8 @@ async function openNewPage(page: Page, title: string) {
   await page.getByRole("button", { name: "New page" }).first().click();
   const titleBox = page.getByRole("textbox", { name: "Title" });
   await expect(titleBox).toHaveValue("");
+  // Until the page is loaded, the title cannot be typed in.
+  await expect(titleBox).toBeEditable();
   await titleBox.focus();
   await page.keyboard.type(title);
   await page.keyboard.press("Enter");
