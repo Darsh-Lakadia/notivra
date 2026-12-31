@@ -18,25 +18,24 @@ logger = structlog.stdlib.get_logger(__name__)
 
 
 class HealthService:
-    def __init__(self, database: Database, valkey: Redis, storage: Storage) -> None:
+    def __init__(self, database: Database, valkey: Redis, storage: Storage | None) -> None:
+        """`storage` is None in processes that do not use it, such as the realtime gateway."""
         self._database = database
         self._valkey = valkey
         self._storage = storage
 
     async def readiness(self) -> Readiness:
-        database, valkey, storage = await asyncio.gather(
-            self._run("database", self._query_database()),
-            self._run("valkey", self._ping_valkey()),
-            self._run("storage", self._storage.check()),
-        )
-        checks: dict[str, CheckStatus] = {
-            "database": database,
-            "valkey": valkey,
-            "storage": storage,
+        checks: dict[str, Awaitable[None]] = {
+            "database": self._query_database(),
+            "valkey": self._ping_valkey(),
         }
+        if self._storage is not None:
+            checks["storage"] = self._storage.check()
+        results = await asyncio.gather(*(self._run(name, check) for name, check in checks.items()))
+        statuses: dict[str, CheckStatus] = dict(zip(checks, results, strict=True))
         return Readiness(
-            status="ok" if all(status == "ok" for status in checks.values()) else "failed",
-            checks=checks,
+            status="ok" if all(status == "ok" for status in statuses.values()) else "failed",
+            checks=statuses,
         )
 
     async def _query_database(self) -> None:

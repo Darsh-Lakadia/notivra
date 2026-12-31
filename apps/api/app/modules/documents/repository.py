@@ -165,8 +165,8 @@ class DocumentRepository:
                             ) AS rank
                             FROM page_revisions
                             WHERE name IS NULL
-                              AND created_at < :now - CAST(:newer AS interval)
-                              AND created_at >= :now - CAST(:older AS interval)
+                              AND created_at < CAST(:now AS timestamptz) - CAST(:newer AS interval)
+                              AND created_at >= CAST(:now AS timestamptz) - CAST(:older AS interval)
                         ) AS ranked WHERE rank > 1
                     )
                     """

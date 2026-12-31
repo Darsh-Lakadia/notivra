@@ -8,6 +8,7 @@ from typing import Any
 from pycrdt import Doc
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.ids import new_id
 from app.core.pagination import PageParams
 from app.core.realtime import Realtime
 from app.modules.documents.content import (
@@ -94,9 +95,13 @@ class DocumentService:
         stored = await self._documents.load(page_id)
         if stored is None:
             return None
-        return self._add_revision(
+        revision = self._add_revision(
             page_id, load_document(stored.state, stored.updates), name=name, created_by=created_by
         )
+        await self._session.flush()
+        # For the response, which shows who saved it.
+        await self._session.refresh(revision, ["author"])
+        return revision
 
     async def get_revision(self, revision_id: uuid.UUID) -> Revision | None:
         return await self._documents.get_revision(revision_id)
@@ -156,6 +161,7 @@ class DocumentService:
         created_by: uuid.UUID | None,
     ) -> Revision:
         revision = Revision(
+            id=new_id(),
             page_id=page_id,
             state=content.get_update(),
             state_vector=content.get_state(),

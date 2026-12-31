@@ -10,10 +10,11 @@ from sqlalchemy import select, update
 
 from app.core.config import Settings
 from app.core.db import Database
+from app.core.ids import new_id
 from app.modules.documents.models import Revision
 from app.modules.documents.service import DocumentService
 from tests.integration.browser import Tab, running_gateway
-from tests.integration.conftest import SignIn, join
+from tests.integration.conftest import SignIn
 from tests.integration.test_documents import create_page, derive, read_lines, write_lines
 
 
@@ -88,17 +89,16 @@ async def test_a_named_version_can_be_brought_back(ada: AsyncClient, database: D
 
 
 async def test_restoring_while_somebody_writes(
-    gateway: str, ada: AsyncClient, sign_in: SignIn, database: Database
+    gateway: str, ada: AsyncClient, bob: AsyncClient, team: str, database: Database
 ) -> None:
-    page = await create_page(ada)
-    workspace = (await ada.get(f"/pages/{page}")).json()["workspace_id"]
-    ben = await sign_in("ben")
-    await join(ada, workspace, ben, "member")
+    page = new_id()
+    body = {"id": str(page), "workspace_id": team}
+    assert (await ada.post("/pages", json=body)).status_code == 201
     await write_lines(database, page, "Old")
     revision = (await ada.post(f"/pages/{page}/revisions", json={"name": "Old"})).json()["id"]
 
-    async with Tab.open(gateway, page, ben) as tab:
-        await tab.add_paragraph("Ben's line")
+    async with Tab.open(gateway, page, bob) as tab:
+        await tab.add_paragraph("Bob's line")
         await tab.until_saved()
         assert (await ada.post(f"/revisions/{revision}/restore")).status_code == 204
         await tab.add_paragraph("After")

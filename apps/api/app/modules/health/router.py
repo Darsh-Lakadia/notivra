@@ -17,7 +17,7 @@ def get_health_service(
     valkey: Annotated[Redis, Depends(get_valkey)],
     request: Request,
 ) -> HealthService:
-    return HealthService(database, valkey, request.app.state.storage)
+    return HealthService(database, valkey, getattr(request.app.state, "storage", None))
 
 
 @router.get("/healthz", operation_id="getLiveness")
