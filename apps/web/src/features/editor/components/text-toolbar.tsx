@@ -11,6 +11,7 @@ import {
   Link2,
   Link2Off,
   type LucideIcon,
+  MessageSquareText,
   Strikethrough,
   Underline,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
+import { startInlineComment } from "../comments";
 import { getActiveBlock, TEXT_BLOCKS } from "../utils/block-types";
 
 import { ColorMenuItems } from "./color-menu-items";
@@ -118,6 +120,14 @@ function Buttons({ editor, onEditLink }: { editor: Editor; onEditLink: () => voi
       ))}
       <ToolbarButton label="Link" title="Link" pressed={hasLink} onClick={onEditLink}>
         <Link2 />
+      </ToolbarButton>
+      <ToolbarButton
+        label="Comment"
+        title="Comment"
+        pressed={false}
+        onClick={() => startInlineComment(editor)}
+      >
+        <MessageSquareText />
       </ToolbarButton>
       <Divider />
       <DropdownMenu>

@@ -55,6 +55,7 @@ describe("the schema", () => {
       [
         "bold",
         "code",
+        "comment",
         "highlight",
         "italic",
         "link",

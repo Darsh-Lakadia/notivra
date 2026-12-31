@@ -3,6 +3,7 @@
 import {
   Archive,
   House,
+  Inbox,
   type LucideIcon,
   Search,
   Settings,
@@ -16,6 +17,7 @@ import { usePathname } from "next/navigation";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { InboxPopover, useUnreadCount } from "@/features/inbox";
 import { HiddenPages, SidebarPages, useCreatePage } from "@/features/pages";
 import { useSearchDialog } from "@/features/search";
 import { useSettings } from "@/features/settings";
@@ -34,6 +36,7 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
   const openSettings = useSettings((state) => state.open);
   const { createPage, isPending } = useCreatePage();
   const openSearch = useSearchDialog((state) => state.open);
+  const unread = useUnreadCount(workspace.id);
 
   return (
     <div className="flex h-full flex-col text-sidebar-foreground">
@@ -72,6 +75,16 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
         <SidebarLink href={`/w/${workspace.id}` as Route} icon={House} onClick={onNavigate}>
           Home
         </SidebarLink>
+        <InboxPopover onNavigate={onNavigate}>
+          <SidebarButton icon={Inbox} aria-label={unread ? `Inbox, ${unread} unread` : "Inbox"}>
+            Inbox
+            {unread > 0 && (
+              <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-medium text-primary-foreground tabular-nums">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </SidebarButton>
+        </InboxPopover>
         <SidebarButton
           icon={Settings}
           onClick={() => {

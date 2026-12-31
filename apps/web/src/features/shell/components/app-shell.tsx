@@ -18,6 +18,7 @@ import { SettingsDialog } from "@/features/settings";
 import { useWorkspace } from "@/features/workspaces";
 import { openWorkspace } from "@/lib/api/generated/sdk.gen";
 
+import { useLiveEvents } from "../hooks/use-live-events";
 import { rememberSidebar } from "../sidebar-cookie";
 
 import { Sidebar } from "./sidebar";
@@ -41,6 +42,7 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
   const { id } = useWorkspace();
   const [sidebarOpen, setSidebarOpen] = useState(initialSidebarOpen);
   const [sheetOpen, setSheetOpen] = useState(false);
+  useLiveEvents(id);
 
   const toggleSidebar = useCallback(() => {
     rememberSidebar(!sidebarOpen);

@@ -40,6 +40,47 @@ export type ChangePasswordRequest = {
 };
 
 /**
+ * CommentRequest
+ */
+export type CommentRequest = {
+    /**
+     * Body
+     */
+    body: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * CommentResponse
+ */
+export type CommentResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    author: UserSummary | null;
+    /**
+     * Body
+     */
+    body: {
+        [key: string]: unknown;
+    };
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Edited At
+     */
+    edited_at: string | null;
+    /**
+     * Deleted At
+     */
+    deleted_at: string | null;
+};
+
+/**
  * CompleteFileRequest
  */
 export type CompleteFileRequest = {
@@ -288,6 +329,20 @@ export type CursorPageMemberResponse = {
      * Data
      */
     data: Array<MemberResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
+ * CursorPage[NotificationResponse]
+ */
+export type CursorPageNotificationResponse = {
+    /**
+     * Data
+     */
+    data: Array<NotificationResponse>;
     /**
      * Next Cursor
      */
@@ -824,6 +879,43 @@ export type NewShareLink = {
      * Token
      */
     token: string;
+};
+
+/**
+ * NotificationResponse
+ */
+export type NotificationResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Type
+     */
+    type: 'mention' | 'comment_reply' | 'invite' | 'share' | 'export_ready' | 'import_done';
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Read At
+     */
+    read_at: string | null;
+    actor: UserSummary | null;
+    page: PageSummary | null;
+    /**
+     * Thread Id
+     */
+    thread_id: string | null;
+    /**
+     * Comment Id
+     */
+    comment_id: string | null;
+    /**
+     * Excerpt
+     */
+    excerpt: string | null;
+    access_level: AccessLevel | null;
 };
 
 /**
@@ -1642,6 +1734,30 @@ export type Sort = {
 };
 
 /**
+ * StartThreadRequest
+ */
+export type StartThreadRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Inline
+     */
+    is_inline?: boolean;
+    /**
+     * Quote
+     */
+    quote?: string | null;
+    /**
+     * Body
+     */
+    body: {
+        [key: string]: unknown;
+    };
+};
+
+/**
  * StorageKind
  */
 export type StorageKind = {
@@ -1682,6 +1798,52 @@ export type StorageUsage = {
 };
 
 /**
+ * ThreadResponse
+ */
+export type ThreadResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Page Id
+     */
+    page_id: string;
+    /**
+     * Is Inline
+     */
+    is_inline: boolean;
+    /**
+     * Quote
+     */
+    quote: string | null;
+    /**
+     * Status
+     */
+    status: 'open' | 'resolved';
+    /**
+     * Created By
+     */
+    created_by: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Resolved By
+     */
+    resolved_by: string | null;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+    /**
+     * Comments
+     */
+    comments: Array<CommentResponse>;
+};
+
+/**
  * TokenRequest
  *
  * The token from a link in an email.
@@ -1691,6 +1853,16 @@ export type TokenRequest = {
      * Token
      */
     token: string;
+};
+
+/**
+ * UnreadCount
+ */
+export type UnreadCount = {
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -3781,6 +3953,73 @@ export type CreateShareLinkResponses = {
 
 export type CreateShareLinkResponse = CreateShareLinkResponses[keyof CreateShareLinkResponses];
 
+export type ListThreadsData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'open' | 'resolved' | null;
+    };
+    url: '/api/v1/pages/{page_id}/comments';
+};
+
+export type ListThreadsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListThreadsError = ListThreadsErrors[keyof ListThreadsErrors];
+
+export type ListThreadsResponses = {
+    /**
+     * Response Listthreads
+     *
+     * Successful Response
+     */
+    200: Array<ThreadResponse>;
+};
+
+export type ListThreadsResponse = ListThreadsResponses[keyof ListThreadsResponses];
+
+export type StartThreadData = {
+    body: StartThreadRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/comments';
+};
+
+export type StartThreadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type StartThreadError = StartThreadErrors[keyof StartThreadErrors];
+
+export type StartThreadResponses = {
+    /**
+     * Successful Response
+     */
+    201: ThreadResponse;
+};
+
+export type StartThreadResponse = StartThreadResponses[keyof StartThreadResponses];
+
 export type ListPagesData = {
     body?: never;
     path: {
@@ -4086,6 +4325,143 @@ export type GetStorageUsageResponses = {
 };
 
 export type GetStorageUsageResponse = GetStorageUsageResponses[keyof GetStorageUsageResponses];
+
+export type ListNotificationsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Unread
+         */
+        unread?: boolean;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/notifications';
+};
+
+export type ListNotificationsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ListNotificationsError = ListNotificationsErrors[keyof ListNotificationsErrors];
+
+export type ListNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageNotificationResponse;
+};
+
+export type ListNotificationsResponse = ListNotificationsResponses[keyof ListNotificationsResponses];
+
+export type CountUnreadNotificationsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/notifications/unread-count';
+};
+
+export type CountUnreadNotificationsErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CountUnreadNotificationsError = CountUnreadNotificationsErrors[keyof CountUnreadNotificationsErrors];
+
+export type CountUnreadNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: UnreadCount;
+};
+
+export type CountUnreadNotificationsResponse = CountUnreadNotificationsResponses[keyof CountUnreadNotificationsResponses];
+
+export type MarkAllNotificationsReadData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/notifications/read';
+};
+
+export type MarkAllNotificationsReadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type MarkAllNotificationsReadError = MarkAllNotificationsReadErrors[keyof MarkAllNotificationsReadErrors];
+
+export type MarkAllNotificationsReadResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MarkAllNotificationsReadResponse = MarkAllNotificationsReadResponses[keyof MarkAllNotificationsReadResponses];
+
+export type MarkNotificationReadData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Notification Id
+         */
+        notification_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/notifications/{notification_id}/read';
+};
+
+export type MarkNotificationReadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type MarkNotificationReadError = MarkNotificationReadErrors[keyof MarkNotificationReadErrors];
+
+export type MarkNotificationReadResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MarkNotificationReadResponse = MarkNotificationReadResponses[keyof MarkNotificationReadResponses];
 
 export type CreateFileData = {
     body: CreateFileRequest;
@@ -4726,6 +5102,188 @@ export type GetSharedFileResponses = {
 };
 
 export type GetSharedFileResponse = GetSharedFileResponses[keyof GetSharedFileResponses];
+
+export type ReplyToThreadData = {
+    body: CommentRequest;
+    path: {
+        /**
+         * Thread Id
+         */
+        thread_id: string;
+    };
+    query?: never;
+    url: '/api/v1/comment-threads/{thread_id}/comments';
+};
+
+export type ReplyToThreadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ReplyToThreadError = ReplyToThreadErrors[keyof ReplyToThreadErrors];
+
+export type ReplyToThreadResponses = {
+    /**
+     * Successful Response
+     */
+    200: ThreadResponse;
+};
+
+export type ReplyToThreadResponse = ReplyToThreadResponses[keyof ReplyToThreadResponses];
+
+export type ResolveThreadData = {
+    body?: never;
+    path: {
+        /**
+         * Thread Id
+         */
+        thread_id: string;
+    };
+    query?: never;
+    url: '/api/v1/comment-threads/{thread_id}/resolve';
+};
+
+export type ResolveThreadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ResolveThreadError = ResolveThreadErrors[keyof ResolveThreadErrors];
+
+export type ResolveThreadResponses = {
+    /**
+     * Successful Response
+     */
+    200: ThreadResponse;
+};
+
+export type ResolveThreadResponse = ResolveThreadResponses[keyof ResolveThreadResponses];
+
+export type ReopenThreadData = {
+    body?: never;
+    path: {
+        /**
+         * Thread Id
+         */
+        thread_id: string;
+    };
+    query?: never;
+    url: '/api/v1/comment-threads/{thread_id}/reopen';
+};
+
+export type ReopenThreadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ReopenThreadError = ReopenThreadErrors[keyof ReopenThreadErrors];
+
+export type ReopenThreadResponses = {
+    /**
+     * Successful Response
+     */
+    200: ThreadResponse;
+};
+
+export type ReopenThreadResponse = ReopenThreadResponses[keyof ReopenThreadResponses];
+
+export type DeleteThreadData = {
+    body?: never;
+    path: {
+        /**
+         * Thread Id
+         */
+        thread_id: string;
+    };
+    query?: never;
+    url: '/api/v1/comment-threads/{thread_id}';
+};
+
+export type DeleteThreadErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeleteThreadError = DeleteThreadErrors[keyof DeleteThreadErrors];
+
+export type DeleteThreadResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteThreadResponse = DeleteThreadResponses[keyof DeleteThreadResponses];
+
+export type DeleteCommentData = {
+    body?: never;
+    path: {
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/comments/{comment_id}';
+};
+
+export type DeleteCommentErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeleteCommentError = DeleteCommentErrors[keyof DeleteCommentErrors];
+
+export type DeleteCommentResponses = {
+    /**
+     * Response Deletecomment
+     *
+     * Successful Response
+     */
+    200: ThreadResponse | null;
+};
+
+export type DeleteCommentResponse = DeleteCommentResponses[keyof DeleteCommentResponses];
+
+export type EditCommentData = {
+    body: CommentRequest;
+    path: {
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/comments/{comment_id}';
+};
+
+export type EditCommentErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type EditCommentError = EditCommentErrors[keyof EditCommentErrors];
+
+export type EditCommentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ThreadResponse;
+};
+
+export type EditCommentResponse = EditCommentResponses[keyof EditCommentResponses];
 
 export type GetRowData = {
     body?: never;

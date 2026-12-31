@@ -11,6 +11,7 @@ import type * as Y from "yjs";
 
 import { BlockShortcuts } from "./block-shortcuts";
 import { Highlight, TextColor } from "./colors";
+import { CommentMark } from "./comment";
 import { MarkdownPaste } from "./markdown-paste";
 import { MEDIA_NODES } from "./media";
 import { Callout, CodeBlock, DatabaseBlock, PageLink, PageMention } from "./nodes";
@@ -73,6 +74,7 @@ export const schemaExtensions: Extensions = [
   ...MEDIA_NODES,
   TextColor,
   Highlight,
+  CommentMark,
 ];
 
 /** What people can do with the content. */

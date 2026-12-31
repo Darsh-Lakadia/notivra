@@ -9,8 +9,10 @@ import { useEffect, useMemo, useState } from "react";
 import { PagesInside } from "@/features/pages";
 import type { PageResponse } from "@/lib/api/generated/types.gen";
 
+import { threadAt, useComments } from "../comments";
 import type { DocumentConnection } from "../connection";
 import { editingExtensions, schemaExtensions } from "../extensions";
+import { CommentHighlights, refreshHighlights } from "../extensions/comment";
 import { FileDrop } from "../extensions/file-drop";
 import { createSuggestionStore, Suggestions } from "../extensions/suggestions";
 import { useSuggestionSources } from "../hooks/use-suggestion-sources";
@@ -39,6 +41,7 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
       ...editingExtensions(connection.doc),
       Suggestions.configure({ sources, store }),
       FileDrop.configure({ pageId: page.id }),
+      CommentHighlights.configure({ read: readHighlights }),
     ],
     [connection, sources, store, page.id],
   );
@@ -75,6 +78,18 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
     };
   }, [editorRef, goesOnRef, editor]);
 
+  useEffect(
+    () =>
+      useComments.subscribe((state, previous) => {
+        const changed =
+          state.openThreadIds !== previous.openThreadIds ||
+          state.activeThreadId !== previous.activeThreadId ||
+          state.draft !== previous.draft;
+        if (changed && !editor.isDestroyed) refreshHighlights(editor.view);
+      }),
+    [editor],
+  );
+
   const linked = useEditorState({
     editor,
     selector: ({ editor: current }) => findLinkedPages(current.state),
@@ -82,7 +97,15 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
 
   return (
     <>
-      <EditorContent editor={editor} className="mt-4" />
+      <EditorContent
+        editor={editor}
+        className="mt-4"
+        onClick={(event) => {
+          const threadId = threadAt(event.target);
+          const { openThreadIds, focusThread } = useComments.getState();
+          if (threadId && openThreadIds.includes(threadId)) focusThread(threadId);
+        }}
+      />
       {editable && (
         <>
           <BlockHandle editor={editor} />
@@ -105,6 +128,13 @@ export function DocumentEditor({ page, connection }: DocumentEditorProps) {
       )}
     </>
   );
+}
+
+function readHighlights() {
+  const { openThreadIds, draft, activeThreadId } = useComments.getState();
+  const open = new Set(openThreadIds);
+  if (draft) open.add(draft.threadId);
+  return { open, active: activeThreadId };
 }
 
 function findLinkedPages({ doc }: EditorState): string[] {

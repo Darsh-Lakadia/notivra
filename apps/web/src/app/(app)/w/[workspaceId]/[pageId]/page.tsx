@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/features/auth/server";
+import { CommentsButton, CommentsPanel } from "@/features/comments";
 import { DatabasePage, RowPanel } from "@/features/databases";
 import {
   DocumentContent,
@@ -42,22 +43,26 @@ export default async function PagePage({ params }: PageProps<"/w/[workspaceId]/[
         <ShellHeader>
           <PageHeader pageId={pageId}>
             <SaveStatus />
+            <CommentsButton pageId={pageId} />
             <PageHistory pageId={pageId} />
           </PageHeader>
         </ShellHeader>
         <DocumentNotice />
-        <main className="flex-1 overflow-y-auto">
-          <PageView pageId={pageId} title={<DocumentTitle pageId={pageId} />}>
-            {page.kind === "database" ? (
-              <DatabasePage pageId={pageId} />
-            ) : (
-              <>
-                {page.kind === "row" && <RowPanel pageId={pageId} />}
-                <DocumentContent pageId={pageId} />
-              </>
-            )}
-          </PageView>
-        </main>
+        <div className="flex min-h-0 flex-1">
+          <main className="min-w-0 flex-1 overflow-y-auto">
+            <PageView pageId={pageId} title={<DocumentTitle pageId={pageId} />}>
+              {page.kind === "database" ? (
+                <DatabasePage pageId={pageId} />
+              ) : (
+                <>
+                  {page.kind === "row" && <RowPanel pageId={pageId} />}
+                  <DocumentContent pageId={pageId} />
+                </>
+              )}
+            </PageView>
+          </main>
+          <CommentsPanel pageId={pageId} />
+        </div>
       </DocumentSession>
     </HydrationBoundary>
   );
