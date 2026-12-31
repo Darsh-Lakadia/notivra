@@ -518,7 +518,8 @@ function PropertyPicker({
         <Plus />
         <span>{label}</span>
       </SelectTrigger>
-      <SelectContent>
+      {/* Below the button. Lined up with the chosen item, nothing chosen could be off the screen. */}
+      <SelectContent position="popper" align="start">
         {properties.map((item) => {
           const Icon = iconOf(item.type);
           return (
