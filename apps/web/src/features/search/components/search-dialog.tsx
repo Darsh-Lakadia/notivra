@@ -76,11 +76,14 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
     ...suggestPagesOptions({ query: { workspace_id: workspace.id, q: fast } }),
     enabled: fast !== "",
     placeholderData: keepPreviousData,
+    // Pages change all the time. Searching again shows what they say now.
+    staleTime: 0,
   });
   const content = useQuery({
     ...searchContentOptions({ query: { workspace_id: workspace.id, q: slow, limit: 8 } }),
     enabled: slow !== "",
     placeholderData: keepPreviousData,
+    staleTime: 0,
   });
 
   const go = (href: Route) => {
