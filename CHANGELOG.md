@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Search with Ctrl+K (⌘K on a Mac): recent pages, titles as you type with typos forgiven, and the words of pages with the matches highlighted.
+- A search results page with filters: this workspace or all, pages or databases, when and by whom it was edited, archived pages, and the order. The filters are in the address, so a search can be shared.
+- Backlinks: a page shows which pages link to or mention it.
+- Previews: pictures of images and of the first page of PDFs are made after the upload. PDFs show their first page in the page.
+- Storage in the workspace settings, for owners and admins: what the files take up by kind, and the largest files.
+- Files that no page, no version and no icon or cover shows any more are deleted after a week.
 - Databases: a page that holds rows with properties (text, number, select, multi-select, date, person, checkbox, URL, email, relation, rollup and formula).
 - Database views: table, board, list, gallery and calendar (month and week), with filters, sorts, grouping, search and the shown properties chosen per view.
 - Drag cards between board columns and rows to another day in the calendar. Resize table columns.

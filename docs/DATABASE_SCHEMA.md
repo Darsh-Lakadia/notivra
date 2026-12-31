@@ -264,18 +264,25 @@ PK `(page_id, target_type, target_id)`. Index `(target_type, target_id)`, used f
 
 ### 3.5 Search
 
+Built in Phase 8 (migration `0009`).
+
 **`search_chunks`**
 | Column | Type | Notes |
 |---|---|---|
 | page_id | uuid FK → pages ON DELETE CASCADE | |
 | chunk_no | integer | 0 carries the title |
-| workspace_id | uuid NOT NULL | |
 | title | text | Chunk 0 only |
 | body | text NOT NULL | About 2,000 words, split at block boundaries |
 | tsv | tsvector GENERATED ALWAYS AS (setweight(to_tsvector('simple', f_unaccent(coalesce(title,''))), 'A') \|\| setweight(to_tsvector('simple', f_unaccent(body)), 'B')) STORED | |
 | updated_at | timestamptz | |
 
-PK `(page_id, chunk_no)`. Index `GIN (tsv)` and `(workspace_id)`. `f_unaccent` is an `IMMUTABLE` SQL wrapper around `unaccent('unaccent', $1)`. Chunking keeps each `tsvector` well under the 1 MB limit, so page length doesn't matter.
+PK `(page_id, chunk_no)`. Index `GIN (tsv)`. `f_unaccent` is an `IMMUTABLE` SQL wrapper around `unaccent('unaccent', $1)`. Chunking keeps each `tsvector` well under the 1 MB limit and its 16,383 positions, so page length doesn't matter. The first 600,000 words of a page are indexed.
+
+Chunk 0 is written when a page is created and whenever its title changes, so a page can be found by its title before anybody opens it. The derivation task that writes the snapshot replaces all chunks of the page. A copy of a page gets copies of its chunks. The workspace is not stored: queries join `pages`, which they need anyway for the access rules.
+
+Suggestions use `ix_pages_title_trgm`, a `GIN (f_unaccent(lower(title)) gin_trgm_ops)` index on `pages`, with `word_similarity` (`<%`).
+
+**Files kept for history.** `page_revisions.file_ids uuid[]` (GIN index) lists the files each version shows. `files.has_preview` says whether `files/{id}/preview.webp` exists. A daily task deletes complete files older than a week that no page content (`document_references`, trashed pages included), no version and no icon or cover refers to.
 
 ### 3.6 Databases (Notion-style)
 
