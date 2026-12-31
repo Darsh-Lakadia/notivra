@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, createFile, createPage, createWorkspace, declineInvitation, deleteAccount, deleteFile, deletePage, deleteWorkspace, duplicatePage, forgotPassword, getAvatar, getCurrentUser, getFile, getFileContent, getLiveness, getPage, getPageContent, getReadiness, getRevision, getWorkspace, inviteMember, listArchive, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, register, removeAvatar, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, saveRevision, searchPages, setAvatar, signFileParts, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
-import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
+import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, createFile, createPage, createProperty, createRow, createView, createWorkspace, declineInvitation, deleteAccount, deleteFile, deletePage, deleteProperty, deleteView, deleteWorkspace, duplicatePage, forgotPassword, getAvatar, getCurrentUser, getDatabase, getFile, getFileContent, getLiveness, getPage, getPageContent, getReadiness, getRevision, getRow, getWorkspace, groupDatabase, inviteMember, listArchive, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, queryDatabase, register, removeAvatar, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, saveRevision, searchPages, setAvatar, setValue, signFileParts, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateProperty, updateView, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
+import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreatePropertyData, CreatePropertyError, CreatePropertyResponse, CreateRowData, CreateRowError, CreateRowResponse, CreateViewData, CreateViewError, CreateViewResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeletePropertyData, DeletePropertyError, DeletePropertyResponse, DeleteViewData, DeleteViewError, DeleteViewResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetDatabaseData, GetDatabaseError, GetDatabaseResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetRowData, GetRowError, GetRowResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, GroupDatabaseData, GroupDatabaseError, GroupDatabaseResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, QueryDatabaseData, QueryDatabaseError, QueryDatabaseResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SetValueData, SetValueError, SetValueResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdatePropertyData, UpdatePropertyError, UpdatePropertyResponse, UpdateViewData, UpdateViewError, UpdateViewResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1547,6 +1547,225 @@ export const getFileContentOptions = (options: Options<GetFileContentData>) => q
     },
     queryKey: getFileContentQueryKey(options)
 });
+
+export const getDatabaseQueryKey = (options: Options<GetDatabaseData>) => createQueryKey('getDatabase', options);
+
+/**
+ * Get Database
+ *
+ * Properties and views. The page itself comes from GET /pages/{id}.
+ */
+export const getDatabaseOptions = (options: Options<GetDatabaseData>) => queryOptions<GetDatabaseResponse, GetDatabaseError, GetDatabaseResponse, ReturnType<typeof getDatabaseQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getDatabase({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getDatabaseQueryKey(options)
+});
+
+/**
+ * Create Property
+ */
+export const createPropertyMutation = (options?: Partial<Options<CreatePropertyData>>): UseMutationOptions<CreatePropertyResponse, CreatePropertyError, Options<CreatePropertyData>> => {
+    const mutationOptions: UseMutationOptions<CreatePropertyResponse, CreatePropertyError, Options<CreatePropertyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createProperty({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Create View
+ */
+export const createViewMutation = (options?: Partial<Options<CreateViewData>>): UseMutationOptions<CreateViewResponse, CreateViewError, Options<CreateViewData>> => {
+    const mutationOptions: UseMutationOptions<CreateViewResponse, CreateViewError, Options<CreateViewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createView({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Query Database
+ *
+ * Rows, filtered and sorted on the server. A POST, because filters can be long.
+ */
+export const queryDatabaseMutation = (options?: Partial<Options<QueryDatabaseData>>): UseMutationOptions<QueryDatabaseResponse, QueryDatabaseError, Options<QueryDatabaseData>> => {
+    const mutationOptions: UseMutationOptions<QueryDatabaseResponse, QueryDatabaseError, Options<QueryDatabaseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await queryDatabase({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Group Database
+ *
+ * How many rows each option, person or checkbox state has, for board columns.
+ */
+export const groupDatabaseMutation = (options?: Partial<Options<GroupDatabaseData>>): UseMutationOptions<GroupDatabaseResponse, GroupDatabaseError, Options<GroupDatabaseData>> => {
+    const mutationOptions: UseMutationOptions<GroupDatabaseResponse, GroupDatabaseError, Options<GroupDatabaseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await groupDatabase({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Create Row
+ *
+ * The client chooses the ID, so the request can be repeated. Rows are pages: they are moved,
+ * deleted and restored through /pages.
+ */
+export const createRowMutation = (options?: Partial<Options<CreateRowData>>): UseMutationOptions<CreateRowResponse, CreateRowError, Options<CreateRowData>> => {
+    const mutationOptions: UseMutationOptions<CreateRowResponse, CreateRowError, Options<CreateRowData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createRow({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Property
+ */
+export const deletePropertyMutation = (options?: Partial<Options<DeletePropertyData>>): UseMutationOptions<DeletePropertyResponse, DeletePropertyError, Options<DeletePropertyData>> => {
+    const mutationOptions: UseMutationOptions<DeletePropertyResponse, DeletePropertyError, Options<DeletePropertyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteProperty({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update Property
+ *
+ * Changing the type converts the values that can be converted.
+ */
+export const updatePropertyMutation = (options?: Partial<Options<UpdatePropertyData>>): UseMutationOptions<UpdatePropertyResponse, UpdatePropertyError, Options<UpdatePropertyData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePropertyResponse, UpdatePropertyError, Options<UpdatePropertyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateProperty({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete View
+ */
+export const deleteViewMutation = (options?: Partial<Options<DeleteViewData>>): UseMutationOptions<DeleteViewResponse, DeleteViewError, Options<DeleteViewData>> => {
+    const mutationOptions: UseMutationOptions<DeleteViewResponse, DeleteViewError, Options<DeleteViewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteView({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update View
+ */
+export const updateViewMutation = (options?: Partial<Options<UpdateViewData>>): UseMutationOptions<UpdateViewResponse, UpdateViewError, Options<UpdateViewData>> => {
+    const mutationOptions: UseMutationOptions<UpdateViewResponse, UpdateViewError, Options<UpdateViewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateView({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getRowQueryKey = (options: Options<GetRowData>) => createQueryKey('getRow', options);
+
+/**
+ * Get Row
+ */
+export const getRowOptions = (options: Options<GetRowData>) => queryOptions<GetRowResponse, GetRowError, GetRowResponse, ReturnType<typeof getRowQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getRow({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getRowQueryKey(options)
+});
+
+/**
+ * Set Value
+ *
+ * One cell. With If-Match, a value somebody else changed in the meantime gives 412.
+ */
+export const setValueMutation = (options?: Partial<Options<SetValueData>>): UseMutationOptions<SetValueResponse, SetValueError, Options<SetValueData>> => {
+    const mutationOptions: UseMutationOptions<SetValueResponse, SetValueError, Options<SetValueData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setValue({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const getRevisionQueryKey = (options: Options<GetRevisionData>) => createQueryKey('getRevision', options);
 

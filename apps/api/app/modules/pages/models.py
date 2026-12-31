@@ -46,6 +46,9 @@ class Page(Base):
         CheckConstraint("cover_preset IS NULL OR cover_file_id IS NULL", name="cover"),
         CheckConstraint("cover_position BETWEEN 0 AND 100", name="cover_position"),
         CheckConstraint("(deleted_at IS NULL) = (trash_root_id IS NULL)", name="trash"),
+        CheckConstraint("kind IN ('page', 'database', 'row')", name="kind"),
+        # The rows of a database are the pages right below it.
+        CheckConstraint("kind <> 'row' OR parent_id IS NOT NULL", name="row_parent"),
         Index("ix_pages_children", "workspace_id", "parent_id", "position", "id"),
         Index("ix_pages_parent_id", "parent_id"),
         Index("ix_pages_path", "path", postgresql_using="gin"),
@@ -86,6 +89,8 @@ class Page(Base):
     path: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid()))
     # Among the pages with the same parent. See app/core/ordering.py.
     position: Mapped[str] = mapped_column(_POSITION)
+    # A database is a page with properties and views; its rows are pages below it (ADR-0007).
+    kind: Mapped[str] = mapped_column(server_default="page")
     title: Mapped[str] = mapped_column(server_default="")
     # Either an emoji or an uploaded image.
     icon: Mapped[str | None]

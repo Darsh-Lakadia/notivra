@@ -7,6 +7,7 @@ import { insertPage, placeForDrop, placeForKey, toRows } from "./tree";
 const page = (id: string, parent_id: string | null = null, has_children = false): PageNode => ({
   id,
   parent_id,
+  kind: "page",
   has_children,
   title: id,
   icon: null,

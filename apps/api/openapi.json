@@ -3093,6 +3093,618 @@
         }
       }
     },
+    "/api/v1/databases/{database_id}": {
+      "get": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Get Database",
+        "description": "Properties and views. The page itself comes from GET /pages/{id}.",
+        "operationId": "getDatabase",
+        "parameters": [
+          {
+            "name": "database_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Database Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/databases/{database_id}/properties": {
+      "post": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Create Property",
+        "operationId": "createProperty",
+        "parameters": [
+          {
+            "name": "database_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Database Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePropertyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/databases/{database_id}/views": {
+      "post": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Create View",
+        "operationId": "createView",
+        "parameters": [
+          {
+            "name": "database_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Database Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/databases/{database_id}/query": {
+      "post": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Query Database",
+        "description": "Rows, filtered and sorted on the server. A POST, because filters can be long.",
+        "operationId": "queryDatabase",
+        "parameters": [
+          {
+            "name": "database_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Database Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPage_RowResponse_"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/databases/{database_id}/groups": {
+      "post": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Group Database",
+        "description": "How many rows each option, person or checkbox state has, for board columns.",
+        "operationId": "groupDatabase",
+        "parameters": [
+          {
+            "name": "database_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Database Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/databases/{database_id}/rows": {
+      "post": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Create Row",
+        "description": "The client chooses the ID, so the request can be repeated. Rows are pages: they are moved,\ndeleted and restored through /pages.",
+        "operationId": "createRow",
+        "parameters": [
+          {
+            "name": "database_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Database Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RowResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}": {
+      "patch": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Update Property",
+        "description": "Changing the type converts the values that can be converted.",
+        "operationId": "updateProperty",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePropertyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Delete Property",
+        "operationId": "deleteProperty",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/views/{view_id}": {
+      "patch": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Update View",
+        "operationId": "updateView",
+        "parameters": [
+          {
+            "name": "view_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "View Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Delete View",
+        "operationId": "deleteView",
+        "parameters": [
+          {
+            "name": "view_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "View Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rows/{row_id}": {
+      "get": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Get Row",
+        "operationId": "getRow",
+        "parameters": [
+          {
+            "name": "row_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Row Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RowResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rows/{row_id}/values/{property_id}": {
+      "put": {
+        "tags": [
+          "databases"
+        ],
+        "summary": "Set Value",
+        "description": "One cell. With If-Match, a value somebody else changed in the meantime gives 412.",
+        "operationId": "setValue",
+        "parameters": [
+          {
+            "name": "row_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Row Id"
+            }
+          },
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The value's version.",
+              "title": "If-Match"
+            },
+            "description": "The value's version."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetValueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RowResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/revisions/{revision_id}": {
       "get": {
         "tags": [
@@ -3243,6 +3855,46 @@
         "type": "object",
         "title": "CompleteFileRequest"
       },
+      "Condition": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equals",
+              "not_equals",
+              "contains",
+              "not_contains",
+              "starts_with",
+              "ends_with",
+              "greater_than",
+              "greater_than_or_equal",
+              "less_than",
+              "less_than_or_equal",
+              "before",
+              "after",
+              "on_or_before",
+              "on_or_after",
+              "is_empty",
+              "is_not_empty"
+            ],
+            "title": "Operator"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "operator"
+        ],
+        "title": "Condition"
+      },
       "CreateFileRequest": {
         "properties": {
           "id": {
@@ -3319,6 +3971,15 @@
               }
             ],
             "title": "Icon"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database"
+            ],
+            "title": "Kind",
+            "default": "page"
           }
         },
         "type": "object",
@@ -3328,6 +3989,155 @@
         ],
         "title": "CreatePageRequest",
         "description": "The client chooses the ID, so it can show the page at once and repeat a failed request."
+      },
+      "CreatePropertyRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "title",
+              "text",
+              "number",
+              "select",
+              "multi_select",
+              "date",
+              "checkbox",
+              "url",
+              "email",
+              "person",
+              "relation",
+              "rollup",
+              "formula"
+            ],
+            "title": "Type"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionInput"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Options"
+          },
+          "paired_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paired Name"
+          },
+          "after_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "CreatePropertyRequest"
+      },
+      "CreateRowRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "values": {
+            "additionalProperties": true,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "after_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "CreateRowRequest"
+      },
+      "CreateViewRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "table",
+              "board",
+              "list",
+              "gallery",
+              "calendar"
+            ],
+            "title": "Type"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ViewConfig-Input"
+          },
+          "after_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "CreateViewRequest"
       },
       "CreateWorkspaceRequest": {
         "properties": {
@@ -3607,6 +4417,33 @@
         ],
         "title": "CursorPage[RevisionSummary]"
       },
+      "CursorPage_RowResponse_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RowResponse"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "CursorPage[RowResponse]"
+      },
       "CursorPage_SessionResponse_": {
         "properties": {
           "data": {
@@ -3660,6 +4497,36 @@
           "data"
         ],
         "title": "CursorPage[WorkspaceResponse]"
+      },
+      "DatabaseResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/PropertyResponse"
+            },
+            "type": "array",
+            "title": "Properties"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/ViewResponse"
+            },
+            "type": "array",
+            "title": "Views"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "properties",
+          "views"
+        ],
+        "title": "DatabaseResponse"
       },
       "DeleteAccountRequest": {
         "properties": {
@@ -3793,6 +4660,72 @@
         "title": "FileUpload",
         "description": "Where to send the content: either to one address or in parts."
       },
+      "FilterGroup-Input": {
+        "properties": {
+          "combinator": {
+            "type": "string",
+            "enum": [
+              "and",
+              "or"
+            ],
+            "title": "Combinator",
+            "default": "and"
+          },
+          "conditions": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Condition"
+                },
+                {
+                  "$ref": "#/components/schemas/FilterGroup-Input"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Conditions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conditions"
+        ],
+        "title": "FilterGroup"
+      },
+      "FilterGroup-Output": {
+        "properties": {
+          "combinator": {
+            "type": "string",
+            "enum": [
+              "and",
+              "or"
+            ],
+            "title": "Combinator",
+            "default": "and"
+          },
+          "conditions": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Condition"
+                },
+                {
+                  "$ref": "#/components/schemas/FilterGroup-Output"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Conditions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conditions"
+        ],
+        "title": "FilterGroup"
+      },
       "FoundPage": {
         "properties": {
           "id": {
@@ -3827,6 +4760,15 @@
             ],
             "title": "Icon File Id"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
+          },
           "breadcrumbs": {
             "items": {
               "$ref": "#/components/schemas/PageSummary"
@@ -3841,10 +4783,123 @@
           "title",
           "icon",
           "icon_file_id",
+          "kind",
           "breadcrumbs"
         ],
         "title": "FoundPage",
         "description": "A search result."
+      },
+      "Group": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "Group"
+      },
+      "GroupFilter": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "value"
+        ],
+        "title": "GroupFilter",
+        "description": "Only the rows of one group: an option, a person, or true/false. None: rows without."
+      },
+      "GroupsRequest": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilterGroup-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id"
+        ],
+        "title": "GroupsRequest"
+      },
+      "GroupsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GroupsResponse"
       },
       "HiddenPage": {
         "properties": {
@@ -3880,6 +4935,15 @@
             ],
             "title": "Icon File Id"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
+          },
           "hidden_at": {
             "type": "string",
             "format": "date-time",
@@ -3895,6 +4959,7 @@
           "title",
           "icon",
           "icon_file_id",
+          "kind",
           "hidden_at",
           "access"
         ],
@@ -4097,6 +5162,86 @@
         ],
         "title": "MovePageRequest"
       },
+      "OptionInput": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "default",
+              "gray",
+              "brown",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "pink",
+              "red"
+            ],
+            "title": "Color",
+            "default": "default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "OptionInput"
+      },
+      "OptionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "default",
+              "gray",
+              "brown",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "pink",
+              "red"
+            ],
+            "title": "Color"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "color"
+        ],
+        "title": "OptionResponse"
+      },
       "PageContent": {
         "properties": {
           "content": {
@@ -4201,6 +5346,15 @@
             ],
             "title": "Icon File Id"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
+          },
           "parent_id": {
             "anyOf": [
               {
@@ -4227,6 +5381,7 @@
           "title",
           "icon",
           "icon_file_id",
+          "kind",
           "parent_id",
           "has_children",
           "access"
@@ -4267,6 +5422,15 @@
               }
             ],
             "title": "Icon File Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
           },
           "workspace_id": {
             "type": "string",
@@ -4378,6 +5542,7 @@
           "title",
           "icon",
           "icon_file_id",
+          "kind",
           "workspace_id",
           "parent_id",
           "access",
@@ -4428,6 +5593,15 @@
               }
             ],
             "title": "Icon File Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
           }
         },
         "type": "object",
@@ -4435,7 +5609,8 @@
           "id",
           "title",
           "icon",
-          "icon_file_id"
+          "icon_file_id",
+          "kind"
         ],
         "title": "PageSummary"
       },
@@ -4513,6 +5688,154 @@
           "code"
         ],
         "title": "ProblemDetails"
+      },
+      "PropertyResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "title",
+              "text",
+              "number",
+              "select",
+              "multi_select",
+              "date",
+              "checkbox",
+              "url",
+              "email",
+              "person",
+              "relation",
+              "rollup",
+              "formula"
+            ],
+            "title": "Type"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionResponse"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "result_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "text",
+                  "boolean",
+                  "date"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Type"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "config",
+          "options",
+          "result_type",
+          "problem"
+        ],
+        "title": "PropertyResponse"
+      },
+      "QueryRequest": {
+        "properties": {
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilterGroup-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sorts": {
+            "items": {
+              "$ref": "#/components/schemas/Sort"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Sorts"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GroupFilter"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          }
+        },
+        "type": "object",
+        "title": "QueryRequest"
       },
       "Readiness": {
         "properties": {
@@ -4617,6 +5940,15 @@
             ],
             "title": "Icon File Id"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "database",
+              "row"
+            ],
+            "title": "Kind"
+          },
           "visited_at": {
             "type": "string",
             "format": "date-time",
@@ -4629,6 +5961,7 @@
           "title",
           "icon",
           "icon_file_id",
+          "kind",
           "visited_at"
         ],
         "title": "RecentPage"
@@ -4803,6 +6136,177 @@
         "title": "Role",
         "description": "What a person is in one workspace."
       },
+      "RowPerson": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "avatar_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "display_name",
+          "avatar_id"
+        ],
+        "title": "RowPerson"
+      },
+      "RowResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "database_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Database Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "icon_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon File Id"
+          },
+          "cover_preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Preset"
+          },
+          "cover_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover File Id"
+          },
+          "cover_position": {
+            "type": "integer",
+            "title": "Cover Position"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "values": {
+            "additionalProperties": true,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Versions"
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Errors"
+          },
+          "related": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Related",
+            "default": {}
+          },
+          "people": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RowPerson"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "People",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "database_id",
+          "title",
+          "icon",
+          "icon_file_id",
+          "cover_preset",
+          "cover_file_id",
+          "cover_position",
+          "created_at",
+          "updated_at",
+          "values",
+          "versions",
+          "errors"
+        ],
+        "title": "RowResponse"
+      },
       "SaveRevisionRequest": {
         "properties": {
           "name": {
@@ -4879,6 +6383,15 @@
         "title": "SessionResponse",
         "description": "A device where the user is signed in."
       },
+      "SetValueRequest": {
+        "properties": {
+          "value": {
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "title": "SetValueRequest"
+      },
       "SignPartsRequest": {
         "properties": {
           "numbers": {
@@ -4916,6 +6429,29 @@
           "url"
         ],
         "title": "SignedPart"
+      },
+      "Sort": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ascending",
+              "descending"
+            ],
+            "title": "Direction",
+            "default": "ascending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id"
+        ],
+        "title": "Sort"
       },
       "TokenRequest": {
         "properties": {
@@ -5066,6 +6602,150 @@
         "title": "UpdateProfileRequest",
         "description": "Fields that are left out do not change. `null` goes back to the browser's setting."
       },
+      "UpdatePropertyRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "title",
+                  "text",
+                  "number",
+                  "select",
+                  "multi_select",
+                  "date",
+                  "checkbox",
+                  "url",
+                  "email",
+                  "person",
+                  "relation",
+                  "rollup",
+                  "formula"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/OptionInput"
+                },
+                "type": "array",
+                "maxItems": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "after_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          }
+        },
+        "type": "object",
+        "title": "UpdatePropertyRequest",
+        "description": "Only the fields that are given change. `options` replaces all options."
+      },
+      "UpdateViewRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "board",
+                  "list",
+                  "gallery",
+                  "calendar"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewConfig-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          }
+        },
+        "type": "object",
+        "title": "UpdateViewRequest"
+      },
       "UpdateWorkspaceRequest": {
         "properties": {
           "name": {
@@ -5186,6 +6866,225 @@
         ],
         "title": "UserSummary",
         "description": "What other members of a workspace see."
+      },
+      "ViewConfig-Input": {
+        "properties": {
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilterGroup-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sorts": {
+            "items": {
+              "$ref": "#/components/schemas/Sort"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Sorts"
+          },
+          "group_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group By"
+          },
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/ViewProperty"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Properties"
+          },
+          "date_property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Property Id"
+          },
+          "card_size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Card Size",
+            "default": "medium"
+          },
+          "show_cover": {
+            "type": "boolean",
+            "title": "Show Cover",
+            "default": true
+          },
+          "wrap_cells": {
+            "type": "boolean",
+            "title": "Wrap Cells",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ViewConfig"
+      },
+      "ViewConfig-Output": {
+        "properties": {
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilterGroup-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sorts": {
+            "items": {
+              "$ref": "#/components/schemas/Sort"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Sorts"
+          },
+          "group_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group By"
+          },
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/ViewProperty"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Properties"
+          },
+          "date_property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Property Id"
+          },
+          "card_size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Card Size",
+            "default": "medium"
+          },
+          "show_cover": {
+            "type": "boolean",
+            "title": "Show Cover",
+            "default": true
+          },
+          "wrap_cells": {
+            "type": "boolean",
+            "title": "Wrap Cells",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ViewConfig"
+      },
+      "ViewProperty": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "visible": {
+            "type": "boolean",
+            "title": "Visible",
+            "default": true
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1200.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ViewProperty"
+      },
+      "ViewResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "table",
+              "board",
+              "list",
+              "gallery",
+              "calendar"
+            ],
+            "title": "Type"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ViewConfig-Output"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "config"
+        ],
+        "title": "ViewResponse"
       },
       "WorkspaceResponse": {
         "properties": {

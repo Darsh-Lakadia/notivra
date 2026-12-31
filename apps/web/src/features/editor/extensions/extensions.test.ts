@@ -1,6 +1,6 @@
 import { Editor, getSchema } from "@tiptap/core";
 import { prosemirrorToYXmlFragment } from "@tiptap/y-tiptap";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import * as Y from "yjs";
 
 import { toMarkdown } from "../utils/to-markdown";
@@ -10,6 +10,10 @@ import { looksLikeMarkdown } from "./markdown-paste";
 import { editingExtensions, schemaExtensions } from ".";
 
 const schema = getSchema(schemaExtensions);
+
+const editors: Editor[] = [];
+// An editor left open checks the page after a timeout, when the page may be gone.
+afterEach(() => editors.splice(0).forEach((editor) => editor.destroy()));
 
 describe("the schema", () => {
   it("has the blocks that stored pages consist of", () => {
@@ -21,6 +25,7 @@ describe("the schema", () => {
         "bulletList",
         "callout",
         "codeBlock",
+        "databaseView",
         "details",
         "detailsContent",
         "detailsSummary",
@@ -64,6 +69,7 @@ describe("the schema", () => {
     expect(schema.nodes.mention!.spec.attrs).toHaveProperty("id");
     expect(schema.nodes.pageMention!.spec.attrs).toHaveProperty("id");
     expect(schema.nodes.pageLink!.spec.attrs).toHaveProperty("id");
+    expect(schema.nodes.databaseView!.spec.attrs).toHaveProperty("id");
     for (const name of ["image", "video", "file"]) {
       expect(schema.nodes[name]!.spec.attrs).toHaveProperty("fileId");
     }
@@ -73,6 +79,7 @@ describe("the schema", () => {
 describe("pasted pictures", () => {
   const pasteHtml = (html: string) => {
     const editor = new Editor({ extensions: schemaExtensions });
+    editors.push(editor);
     editor.commands.setContent(html);
     return editor.getJSON().content ?? [];
   };
@@ -132,6 +139,7 @@ describe("Markdown", () => {
     const editor = new Editor({
       extensions: [...schemaExtensions, ...editingExtensions(new Y.Doc())],
     });
+    editors.push(editor);
     editor.commands.insertContent(markdown, { contentType: "markdown" });
     return editor;
   };

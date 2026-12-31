@@ -305,6 +305,11 @@ class SetValueRequest(BaseModel):
     value: Any = None
 
 
+class RowPerson(BaseModel):
+    display_name: str
+    avatar_id: uuid.UUID | None
+
+
 class RowResponse(BaseModel):
     id: uuid.UUID
     database_id: uuid.UUID
@@ -322,6 +327,10 @@ class RowResponse(BaseModel):
     versions: dict[uuid.UUID, int]
     # Formulas and rollups that failed for this row.
     errors: dict[uuid.UUID, str]
+    # The titles of the rows that relations point to.
+    related: dict[uuid.UUID, str] = {}
+    # The people that person properties name.
+    people: dict[uuid.UUID, RowPerson] = {}
 
 
 class GroupFilter(BaseModel):

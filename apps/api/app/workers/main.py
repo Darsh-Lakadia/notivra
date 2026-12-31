@@ -16,6 +16,7 @@ celery = create_celery(settings)
 celery.autodiscover_tasks(
     [
         "app.modules.auth",
+        "app.modules.databases",
         "app.modules.documents",
         "app.modules.files",
         "app.modules.pages",

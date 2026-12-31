@@ -5,6 +5,7 @@ from fastapi import Depends, Request
 from app.core.db import SessionDep
 from app.core.rate_limit import LimiterDep
 from app.modules.audit.dependencies import AuditDep
+from app.modules.pages.databases import PageDatabases
 from app.modules.pages.files import PageFiles
 from app.modules.pages.revisions import PageRevisions
 from app.modules.pages.service import PageService
@@ -35,3 +36,11 @@ def get_page_revisions(request: Request, session: SessionDep) -> PageRevisions:
 
 
 PageRevisionsDep = Annotated[PageRevisions, Depends(get_page_revisions)]
+
+
+def get_page_databases(request: Request, session: SessionDep, audit: AuditDep) -> PageDatabases:
+    state = request.app.state
+    return PageDatabases(session, audit=audit, realtime=state.realtime, jobs=state.jobs)
+
+
+PageDatabasesDep = Annotated[PageDatabases, Depends(get_page_databases)]

@@ -67,7 +67,12 @@ function Breadcrumbs({ page, ancestors }: { page: PageSummary; ancestors: PageSu
   const crumb = (item: PageSummary) => (
     <li className="hidden min-w-0 items-center sm:flex">
       <Link href={pageHref(workspaceId, item.id)} className={crumbStyle}>
-        <PageIcon icon={item.icon} fileId={item.icon_file_id} className="text-sm" />
+        <PageIcon
+          icon={item.icon}
+          fileId={item.icon_file_id}
+          kind={item.kind}
+          className="text-sm"
+        />
         <span className="max-w-40 truncate">{titleOf(item)}</span>
       </Link>
       <Separator />
@@ -88,7 +93,7 @@ function Breadcrumbs({ page, ancestors }: { page: PageSummary; ancestors: PageSu
                 {rest.map((item) => (
                   <DropdownMenuItem key={item.id} asChild>
                     <Link href={pageHref(workspaceId, item.id)}>
-                      <PageIcon icon={item.icon} fileId={item.icon_file_id} />
+                      <PageIcon icon={item.icon} fileId={item.icon_file_id} kind={item.kind} />
                       <span className="truncate">{titleOf(item)}</span>
                     </Link>
                   </DropdownMenuItem>
@@ -103,7 +108,12 @@ function Breadcrumbs({ page, ancestors }: { page: PageSummary; ancestors: PageSu
           aria-current="page"
           className="flex min-w-0 items-center gap-1 px-1.5 text-sm text-foreground"
         >
-          <PageIcon icon={page.icon} fileId={page.icon_file_id} className="text-sm" />
+          <PageIcon
+            icon={page.icon}
+            fileId={page.icon_file_id}
+            kind={page.kind}
+            className="text-sm"
+          />
           <span className="truncate">{titleOf(page)}</span>
         </li>
       </ol>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Table2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { RecentPages, useCreatePage } from "@/features/pages";
@@ -26,6 +26,16 @@ export function WorkspaceHome() {
           <Button disabled={isPending} onClick={() => createPage(null)}>
             <Plus />
             New page
+          </Button>
+        )}
+        {canCreatePages(workspace.role) && (
+          <Button
+            variant="outline"
+            disabled={isPending}
+            onClick={() => createPage(null, undefined, { kind: "database" })}
+          >
+            <Table2 />
+            New database
           </Button>
         )}
         {canInvite(workspace) && (

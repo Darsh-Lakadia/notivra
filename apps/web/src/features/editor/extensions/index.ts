@@ -13,7 +13,7 @@ import { BlockShortcuts } from "./block-shortcuts";
 import { Highlight, TextColor } from "./colors";
 import { MarkdownPaste } from "./markdown-paste";
 import { MEDIA_NODES } from "./media";
-import { Callout, CodeBlock, PageLink, PageMention } from "./nodes";
+import { Callout, CodeBlock, DatabaseBlock, PageLink, PageMention } from "./nodes";
 
 const PLACEHOLDERS: Partial<Record<string, string>> = {
   detailsSummary: "Toggle",
@@ -59,6 +59,7 @@ export const schemaExtensions: Extensions = [
   Callout,
   PageLink,
   PageMention,
+  DatabaseBlock,
   Mention.extend({
     renderMarkdown: (node) => `@${String(node.attrs?.label)}`,
   }).configure({

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteFileData, CompleteFileErrors, CompleteFileResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFileData, GetFileErrors, GetFileResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageContentData, GetPageContentErrors, GetPageContentResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRevisionData, GetRevisionErrors, GetRevisionResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListRevisionsData, ListRevisionsErrors, ListRevisionsResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveAvatarData, RemoveAvatarErrors, RemoveAvatarResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreRevisionData, RestoreRevisionErrors, RestoreRevisionResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, SaveRevisionData, SaveRevisionErrors, SaveRevisionResponses, SearchPagesData, SearchPagesErrors, SearchPagesResponses, SetAvatarData, SetAvatarErrors, SetAvatarResponses, SignFilePartsData, SignFilePartsErrors, SignFilePartsResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteFileData, CompleteFileErrors, CompleteFileResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRowData, CreateRowErrors, CreateRowResponses, CreateViewData, CreateViewErrors, CreateViewResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeletePropertyData, DeletePropertyErrors, DeletePropertyResponses, DeleteViewData, DeleteViewErrors, DeleteViewResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetDatabaseData, GetDatabaseErrors, GetDatabaseResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFileData, GetFileErrors, GetFileResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageContentData, GetPageContentErrors, GetPageContentResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRevisionData, GetRevisionErrors, GetRevisionResponses, GetRowData, GetRowErrors, GetRowResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, GroupDatabaseData, GroupDatabaseErrors, GroupDatabaseResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListRevisionsData, ListRevisionsErrors, ListRevisionsResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, QueryDatabaseData, QueryDatabaseErrors, QueryDatabaseResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveAvatarData, RemoveAvatarErrors, RemoveAvatarResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreRevisionData, RestoreRevisionErrors, RestoreRevisionResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, SaveRevisionData, SaveRevisionErrors, SaveRevisionResponses, SearchPagesData, SearchPagesErrors, SearchPagesResponses, SetAvatarData, SetAvatarErrors, SetAvatarResponses, SetValueData, SetValueErrors, SetValueResponses, SignFilePartsData, SignFilePartsErrors, SignFilePartsResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdatePropertyData, UpdatePropertyErrors, UpdatePropertyResponses, UpdateViewData, UpdateViewErrors, UpdateViewResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -601,6 +601,135 @@ export const getFile = <ThrowOnError extends boolean = false>(options: Options<G
  * Go to the content. The address in the storage works for a short time only.
  */
 export const getFileContent = <ThrowOnError extends boolean = false>(options: Options<GetFileContentData, ThrowOnError>): RequestResult<GetFileContentResponses, GetFileContentErrors, ThrowOnError> => (options.client ?? client).get<GetFileContentResponses, GetFileContentErrors, ThrowOnError>({ url: '/api/v1/files/{file_id}/content', ...options });
+
+/**
+ * Get Database
+ *
+ * Properties and views. The page itself comes from GET /pages/{id}.
+ */
+export const getDatabase = <ThrowOnError extends boolean = false>(options: Options<GetDatabaseData, ThrowOnError>): RequestResult<GetDatabaseResponses, GetDatabaseErrors, ThrowOnError> => (options.client ?? client).get<GetDatabaseResponses, GetDatabaseErrors, ThrowOnError>({ url: '/api/v1/databases/{database_id}', ...options });
+
+/**
+ * Create Property
+ */
+export const createProperty = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyData, ThrowOnError>): RequestResult<CreatePropertyResponses, CreatePropertyErrors, ThrowOnError> => (options.client ?? client).post<CreatePropertyResponses, CreatePropertyErrors, ThrowOnError>({
+    url: '/api/v1/databases/{database_id}/properties',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Create View
+ */
+export const createView = <ThrowOnError extends boolean = false>(options: Options<CreateViewData, ThrowOnError>): RequestResult<CreateViewResponses, CreateViewErrors, ThrowOnError> => (options.client ?? client).post<CreateViewResponses, CreateViewErrors, ThrowOnError>({
+    url: '/api/v1/databases/{database_id}/views',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Query Database
+ *
+ * Rows, filtered and sorted on the server. A POST, because filters can be long.
+ */
+export const queryDatabase = <ThrowOnError extends boolean = false>(options: Options<QueryDatabaseData, ThrowOnError>): RequestResult<QueryDatabaseResponses, QueryDatabaseErrors, ThrowOnError> => (options.client ?? client).post<QueryDatabaseResponses, QueryDatabaseErrors, ThrowOnError>({
+    url: '/api/v1/databases/{database_id}/query',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Group Database
+ *
+ * How many rows each option, person or checkbox state has, for board columns.
+ */
+export const groupDatabase = <ThrowOnError extends boolean = false>(options: Options<GroupDatabaseData, ThrowOnError>): RequestResult<GroupDatabaseResponses, GroupDatabaseErrors, ThrowOnError> => (options.client ?? client).post<GroupDatabaseResponses, GroupDatabaseErrors, ThrowOnError>({
+    url: '/api/v1/databases/{database_id}/groups',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Create Row
+ *
+ * The client chooses the ID, so the request can be repeated. Rows are pages: they are moved,
+ * deleted and restored through /pages.
+ */
+export const createRow = <ThrowOnError extends boolean = false>(options: Options<CreateRowData, ThrowOnError>): RequestResult<CreateRowResponses, CreateRowErrors, ThrowOnError> => (options.client ?? client).post<CreateRowResponses, CreateRowErrors, ThrowOnError>({
+    url: '/api/v1/databases/{database_id}/rows',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Property
+ */
+export const deleteProperty = <ThrowOnError extends boolean = false>(options: Options<DeletePropertyData, ThrowOnError>): RequestResult<DeletePropertyResponses, DeletePropertyErrors, ThrowOnError> => (options.client ?? client).delete<DeletePropertyResponses, DeletePropertyErrors, ThrowOnError>({ url: '/api/v1/properties/{property_id}', ...options });
+
+/**
+ * Update Property
+ *
+ * Changing the type converts the values that can be converted.
+ */
+export const updateProperty = <ThrowOnError extends boolean = false>(options: Options<UpdatePropertyData, ThrowOnError>): RequestResult<UpdatePropertyResponses, UpdatePropertyErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePropertyResponses, UpdatePropertyErrors, ThrowOnError>({
+    url: '/api/v1/properties/{property_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete View
+ */
+export const deleteView = <ThrowOnError extends boolean = false>(options: Options<DeleteViewData, ThrowOnError>): RequestResult<DeleteViewResponses, DeleteViewErrors, ThrowOnError> => (options.client ?? client).delete<DeleteViewResponses, DeleteViewErrors, ThrowOnError>({ url: '/api/v1/views/{view_id}', ...options });
+
+/**
+ * Update View
+ */
+export const updateView = <ThrowOnError extends boolean = false>(options: Options<UpdateViewData, ThrowOnError>): RequestResult<UpdateViewResponses, UpdateViewErrors, ThrowOnError> => (options.client ?? client).patch<UpdateViewResponses, UpdateViewErrors, ThrowOnError>({
+    url: '/api/v1/views/{view_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Row
+ */
+export const getRow = <ThrowOnError extends boolean = false>(options: Options<GetRowData, ThrowOnError>): RequestResult<GetRowResponses, GetRowErrors, ThrowOnError> => (options.client ?? client).get<GetRowResponses, GetRowErrors, ThrowOnError>({ url: '/api/v1/rows/{row_id}', ...options });
+
+/**
+ * Set Value
+ *
+ * One cell. With If-Match, a value somebody else changed in the meantime gives 412.
+ */
+export const setValue = <ThrowOnError extends boolean = false>(options: Options<SetValueData, ThrowOnError>): RequestResult<SetValueResponses, SetValueErrors, ThrowOnError> => (options.client ?? client).put<SetValueResponses, SetValueErrors, ThrowOnError>({
+    url: '/api/v1/rows/{row_id}/values/{property_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Get Revision

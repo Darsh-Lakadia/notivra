@@ -279,75 +279,93 @@ PK `(page_id, chunk_no)`. Index `GIN (tsv)` and `(workspace_id)`. `f_unaccent` i
 
 ### 3.6 Databases (Notion-style)
 
+Built in Phase 7 (migration `0008`). A database is a page with `pages.kind = 'database'`; each row
+is a page with `kind = 'row'` whose parent is the database. Rows are not listed in the sidebar,
+in search results or as move targets, but they have content, history, comments and access like any
+page. `CHECK (kind <> 'row' OR parent_id IS NOT NULL)` keeps rows inside a database, and the API
+refuses to move a row out or a non-row in.
+
 **`database_properties`**
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
-| workspace_id | uuid | |
-| database_id | uuid FK → pages (kind = database) ON DELETE CASCADE | |
-| name | text NOT NULL | ≤ 200 chars |
-| type | text CHECK IN ('text','number','select','multi_select','date','checkbox','url','email','person','relation','rollup','formula') | |
-| config | jsonb NOT NULL DEFAULT '{}' | Pydantic discriminated union per type: number format, relation target and paired property, rollup function, formula source, and so on |
+| database_id | uuid FK → pages ON DELETE CASCADE | |
+| name | text NOT NULL | 1–200 characters. Unique per database |
+| type | text CHECK IN ('title','text','number','select','multi_select','date','checkbox','url','email','person','relation','rollup','formula') | |
+| config | jsonb NOT NULL DEFAULT '{}' | Validated per type by Pydantic: number format and decimals, date format, relation target and paired property, rollup relation, target and function, formula expression |
 | position | text COLLATE "C" | |
-| created_at, updated_at, deleted_at | timestamptz | |
-| version | integer | |
+| created_at | timestamptz | |
 
-Index `(database_id, position) WHERE deleted_at IS NULL`.
+Index `(database_id, position)`. Unique partial index on `database_id WHERE type = 'title'`: each
+database has exactly one title property, which reads and writes `pages.title` of the row.
 
 **`property_options`** (select and multi-select)
 | Column | Type |
 |---|---|
 | id | uuid PK |
 | property_id | uuid FK ON DELETE CASCADE |
-| name | text NOT NULL |
-| color | text |
+| name | text NOT NULL, 1–100 characters |
+| color | text NOT NULL DEFAULT 'default' |
 | position | text COLLATE "C" |
 
 Unique `(property_id, name)`.
 
-**`row_values`**: one row per (database row, single-valued property).
+**`row_values`**: one row per (database row, single-valued property), stored values and computed
+formula and rollup results alike.
 | Column | Type | Notes |
 |---|---|---|
-| row_id | uuid FK → pages (kind = database_row) ON DELETE CASCADE | |
+| row_id | uuid FK → pages ON DELETE CASCADE | |
 | property_id | uuid FK → database_properties ON DELETE CASCADE | |
-| workspace_id, database_id | uuid | Denormalized for indexing |
-| value_text | text | text, url, email; text formula results |
-| value_number | numeric | number; numeric formula and rollup results |
-| value_date_start, value_date_end | timestamptz | date |
+| database_id | uuid FK → pages ON DELETE CASCADE | Denormalized for indexing and recomputation |
+| value_text | text | text, url, email; text and list results |
+| value_number | double precision | number; number results |
+| value_date, value_date_end | timestamptz | date; a day without a time is stored at 00:00 UTC |
 | value_date_has_time | boolean | |
-| value_bool | boolean | checkbox; boolean formula results |
-| value_option_id | uuid FK → property_options | select |
-| is_computed | boolean NOT NULL DEFAULT false | formula and rollup |
-| compute_error | text | Formula error message shown in the cell |
-| updated_by, updated_at | | |
-| version | integer | |
+| value_bool | boolean | checkbox; boolean results |
+| value_option_id | uuid FK → property_options ON DELETE SET NULL | select |
+| compute_error | text | The formula or rollup error shown in the cell |
+| version | integer NOT NULL DEFAULT 1 | For `If-Match` |
+| updated_by | uuid FK → users ON DELETE SET NULL | |
+| updated_at | timestamptz | |
 
-PK `(row_id, property_id)`. Partial indexes, one per value type:
+PK `(row_id, property_id)`. Index `(database_id)`. Partial indexes, one per value type:
 - `(property_id, value_number, row_id) WHERE value_number IS NOT NULL`
-- `(property_id, value_date_start, row_id) WHERE value_date_start IS NOT NULL`
+- `(property_id, value_date, row_id) WHERE value_date IS NOT NULL`
 - `(property_id, value_option_id, row_id) WHERE value_option_id IS NOT NULL`
 - `(property_id, value_bool, row_id) WHERE value_bool IS NOT NULL`
-- `(property_id, lower(value_text) text_pattern_ops, row_id) WHERE value_text IS NOT NULL` (sort and prefix search)
+- `(property_id, lower(value_text) text_pattern_ops, row_id) WHERE value_text IS NOT NULL`
 
-**`row_value_options`**: multi-select. PK `(row_id, property_id, option_id)`. Index `(property_id, option_id)`.
+**`row_value_items`**: the values of multi-valued properties, in order. The item is an option
+(multi-select), a user (person) or a row page (relation).
+| Column | Type | Notes |
+|---|---|---|
+| row_id | uuid FK → pages ON DELETE CASCADE | |
+| property_id | uuid FK → database_properties ON DELETE CASCADE | |
+| item_id | uuid | Option, user or row. Not a foreign key: it points to one of three tables |
+| database_id | uuid FK → pages ON DELETE CASCADE | |
+| position | integer NOT NULL DEFAULT 0 | |
 
-**`row_value_people`**: person. PK `(row_id, property_id, user_id)`. Index `(property_id, user_id)`.
-
-**`row_relations`**: relation. PK `(row_id, property_id, target_row_id)`. Columns: `position text`. Index `(target_row_id)` for reverse lookups and rollup recomputation.
+PK `(row_id, property_id, item_id)`. Indexes `(property_id, item_id)` for filters and groups,
+`(item_id)` for reverse lookups (relations pointing at a row, rows naming a person), and
+`(database_id)`. When an option is deleted its items are deleted with it; when a row is deleted
+for good its relation items are removed by the service.
 
 **`database_views`**
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
-| workspace_id, database_id | uuid | |
-| name | text | |
+| database_id | uuid FK → pages ON DELETE CASCADE | |
+| name | text | 1–100 characters |
 | type | text CHECK IN ('table','board','list','gallery','calendar') | |
-| config | jsonb NOT NULL | Filter tree, sorts, group-by, visible and ordered property IDs, widths, calendar date property, gallery cover settings. Validated by Pydantic |
+| config | jsonb NOT NULL DEFAULT '{}' | Filter tree (depth ≤ 3, ≤ 50 conditions), sorts, group-by property, property order, visibility and widths, calendar date property, card size, cover and wrap settings. Validated by Pydantic |
 | position | text COLLATE "C" | |
-| created_by, created_at, updated_at | | |
-| version | integer | |
+| created_by | uuid FK → users ON DELETE SET NULL | |
+| created_at, updated_at | timestamptz | |
 
-Row order for manual sorting uses `pages.position` of the row pages among their database siblings.
+Index `(database_id, position)`. A database keeps at least one view.
+
+Rows without a sort are in `pages.position` order among their database siblings, which is also the
+last key of every sorted query, so pagination is stable.
 
 ### 3.7 Comments and notifications
 

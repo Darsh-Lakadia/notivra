@@ -43,7 +43,8 @@ export function PageView({ pageId, title, children }: PageViewProps) {
       <div
         className={cn(
           "mx-auto px-6 pb-32 sm:px-12",
-          page.full_width ? "max-w-none sm:px-24" : "max-w-3xl",
+          // A database needs the room for its columns.
+          page.full_width || page.kind === "database" ? "max-w-none sm:px-24" : "max-w-3xl",
           page.cover ? "pt-6" : "pt-[8vh]",
         )}
       >

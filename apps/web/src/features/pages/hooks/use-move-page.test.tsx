@@ -18,6 +18,7 @@ vi.mock("next/navigation", () => ({ useParams: () => ({ workspaceId: "w1" }) }))
 const page = (id: string, has_children = false): PageNode => ({
   id,
   parent_id: null,
+  kind: "page",
   has_children,
   title: id,
   icon: null,

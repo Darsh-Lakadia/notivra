@@ -50,6 +50,24 @@ export type CompleteFileRequest = {
 };
 
 /**
+ * Condition
+ */
+export type Condition = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Operator
+     */
+    operator: 'equals' | 'not_equals' | 'contains' | 'not_contains' | 'starts_with' | 'ends_with' | 'greater_than' | 'greater_than_or_equal' | 'less_than' | 'less_than_or_equal' | 'before' | 'after' | 'on_or_before' | 'on_or_after' | 'is_empty' | 'is_not_empty';
+    /**
+     * Value
+     */
+    value?: unknown;
+};
+
+/**
  * CreateFileRequest
  *
  * The client chooses the ID, so it can show the file at once and repeat a failed request.
@@ -99,6 +117,81 @@ export type CreatePageRequest = {
      * Icon
      */
     icon?: string | null;
+    /**
+     * Kind
+     */
+    kind?: 'page' | 'database';
+};
+
+/**
+ * CreatePropertyRequest
+ */
+export type CreatePropertyRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Type
+     */
+    type: 'title' | 'text' | 'number' | 'select' | 'multi_select' | 'date' | 'checkbox' | 'url' | 'email' | 'person' | 'relation' | 'rollup' | 'formula';
+    /**
+     * Config
+     */
+    config?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Options
+     */
+    options?: Array<OptionInput>;
+    /**
+     * Paired Name
+     */
+    paired_name?: string | null;
+    /**
+     * After Id
+     */
+    after_id?: string | null;
+};
+
+/**
+ * CreateRowRequest
+ */
+export type CreateRowRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Values
+     */
+    values?: {
+        [key: string]: unknown;
+    };
+    /**
+     * After Id
+     */
+    after_id?: string | null;
+};
+
+/**
+ * CreateViewRequest
+ */
+export type CreateViewRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Type
+     */
+    type: 'table' | 'board' | 'list' | 'gallery' | 'calendar';
+    config?: ViewConfigInput;
+    /**
+     * After Id
+     */
+    after_id?: string | null;
 };
 
 /**
@@ -244,6 +337,20 @@ export type CursorPageRevisionSummary = {
 };
 
 /**
+ * CursorPage[RowResponse]
+ */
+export type CursorPageRowResponse = {
+    /**
+     * Data
+     */
+    data: Array<RowResponse>;
+    /**
+     * Next Cursor
+     */
+    next_cursor?: string | null;
+};
+
+/**
  * CursorPage[SessionResponse]
  */
 export type CursorPageSessionResponse = {
@@ -269,6 +376,24 @@ export type CursorPageWorkspaceResponse = {
      * Next Cursor
      */
     next_cursor?: string | null;
+};
+
+/**
+ * DatabaseResponse
+ */
+export type DatabaseResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Properties
+     */
+    properties: Array<PropertyResponse>;
+    /**
+     * Views
+     */
+    views: Array<ViewResponse>;
 };
 
 /**
@@ -357,6 +482,34 @@ export type FileUpload = {
 };
 
 /**
+ * FilterGroup
+ */
+export type FilterGroupInput = {
+    /**
+     * Combinator
+     */
+    combinator?: 'and' | 'or';
+    /**
+     * Conditions
+     */
+    conditions: Array<Condition | FilterGroupInput>;
+};
+
+/**
+ * FilterGroup
+ */
+export type FilterGroupOutput = {
+    /**
+     * Combinator
+     */
+    combinator?: 'and' | 'or';
+    /**
+     * Conditions
+     */
+    conditions: Array<Condition | FilterGroupOutput>;
+};
+
+/**
  * FoundPage
  *
  * A search result.
@@ -379,9 +532,68 @@ export type FoundPage = {
      */
     icon_file_id: string | null;
     /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
+    /**
      * Breadcrumbs
      */
     breadcrumbs: Array<PageSummary>;
+};
+
+/**
+ * Group
+ */
+export type Group = {
+    /**
+     * Value
+     */
+    value: string | boolean | null;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * GroupFilter
+ *
+ * Only the rows of one group: an option, a person, or true/false. None: rows without.
+ */
+export type GroupFilter = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Value
+     */
+    value: string | boolean | null;
+};
+
+/**
+ * GroupsRequest
+ */
+export type GroupsRequest = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    filter?: FilterGroupInput | null;
+    /**
+     * Search
+     */
+    search?: string | null;
+};
+
+/**
+ * GroupsResponse
+ */
+export type GroupsResponse = {
+    /**
+     * Data
+     */
+    data: Array<Group>;
 };
 
 /**
@@ -406,6 +618,10 @@ export type HiddenPage = {
      * Icon File Id
      */
     icon_file_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
     /**
      * Hidden At
      */
@@ -527,6 +743,42 @@ export type MovePageRequest = {
 };
 
 /**
+ * OptionInput
+ */
+export type OptionInput = {
+    /**
+     * Id
+     */
+    id?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Color
+     */
+    color?: 'default' | 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
+};
+
+/**
+ * OptionResponse
+ */
+export type OptionResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Color
+     */
+    color: 'default' | 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
+};
+
+/**
  * PageContent
  */
 export type PageContent = {
@@ -581,6 +833,10 @@ export type PageNode = {
      */
     icon_file_id: string | null;
     /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
+    /**
      * Parent Id
      */
     parent_id: string | null;
@@ -611,6 +867,10 @@ export type PageResponse = {
      * Icon File Id
      */
     icon_file_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
     /**
      * Workspace Id
      */
@@ -677,6 +937,10 @@ export type PageSummary = {
      * Icon File Id
      */
     icon_file_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
 };
 
 /**
@@ -715,6 +979,66 @@ export type ProblemDetails = {
      * Errors
      */
     errors?: Array<FieldError> | null;
+};
+
+/**
+ * PropertyResponse
+ */
+export type PropertyResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Type
+     */
+    type: 'title' | 'text' | 'number' | 'select' | 'multi_select' | 'date' | 'checkbox' | 'url' | 'email' | 'person' | 'relation' | 'rollup' | 'formula';
+    /**
+     * Config
+     */
+    config: {
+        [key: string]: unknown;
+    };
+    /**
+     * Options
+     */
+    options: Array<OptionResponse>;
+    /**
+     * Result Type
+     */
+    result_type: 'number' | 'text' | 'boolean' | 'date' | null;
+    /**
+     * Problem
+     */
+    problem: string | null;
+};
+
+/**
+ * QueryRequest
+ */
+export type QueryRequest = {
+    filter?: FilterGroupInput | null;
+    /**
+     * Sorts
+     */
+    sorts?: Array<Sort>;
+    /**
+     * Search
+     */
+    search?: string | null;
+    group?: GroupFilter | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Cursor
+     */
+    cursor?: string | null;
 };
 
 /**
@@ -772,6 +1096,10 @@ export type RecentPage = {
      * Icon File Id
      */
     icon_file_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
     /**
      * Visited At
      */
@@ -876,6 +1204,96 @@ export type RevisionSummary = {
 export type Role = 'owner' | 'admin' | 'member' | 'guest';
 
 /**
+ * RowPerson
+ */
+export type RowPerson = {
+    /**
+     * Display Name
+     */
+    display_name: string;
+    /**
+     * Avatar Id
+     */
+    avatar_id: string | null;
+};
+
+/**
+ * RowResponse
+ */
+export type RowResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Database Id
+     */
+    database_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
+    /**
+     * Cover Preset
+     */
+    cover_preset: string | null;
+    /**
+     * Cover File Id
+     */
+    cover_file_id: string | null;
+    /**
+     * Cover Position
+     */
+    cover_position: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: unknown;
+    };
+    /**
+     * Versions
+     */
+    versions: {
+        [key: string]: number;
+    };
+    /**
+     * Errors
+     */
+    errors: {
+        [key: string]: string;
+    };
+    /**
+     * Related
+     */
+    related?: {
+        [key: string]: string;
+    };
+    /**
+     * People
+     */
+    people?: {
+        [key: string]: RowPerson;
+    };
+};
+
+/**
  * SaveRevisionRequest
  */
 export type SaveRevisionRequest = {
@@ -918,6 +1336,16 @@ export type SessionResponse = {
 };
 
 /**
+ * SetValueRequest
+ */
+export type SetValueRequest = {
+    /**
+     * Value
+     */
+    value?: unknown;
+};
+
+/**
  * SignPartsRequest
  */
 export type SignPartsRequest = {
@@ -939,6 +1367,20 @@ export type SignedPart = {
      * Url
      */
     url: string;
+};
+
+/**
+ * Sort
+ */
+export type Sort = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Direction
+     */
+    direction?: 'ascending' | 'descending';
 };
 
 /**
@@ -1012,6 +1454,55 @@ export type UpdateProfileRequest = {
 };
 
 /**
+ * UpdatePropertyRequest
+ *
+ * Only the fields that are given change. `options` replaces all options.
+ */
+export type UpdatePropertyRequest = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Type
+     */
+    type?: 'title' | 'text' | 'number' | 'select' | 'multi_select' | 'date' | 'checkbox' | 'url' | 'email' | 'person' | 'relation' | 'rollup' | 'formula' | null;
+    /**
+     * Config
+     */
+    config?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Options
+     */
+    options?: Array<OptionInput> | null;
+    /**
+     * After Id
+     */
+    after_id?: string | null;
+};
+
+/**
+ * UpdateViewRequest
+ */
+export type UpdateViewRequest = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Type
+     */
+    type?: 'table' | 'board' | 'list' | 'gallery' | 'calendar' | null;
+    config?: ViewConfigInput | null;
+    /**
+     * After Id
+     */
+    after_id?: string | null;
+};
+
+/**
  * UpdateWorkspaceRequest
  *
  * Fields that are left out do not change. Only the icon can be removed, with `null`.
@@ -1073,6 +1564,113 @@ export type UserSummary = {
      * Avatar Id
      */
     avatar_id: string | null;
+};
+
+/**
+ * ViewConfig
+ */
+export type ViewConfigInput = {
+    filter?: FilterGroupInput | null;
+    /**
+     * Sorts
+     */
+    sorts?: Array<Sort>;
+    /**
+     * Group By
+     */
+    group_by?: string | null;
+    /**
+     * Properties
+     */
+    properties?: Array<ViewProperty>;
+    /**
+     * Date Property Id
+     */
+    date_property_id?: string | null;
+    /**
+     * Card Size
+     */
+    card_size?: 'small' | 'medium' | 'large';
+    /**
+     * Show Cover
+     */
+    show_cover?: boolean;
+    /**
+     * Wrap Cells
+     */
+    wrap_cells?: boolean;
+};
+
+/**
+ * ViewConfig
+ */
+export type ViewConfigOutput = {
+    filter?: FilterGroupOutput | null;
+    /**
+     * Sorts
+     */
+    sorts?: Array<Sort>;
+    /**
+     * Group By
+     */
+    group_by?: string | null;
+    /**
+     * Properties
+     */
+    properties?: Array<ViewProperty>;
+    /**
+     * Date Property Id
+     */
+    date_property_id?: string | null;
+    /**
+     * Card Size
+     */
+    card_size?: 'small' | 'medium' | 'large';
+    /**
+     * Show Cover
+     */
+    show_cover?: boolean;
+    /**
+     * Wrap Cells
+     */
+    wrap_cells?: boolean;
+};
+
+/**
+ * ViewProperty
+ */
+export type ViewProperty = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Visible
+     */
+    visible?: boolean;
+    /**
+     * Width
+     */
+    width?: number | null;
+};
+
+/**
+ * ViewResponse
+ */
+export type ViewResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Type
+     */
+    type: 'table' | 'board' | 'list' | 'gallery' | 'calendar';
+    config: ViewConfigOutput;
 };
 
 /**
@@ -3124,6 +3722,378 @@ export type GetFileContentResponses = {
 };
 
 export type GetFileContentResponse = GetFileContentResponses[keyof GetFileContentResponses];
+
+export type GetDatabaseData = {
+    body?: never;
+    path: {
+        /**
+         * Database Id
+         */
+        database_id: string;
+    };
+    query?: never;
+    url: '/api/v1/databases/{database_id}';
+};
+
+export type GetDatabaseErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetDatabaseError = GetDatabaseErrors[keyof GetDatabaseErrors];
+
+export type GetDatabaseResponses = {
+    /**
+     * Successful Response
+     */
+    200: DatabaseResponse;
+};
+
+export type GetDatabaseResponse = GetDatabaseResponses[keyof GetDatabaseResponses];
+
+export type CreatePropertyData = {
+    body: CreatePropertyRequest;
+    path: {
+        /**
+         * Database Id
+         */
+        database_id: string;
+    };
+    query?: never;
+    url: '/api/v1/databases/{database_id}/properties';
+};
+
+export type CreatePropertyErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreatePropertyError = CreatePropertyErrors[keyof CreatePropertyErrors];
+
+export type CreatePropertyResponses = {
+    /**
+     * Successful Response
+     */
+    201: PropertyResponse;
+};
+
+export type CreatePropertyResponse = CreatePropertyResponses[keyof CreatePropertyResponses];
+
+export type CreateViewData = {
+    body: CreateViewRequest;
+    path: {
+        /**
+         * Database Id
+         */
+        database_id: string;
+    };
+    query?: never;
+    url: '/api/v1/databases/{database_id}/views';
+};
+
+export type CreateViewErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreateViewError = CreateViewErrors[keyof CreateViewErrors];
+
+export type CreateViewResponses = {
+    /**
+     * Successful Response
+     */
+    201: ViewResponse;
+};
+
+export type CreateViewResponse = CreateViewResponses[keyof CreateViewResponses];
+
+export type QueryDatabaseData = {
+    body: QueryRequest;
+    path: {
+        /**
+         * Database Id
+         */
+        database_id: string;
+    };
+    query?: never;
+    url: '/api/v1/databases/{database_id}/query';
+};
+
+export type QueryDatabaseErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type QueryDatabaseError = QueryDatabaseErrors[keyof QueryDatabaseErrors];
+
+export type QueryDatabaseResponses = {
+    /**
+     * Successful Response
+     */
+    200: CursorPageRowResponse;
+};
+
+export type QueryDatabaseResponse = QueryDatabaseResponses[keyof QueryDatabaseResponses];
+
+export type GroupDatabaseData = {
+    body: GroupsRequest;
+    path: {
+        /**
+         * Database Id
+         */
+        database_id: string;
+    };
+    query?: never;
+    url: '/api/v1/databases/{database_id}/groups';
+};
+
+export type GroupDatabaseErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GroupDatabaseError = GroupDatabaseErrors[keyof GroupDatabaseErrors];
+
+export type GroupDatabaseResponses = {
+    /**
+     * Successful Response
+     */
+    200: GroupsResponse;
+};
+
+export type GroupDatabaseResponse = GroupDatabaseResponses[keyof GroupDatabaseResponses];
+
+export type CreateRowData = {
+    body: CreateRowRequest;
+    path: {
+        /**
+         * Database Id
+         */
+        database_id: string;
+    };
+    query?: never;
+    url: '/api/v1/databases/{database_id}/rows';
+};
+
+export type CreateRowErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreateRowError = CreateRowErrors[keyof CreateRowErrors];
+
+export type CreateRowResponses = {
+    /**
+     * Successful Response
+     */
+    201: RowResponse;
+};
+
+export type CreateRowResponse = CreateRowResponses[keyof CreateRowResponses];
+
+export type DeletePropertyData = {
+    body?: never;
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/api/v1/properties/{property_id}';
+};
+
+export type DeletePropertyErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeletePropertyError = DeletePropertyErrors[keyof DeletePropertyErrors];
+
+export type DeletePropertyResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeletePropertyResponse = DeletePropertyResponses[keyof DeletePropertyResponses];
+
+export type UpdatePropertyData = {
+    body: UpdatePropertyRequest;
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/api/v1/properties/{property_id}';
+};
+
+export type UpdatePropertyErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UpdatePropertyError = UpdatePropertyErrors[keyof UpdatePropertyErrors];
+
+export type UpdatePropertyResponses = {
+    /**
+     * Successful Response
+     */
+    200: PropertyResponse;
+};
+
+export type UpdatePropertyResponse = UpdatePropertyResponses[keyof UpdatePropertyResponses];
+
+export type DeleteViewData = {
+    body?: never;
+    path: {
+        /**
+         * View Id
+         */
+        view_id: string;
+    };
+    query?: never;
+    url: '/api/v1/views/{view_id}';
+};
+
+export type DeleteViewErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DeleteViewError = DeleteViewErrors[keyof DeleteViewErrors];
+
+export type DeleteViewResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteViewResponse = DeleteViewResponses[keyof DeleteViewResponses];
+
+export type UpdateViewData = {
+    body: UpdateViewRequest;
+    path: {
+        /**
+         * View Id
+         */
+        view_id: string;
+    };
+    query?: never;
+    url: '/api/v1/views/{view_id}';
+};
+
+export type UpdateViewErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type UpdateViewError = UpdateViewErrors[keyof UpdateViewErrors];
+
+export type UpdateViewResponses = {
+    /**
+     * Successful Response
+     */
+    200: ViewResponse;
+};
+
+export type UpdateViewResponse = UpdateViewResponses[keyof UpdateViewResponses];
+
+export type GetRowData = {
+    body?: never;
+    path: {
+        /**
+         * Row Id
+         */
+        row_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rows/{row_id}';
+};
+
+export type GetRowErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetRowError = GetRowErrors[keyof GetRowErrors];
+
+export type GetRowResponses = {
+    /**
+     * Successful Response
+     */
+    200: RowResponse;
+};
+
+export type GetRowResponse = GetRowResponses[keyof GetRowResponses];
+
+export type SetValueData = {
+    body: SetValueRequest;
+    headers?: {
+        /**
+         * If-Match
+         *
+         * The value's version.
+         */
+        'if-match'?: number | null;
+    };
+    path: {
+        /**
+         * Row Id
+         */
+        row_id: string;
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rows/{row_id}/values/{property_id}';
+};
+
+export type SetValueErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SetValueError = SetValueErrors[keyof SetValueErrors];
+
+export type SetValueResponses = {
+    /**
+     * Successful Response
+     */
+    200: RowResponse;
+};
+
+export type SetValueResponse = SetValueResponses[keyof SetValueResponses];
 
 export type GetRevisionData = {
     body?: never;

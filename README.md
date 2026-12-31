@@ -108,7 +108,7 @@ Then open http://localhost:3000. Details are in the [development guide](docs/DEV
 | Server state | TanStack Query |
 | Client state | Zustand (only where global state is needed) |
 | Editor | TipTap / ProseMirror |
-| Tables | TanStack Table |
+| Tables | TanStack Virtual (rows and columns) |
 | Real-time | Yjs over the y-websocket protocol, with `y-indexeddb` (offline) |
 | API client | Generated from OpenAPI (`@hey-api/openapi-ts`) |
 

@@ -1,0 +1,39 @@
+/* Option tags: the same colors as highlighted text, so a page and its database look alike. */
+@layer components {
+  .option-tag {
+    background: light-dark(#ebeae7, #3a3a3a);
+    color: inherit;
+  }
+  .option-tag[data-color="gray"] {
+    background: light-dark(#e3e2e0, #474645);
+  }
+  .option-tag[data-color="brown"] {
+    background: light-dark(#eee0da, #4a3429);
+  }
+  .option-tag[data-color="orange"] {
+    background: light-dark(#fadec9, #5c3b23);
+  }
+  .option-tag[data-color="yellow"] {
+    background: light-dark(#fbeeb8, #564328);
+  }
+  .option-tag[data-color="green"] {
+    background: light-dark(#dbeddb, #243d30);
+  }
+  .option-tag[data-color="blue"] {
+    background: light-dark(#d3e5ef, #143a4e);
+  }
+  .option-tag[data-color="purple"] {
+    background: light-dark(#e8deee, #3c2d49);
+  }
+  .option-tag[data-color="pink"] {
+    background: light-dark(#f5e0e9, #4e2c3c);
+  }
+  .option-tag[data-color="red"] {
+    background: light-dark(#ffe2dd, #522e2a);
+  }
+
+  /* A swatch in the color menu. */
+  .option-swatch {
+    border: 1px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  }
+}

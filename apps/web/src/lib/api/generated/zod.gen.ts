@@ -39,6 +39,32 @@ export const zCompleteFileRequest = z.object({
 });
 
 /**
+ * Condition
+ */
+export const zCondition = z.object({
+    property_id: z.uuid(),
+    operator: z.enum([
+        'equals',
+        'not_equals',
+        'contains',
+        'not_contains',
+        'starts_with',
+        'ends_with',
+        'greater_than',
+        'greater_than_or_equal',
+        'less_than',
+        'less_than_or_equal',
+        'before',
+        'after',
+        'on_or_before',
+        'on_or_after',
+        'is_empty',
+        'is_not_empty'
+    ]),
+    value: z.unknown().optional()
+});
+
+/**
  * CreateFileRequest
  *
  * The client chooses the ID, so it can show the file at once and repeat a failed request.
@@ -60,7 +86,17 @@ export const zCreatePageRequest = z.object({
     workspace_id: z.uuid(),
     parent_id: z.uuid().nullish(),
     title: z.string().max(2000).optional().default(''),
-    icon: z.string().min(1).max(32).nullish()
+    icon: z.string().min(1).max(32).nullish(),
+    kind: z.enum(['page', 'database']).optional().default('page')
+});
+
+/**
+ * CreateRowRequest
+ */
+export const zCreateRowRequest = z.object({
+    id: z.uuid(),
+    values: z.record(z.string(), z.unknown()).optional(),
+    after_id: z.uuid().nullish()
 });
 
 /**
@@ -126,6 +162,62 @@ export const zFileResponse = z.object({
 });
 
 /**
+ * FilterGroup
+ */
+export const zFilterGroupInput = z.object({
+    combinator: z.enum(['and', 'or']).optional().default('and'),
+    conditions: z.array(z.union([zCondition, z.lazy((): any => zFilterGroupInput)])).max(50)
+});
+
+/**
+ * FilterGroup
+ */
+export const zFilterGroupOutput = z.object({
+    combinator: z.enum(['and', 'or']).optional().default('and'),
+    conditions: z.array(z.union([zCondition, z.lazy((): any => zFilterGroupOutput)])).max(50)
+});
+
+/**
+ * Group
+ */
+export const zGroup = z.object({
+    value: z.union([
+        z.uuid(),
+        z.boolean()
+    ]).nullable(),
+    count: z.int()
+});
+
+/**
+ * GroupFilter
+ *
+ * Only the rows of one group: an option, a person, or true/false. None: rows without.
+ */
+export const zGroupFilter = z.object({
+    property_id: z.uuid(),
+    value: z.union([
+        z.uuid(),
+        z.boolean()
+    ]).nullable()
+});
+
+/**
+ * GroupsRequest
+ */
+export const zGroupsRequest = z.object({
+    property_id: z.uuid(),
+    filter: zFilterGroupInput.nullish(),
+    search: z.string().max(200).nullish()
+});
+
+/**
+ * GroupsResponse
+ */
+export const zGroupsResponse = z.object({
+    data: z.array(zGroup)
+});
+
+/**
  * HiddenPage
  *
  * A page in the trash or the archive.
@@ -135,6 +227,11 @@ export const zHiddenPage = z.object({
     title: z.string(),
     icon: z.string().nullable(),
     icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
     hidden_at: z.iso.datetime(),
     access: zAccessLevel
 });
@@ -199,6 +296,72 @@ export const zMovePageRequest = z.object({
 });
 
 /**
+ * OptionInput
+ */
+export const zOptionInput = z.object({
+    id: z.uuid().nullish(),
+    name: z.string().min(1).max(100),
+    color: z.enum([
+        'default',
+        'gray',
+        'brown',
+        'orange',
+        'yellow',
+        'green',
+        'blue',
+        'purple',
+        'pink',
+        'red'
+    ]).optional().default('default')
+});
+
+/**
+ * CreatePropertyRequest
+ */
+export const zCreatePropertyRequest = z.object({
+    name: z.string().min(1).max(200),
+    type: z.enum([
+        'title',
+        'text',
+        'number',
+        'select',
+        'multi_select',
+        'date',
+        'checkbox',
+        'url',
+        'email',
+        'person',
+        'relation',
+        'rollup',
+        'formula'
+    ]),
+    config: z.record(z.string(), z.unknown()).optional(),
+    options: z.array(zOptionInput).max(500).optional(),
+    paired_name: z.string().min(1).max(200).nullish(),
+    after_id: z.uuid().nullish()
+});
+
+/**
+ * OptionResponse
+ */
+export const zOptionResponse = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    color: z.enum([
+        'default',
+        'gray',
+        'brown',
+        'orange',
+        'yellow',
+        'green',
+        'blue',
+        'purple',
+        'pink',
+        'red'
+    ])
+});
+
+/**
  * PageContent
  */
 export const zPageContent = z.object({
@@ -237,6 +400,11 @@ export const zPageNode = z.object({
     title: z.string(),
     icon: z.string().nullable(),
     icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
     parent_id: z.uuid().nullable(),
     has_children: z.boolean(),
     access: zAccessLevel
@@ -257,7 +425,12 @@ export const zPageSummary = z.object({
     id: z.uuid(),
     title: z.string(),
     icon: z.string().nullable(),
-    icon_file_id: z.uuid().nullable()
+    icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ])
 });
 
 /**
@@ -270,6 +443,11 @@ export const zFoundPage = z.object({
     title: z.string(),
     icon: z.string().nullable(),
     icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
     breadcrumbs: z.array(zPageSummary)
 });
 
@@ -288,6 +466,38 @@ export const zProblemDetails = z.object({
 });
 
 /**
+ * PropertyResponse
+ */
+export const zPropertyResponse = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    type: z.enum([
+        'title',
+        'text',
+        'number',
+        'select',
+        'multi_select',
+        'date',
+        'checkbox',
+        'url',
+        'email',
+        'person',
+        'relation',
+        'rollup',
+        'formula'
+    ]),
+    config: z.record(z.string(), z.unknown()),
+    options: z.array(zOptionResponse),
+    result_type: z.enum([
+        'number',
+        'text',
+        'boolean',
+        'date'
+    ]).nullable(),
+    problem: z.string().nullable()
+});
+
+/**
  * Readiness
  */
 export const zReadiness = z.object({
@@ -303,6 +513,11 @@ export const zRecentPage = z.object({
     title: z.string(),
     icon: z.string().nullable(),
     icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
     visited_at: z.iso.datetime()
 });
 
@@ -364,6 +579,43 @@ export const zCursorPageInvitationResponse = z.object({
 });
 
 /**
+ * RowPerson
+ */
+export const zRowPerson = z.object({
+    display_name: z.string(),
+    avatar_id: z.uuid().nullable()
+});
+
+/**
+ * RowResponse
+ */
+export const zRowResponse = z.object({
+    id: z.uuid(),
+    database_id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
+    cover_preset: z.string().nullable(),
+    cover_file_id: z.uuid().nullable(),
+    cover_position: z.int(),
+    created_at: z.iso.datetime(),
+    updated_at: z.iso.datetime(),
+    values: z.record(z.string(), z.unknown()),
+    versions: z.record(z.string(), z.int()),
+    errors: z.record(z.string(), z.string()),
+    related: z.record(z.string(), z.string()).optional().default({}),
+    people: z.record(z.string(), zRowPerson).optional().default({})
+});
+
+/**
+ * CursorPage[RowResponse]
+ */
+export const zCursorPageRowResponse = z.object({
+    data: z.array(zRowResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
  * SaveRevisionRequest
  */
 export const zSaveRevisionRequest = z.object({
@@ -396,6 +648,13 @@ export const zCursorPageSessionResponse = z.object({
 });
 
 /**
+ * SetValueRequest
+ */
+export const zSetValueRequest = z.object({
+    value: z.unknown().optional()
+});
+
+/**
  * SignPartsRequest
  */
 export const zSignPartsRequest = z.object({
@@ -408,6 +667,26 @@ export const zSignPartsRequest = z.object({
 export const zSignedPart = z.object({
     number: z.int(),
     url: z.string()
+});
+
+/**
+ * Sort
+ */
+export const zSort = z.object({
+    property_id: z.uuid(),
+    direction: z.enum(['ascending', 'descending']).optional().default('ascending')
+});
+
+/**
+ * QueryRequest
+ */
+export const zQueryRequest = z.object({
+    filter: zFilterGroupInput.nullish(),
+    sorts: z.array(zSort).max(10).optional(),
+    search: z.string().max(200).nullish(),
+    group: zGroupFilter.nullish(),
+    limit: z.int().gte(1).lte(200).optional().default(50),
+    cursor: z.string().max(4096).nullish()
 });
 
 /**
@@ -451,6 +730,33 @@ export const zUpdateProfileRequest = z.object({
     display_name: z.string().min(1).max(100).nullish(),
     locale: z.string().max(35).regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).nullish(),
     timezone: z.string().nullish()
+});
+
+/**
+ * UpdatePropertyRequest
+ *
+ * Only the fields that are given change. `options` replaces all options.
+ */
+export const zUpdatePropertyRequest = z.object({
+    name: z.string().min(1).max(200).nullish(),
+    type: z.enum([
+        'title',
+        'text',
+        'number',
+        'select',
+        'multi_select',
+        'date',
+        'checkbox',
+        'url',
+        'email',
+        'person',
+        'relation',
+        'rollup',
+        'formula'
+    ]).nullish(),
+    config: z.record(z.string(), z.unknown()).nullish(),
+    options: z.array(zOptionInput).max(500).nullish(),
+    after_id: z.uuid().nullish()
 });
 
 /**
@@ -527,6 +833,11 @@ export const zPageResponse = z.object({
     title: z.string(),
     icon: z.string().nullable(),
     icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
     workspace_id: z.uuid(),
     parent_id: z.uuid().nullable(),
     access: zAccessLevel,
@@ -596,6 +907,108 @@ export const zRevisionSummary = z.object({
 export const zCursorPageRevisionSummary = z.object({
     data: z.array(zRevisionSummary),
     next_cursor: z.string().nullish()
+});
+
+/**
+ * ViewProperty
+ */
+export const zViewProperty = z.object({
+    id: z.uuid(),
+    visible: z.boolean().optional().default(true),
+    width: z.int().gte(60).lte(1200).nullish()
+});
+
+/**
+ * ViewConfig
+ */
+export const zViewConfigInput = z.object({
+    filter: zFilterGroupInput.nullish(),
+    sorts: z.array(zSort).max(10).optional(),
+    group_by: z.uuid().nullish(),
+    properties: z.array(zViewProperty).max(200).optional(),
+    date_property_id: z.uuid().nullish(),
+    card_size: z.enum([
+        'small',
+        'medium',
+        'large'
+    ]).optional().default('medium'),
+    show_cover: z.boolean().optional().default(true),
+    wrap_cells: z.boolean().optional().default(false)
+});
+
+/**
+ * CreateViewRequest
+ */
+export const zCreateViewRequest = z.object({
+    name: z.string().min(1).max(100),
+    type: z.enum([
+        'table',
+        'board',
+        'list',
+        'gallery',
+        'calendar'
+    ]),
+    config: zViewConfigInput.optional(),
+    after_id: z.uuid().nullish()
+});
+
+/**
+ * UpdateViewRequest
+ */
+export const zUpdateViewRequest = z.object({
+    name: z.string().min(1).max(100).nullish(),
+    type: z.enum([
+        'table',
+        'board',
+        'list',
+        'gallery',
+        'calendar'
+    ]).nullish(),
+    config: zViewConfigInput.nullish(),
+    after_id: z.uuid().nullish()
+});
+
+/**
+ * ViewConfig
+ */
+export const zViewConfigOutput = z.object({
+    filter: zFilterGroupOutput.nullish(),
+    sorts: z.array(zSort).max(10).optional(),
+    group_by: z.uuid().nullish(),
+    properties: z.array(zViewProperty).max(200).optional(),
+    date_property_id: z.uuid().nullish(),
+    card_size: z.enum([
+        'small',
+        'medium',
+        'large'
+    ]).optional().default('medium'),
+    show_cover: z.boolean().optional().default(true),
+    wrap_cells: z.boolean().optional().default(false)
+});
+
+/**
+ * ViewResponse
+ */
+export const zViewResponse = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    type: z.enum([
+        'table',
+        'board',
+        'list',
+        'gallery',
+        'calendar'
+    ]),
+    config: zViewConfigOutput
+});
+
+/**
+ * DatabaseResponse
+ */
+export const zDatabaseResponse = z.object({
+    id: z.uuid(),
+    properties: z.array(zPropertyResponse),
+    views: z.array(zViewResponse)
 });
 
 /**
@@ -1228,6 +1641,135 @@ export const zGetFileContentQuery = z.object({
  * Problem details
  */
 export const zGetFileContentResponse = zProblemDetails;
+
+export const zGetDatabasePath = z.object({
+    database_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetDatabaseResponse = zDatabaseResponse;
+
+export const zCreatePropertyBody = zCreatePropertyRequest;
+
+export const zCreatePropertyPath = z.object({
+    database_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreatePropertyResponse = zPropertyResponse;
+
+export const zCreateViewBody = zCreateViewRequest;
+
+export const zCreateViewPath = z.object({
+    database_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateViewResponse = zViewResponse;
+
+export const zQueryDatabaseBody = zQueryRequest;
+
+export const zQueryDatabasePath = z.object({
+    database_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zQueryDatabaseResponse = zCursorPageRowResponse;
+
+export const zGroupDatabaseBody = zGroupsRequest;
+
+export const zGroupDatabasePath = z.object({
+    database_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGroupDatabaseResponse = zGroupsResponse;
+
+export const zCreateRowBody = zCreateRowRequest;
+
+export const zCreateRowPath = z.object({
+    database_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateRowResponse = zRowResponse;
+
+export const zDeletePropertyPath = z.object({
+    property_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeletePropertyResponse = z.void();
+
+export const zUpdatePropertyBody = zUpdatePropertyRequest;
+
+export const zUpdatePropertyPath = z.object({
+    property_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdatePropertyResponse = zPropertyResponse;
+
+export const zDeleteViewPath = z.object({
+    view_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteViewResponse = z.void();
+
+export const zUpdateViewBody = zUpdateViewRequest;
+
+export const zUpdateViewPath = z.object({
+    view_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateViewResponse = zViewResponse;
+
+export const zGetRowPath = z.object({
+    row_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetRowResponse = zRowResponse;
+
+export const zSetValueBody = zSetValueRequest;
+
+export const zSetValueHeaders = z.object({
+    'if-match': z.int().nullish()
+});
+
+export const zSetValuePath = z.object({
+    row_id: z.uuid(),
+    property_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSetValueResponse = zRowResponse;
 
 export const zGetRevisionPath = z.object({
     revision_id: z.uuid()

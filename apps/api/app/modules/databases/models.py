@@ -127,13 +127,6 @@ class Value(Base):
             "row_id",
             postgresql_where=text("value_bool IS NOT NULL"),
         ),
-        Index(
-            "ix_row_values_text",
-            "property_id",
-            text("lower(value_text) text_pattern_ops"),
-            "row_id",
-            postgresql_where=text("value_text IS NOT NULL"),
-        ),
         Index("ix_row_values_database", "database_id"),
     )
 
@@ -162,6 +155,17 @@ class Value(Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# Filters by text. Written here, because the operator class needs the column itself.
+Index(
+    "ix_row_values_text",
+    Value.property_id,
+    func.lower(Value.value_text).label("value_words"),
+    Value.row_id,
+    postgresql_ops={"value_words": "text_pattern_ops"},
+    postgresql_where=text("value_text IS NOT NULL"),
+)
 
 
 class Item(Base):

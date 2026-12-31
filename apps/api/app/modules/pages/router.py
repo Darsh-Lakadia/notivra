@@ -2,12 +2,27 @@ import uuid
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Header, Query
 from fastapi.responses import RedirectResponse
 from pydantic import Field
 
 from app.core.client_info import ClientInfoDep
 from app.core.pagination import CursorPage, PageParams
+from app.modules.databases.schemas import (
+    CreatePropertyRequest,
+    CreateRowRequest,
+    CreateViewRequest,
+    DatabaseResponse,
+    GroupsRequest,
+    GroupsResponse,
+    PropertyResponse,
+    QueryRequest,
+    RowResponse,
+    SetValueRequest,
+    UpdatePropertyRequest,
+    UpdateViewRequest,
+    ViewResponse,
+)
 from app.modules.files.schemas import (
     CompleteFileRequest,
     CreateFileRequest,
@@ -17,7 +32,12 @@ from app.modules.files.schemas import (
     SignPartsRequest,
 )
 from app.modules.files.service import DOWNLOAD_SECONDS
-from app.modules.pages.dependencies import PageFilesDep, PageRevisionsDep, PageServiceDep
+from app.modules.pages.dependencies import (
+    PageDatabasesDep,
+    PageFilesDep,
+    PageRevisionsDep,
+    PageServiceDep,
+)
 from app.modules.pages.models import Page
 from app.modules.pages.schemas import (
     CreatePageRequest,
@@ -43,6 +63,10 @@ router = APIRouter(prefix="/pages", tags=["pages"])
 files_router = APIRouter(prefix="/files", tags=["files"])
 revisions_router = APIRouter(prefix="/revisions", tags=["pages"])
 lists_router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["pages"])
+databases_router = APIRouter(prefix="/databases", tags=["databases"])
+properties_router = APIRouter(prefix="/properties", tags=["databases"])
+views_router = APIRouter(prefix="/views", tags=["databases"])
+rows_router = APIRouter(prefix="/rows", tags=["databases"])
 
 
 class ChildrenParams(PageParams):
@@ -383,3 +407,113 @@ async def restore_revision(
 ) -> None:
     """The page gets this content again. What it had before is kept as a version too."""
     await revisions.restore(actor, revision_id)
+
+
+# --- Databases ---
+
+
+@databases_router.get("/{database_id}", operation_id="getDatabase")
+async def get_database(
+    database_id: uuid.UUID, actor: ActorDep, databases: PageDatabasesDep
+) -> DatabaseResponse:
+    """Properties and views. The page itself comes from GET /pages/{id}."""
+    return await databases.get(actor, database_id)
+
+
+@databases_router.post(
+    "/{database_id}/properties", operation_id="createProperty", status_code=HTTPStatus.CREATED
+)
+async def create_property(
+    database_id: uuid.UUID,
+    body: CreatePropertyRequest,
+    actor: ActorDep,
+    databases: PageDatabasesDep,
+) -> PropertyResponse:
+    return await databases.add_property(actor, database_id, body)
+
+
+@properties_router.patch("/{property_id}", operation_id="updateProperty")
+async def update_property(
+    property_id: uuid.UUID,
+    body: UpdatePropertyRequest,
+    actor: ActorDep,
+    databases: PageDatabasesDep,
+) -> PropertyResponse:
+    """Changing the type converts the values that can be converted."""
+    return await databases.update_property(actor, property_id, body)
+
+
+@properties_router.delete(
+    "/{property_id}", operation_id="deleteProperty", status_code=HTTPStatus.NO_CONTENT
+)
+async def delete_property(
+    property_id: uuid.UUID, actor: ActorDep, databases: PageDatabasesDep
+) -> None:
+    await databases.delete_property(actor, property_id)
+
+
+@databases_router.post(
+    "/{database_id}/views", operation_id="createView", status_code=HTTPStatus.CREATED
+)
+async def create_view(
+    database_id: uuid.UUID, body: CreateViewRequest, actor: ActorDep, databases: PageDatabasesDep
+) -> ViewResponse:
+    return await databases.add_view(actor, database_id, body)
+
+
+@views_router.patch("/{view_id}", operation_id="updateView")
+async def update_view(
+    view_id: uuid.UUID, body: UpdateViewRequest, actor: ActorDep, databases: PageDatabasesDep
+) -> ViewResponse:
+    return await databases.update_view(actor, view_id, body)
+
+
+@views_router.delete("/{view_id}", operation_id="deleteView", status_code=HTTPStatus.NO_CONTENT)
+async def delete_view(view_id: uuid.UUID, actor: ActorDep, databases: PageDatabasesDep) -> None:
+    await databases.delete_view(actor, view_id)
+
+
+@databases_router.post("/{database_id}/query", operation_id="queryDatabase")
+async def query_database(
+    database_id: uuid.UUID, body: QueryRequest, actor: ActorDep, databases: PageDatabasesDep
+) -> CursorPage[RowResponse]:
+    """Rows, filtered and sorted on the server. A POST, because filters can be long."""
+    rows, cursor = await databases.query(actor, database_id, body)
+    return CursorPage(data=rows, next_cursor=cursor)
+
+
+@databases_router.post("/{database_id}/groups", operation_id="groupDatabase")
+async def group_database(
+    database_id: uuid.UUID, body: GroupsRequest, actor: ActorDep, databases: PageDatabasesDep
+) -> GroupsResponse:
+    """How many rows each option, person or checkbox state has, for board columns."""
+    return GroupsResponse(data=await databases.groups(actor, database_id, body))
+
+
+@databases_router.post(
+    "/{database_id}/rows", operation_id="createRow", status_code=HTTPStatus.CREATED
+)
+async def create_row(
+    database_id: uuid.UUID, body: CreateRowRequest, actor: ActorDep, databases: PageDatabasesDep
+) -> RowResponse:
+    """The client chooses the ID, so the request can be repeated. Rows are pages: they are moved,
+    deleted and restored through /pages."""
+    return await databases.add_row(actor, database_id, body)
+
+
+@rows_router.get("/{row_id}", operation_id="getRow")
+async def get_row(row_id: uuid.UUID, actor: ActorDep, databases: PageDatabasesDep) -> RowResponse:
+    return await databases.get_row(actor, row_id)
+
+
+@rows_router.put("/{row_id}/values/{property_id}", operation_id="setValue")
+async def set_value(
+    row_id: uuid.UUID,
+    property_id: uuid.UUID,
+    body: SetValueRequest,
+    actor: ActorDep,
+    databases: PageDatabasesDep,
+    if_match: Annotated[int | None, Header(description="The value's version.")] = None,
+) -> RowResponse:
+    """One cell. With If-Match, a value somebody else changed in the meantime gives 412."""
+    return await databases.set_value(actor, row_id, property_id, body.value, if_match)

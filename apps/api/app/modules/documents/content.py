@@ -18,6 +18,7 @@ _REFERENCES = {
     "mention": ("user", "id"),
     "pageMention": ("page", "id"),
     "pageLink": ("page", "id"),
+    "databaseView": ("page", "id"),
     "image": ("file", "fileId"),
     "video": ("file", "fileId"),
     "file": ("file", "fileId"),

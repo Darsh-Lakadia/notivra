@@ -112,12 +112,25 @@ async def test_old_versions_are_thinned_out(ada: AsyncClient, database: Database
     page = await create_page(ada)
     await write_lines(database, page, "Text")
     now = datetime.now(UTC)
+    # Revisions are grouped by the hour and the day on the clock, so these are picked to be in one
+    # hour, and in one day, whenever the test runs.
+    hour = (now - timedelta(hours=30)).replace(minute=0, second=0, microsecond=0)
+    day = (now - timedelta(days=10)).replace(hour=0, minute=0, second=0, microsecond=0)
     async with database.unit_of_work() as session:
         documents = DocumentService(session)
-        for hours in (1, 2, 30, 30.2, 30.4, 24 * 10, 24 * 10 + 1, 24 * 40):
+        for created_at in (
+            now - timedelta(hours=1),
+            now - timedelta(hours=2),
+            hour + timedelta(minutes=30),
+            hour + timedelta(minutes=20),
+            hour + timedelta(minutes=10),
+            day + timedelta(hours=12),
+            day + timedelta(hours=11),
+            now - timedelta(days=40),
+        ):
             revision = await documents.save_revision(page, name=None, created_by=None)
             assert revision is not None
-            revision.created_at = now - timedelta(hours=hours)
+            revision.created_at = created_at
         named = await documents.save_revision(page, name="Keep", created_by=None)
         assert named is not None
         named.created_at = now - timedelta(days=400)
@@ -125,14 +138,19 @@ async def test_old_versions_are_thinned_out(ada: AsyncClient, database: Database
     async with database.unit_of_work() as session:
         await DocumentService(session).thin_revisions()
         left = sorted(
-            (now - created_at).total_seconds() / 3600
-            for created_at in await session.scalars(
-                select(Revision.created_at).where(Revision.page_id == page)
-            )
+            await session.scalars(select(Revision.created_at).where(Revision.page_id == page))
         )
 
-    # All of the last day, one of the hour 30 to 31, one of the day 10, and the named one.
-    assert [round(hours, 1) for hours in left] == [1, 2, 30, 240, 400 * 24]
+    # All of the last day, the latest of the hour, the latest of the day, and the named one.
+    assert left == sorted(
+        [
+            now - timedelta(days=400),
+            day + timedelta(hours=12),
+            hour + timedelta(minutes=30),
+            now - timedelta(hours=2),
+            now - timedelta(hours=1),
+        ]
+    )
 
 
 async def test_a_locked_page_is_not_restored(ada: AsyncClient, database: Database) -> None:

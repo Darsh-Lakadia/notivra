@@ -1,12 +1,20 @@
 import { Editor } from "@tiptap/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { schemaExtensions } from "../extensions";
 
 import { TEXT_BLOCKS } from "./block-types";
 import { deleteBlock, duplicateBlock, findBlock, moveBlock } from "./blocks";
 
-const create = (content: string) => new Editor({ extensions: schemaExtensions, content });
+const editors: Editor[] = [];
+const create = (content: string) => {
+  const editor = new Editor({ extensions: schemaExtensions, content });
+  editors.push(editor);
+  return editor;
+};
+
+// An editor left open checks the page after a timeout, when the page may be gone.
+afterEach(() => editors.splice(0).forEach((editor) => editor.destroy()));
 
 /** The text of each block, with the cursor as "|". */
 function read(editor: Editor): string[] {
