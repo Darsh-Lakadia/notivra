@@ -45,9 +45,9 @@ test("images and files go on a page, and stay there", async ({ page, request }) 
   await expect(image).toBeVisible();
   await expect(image).toHaveJSProperty("complete", true);
 
-  await contentOf(page).click({ position: { x: 5, y: 5 } });
-  await page.keyboard.press("End");
-  await page.keyboard.press("Enter");
+  // The empty part below the content starts a new line at the end.
+  await page.locator(".cursor-text[aria-hidden]").click();
+  await expect(contentOf(page)).toBeFocused();
   await page.keyboard.type("/file");
   await choose(page, () => page.getByRole("option", { name: "File" }).click(), [
     { name: "plan.pdf", mimeType: "application/pdf", buffer: PDF },
@@ -72,7 +72,7 @@ test("a file that pretends to be an image is refused", async ({ page, request })
     { name: "cat.png", mimeType: "image/png", buffer: Buffer.from("MZ not really a picture") },
   ]);
 
-  await expect(page.getByRole("alert")).toContainText("does not match its type");
+  await expect(contentOf(page).getByRole("alert")).toContainText("does not match its type");
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(contentOf(page).locator(".media-block")).toHaveCount(0);
 });
