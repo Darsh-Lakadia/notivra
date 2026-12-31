@@ -21,7 +21,14 @@ from app.integrations.storage import connect_storage
 from app.modules.auth.router import account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
-from app.modules.pages.router import files_router, revisions_router
+from app.modules.pages.router import (
+    databases_router,
+    files_router,
+    properties_router,
+    revisions_router,
+    rows_router,
+    views_router,
+)
 from app.modules.pages.router import lists_router as page_lists_router
 from app.modules.pages.router import router as pages_router
 from app.modules.sessions.router import me_router, users_router
@@ -88,6 +95,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         pages_router,
         page_lists_router,
         files_router,
+        databases_router,
+        properties_router,
+        views_router,
+        rows_router,
         revisions_router,
     ):
         v1.include_router(router)

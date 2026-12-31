@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy import (
     ColumnElement,
+    Select,
     and_,
     delete,
     exists,
@@ -25,6 +26,7 @@ from sqlalchemy.orm import aliased, joinedload
 from app.core.authz import AccessLevel, PageRule, Role
 from app.core.ids import new_id
 from app.core.pagination import PageParams, fetch_page
+from app.modules.databases.models import Item
 from app.modules.documents.models import DocumentReference
 from app.modules.pages.models import Favorite, Page, PagePermission, PageVisit
 from app.modules.workspaces.models import WorkspaceMember
@@ -147,6 +149,7 @@ class PageRepository:
                     child.parent_id == Page.id,
                     child.deleted_at.is_(None),
                     child.archived_at.is_(None),
+                    child.kind != "row",
                     _is_readable_child(child, member, at_top=False),
                 ),
             )
@@ -217,10 +220,7 @@ class PageRepository:
         )
 
     async def delete_subtree(self, page_id: uuid.UUID) -> None:
-        # In one statement. A cascade from the top would go down one nested trigger per level.
-        await self._session.execute(
-            delete(Page).where(_is_below(page_id)).execution_options(synchronize_session=False)
-        )
+        await self._delete(select(Page.id).where(_is_below(page_id)))
 
     async def delete_trashed(self, before: datetime) -> None:
         root = aliased(Page)
@@ -229,8 +229,16 @@ class PageRepository:
             .join(root, Page.path.contains(array([root.id])))
             .where(root.trash_root_id == root.id, root.deleted_at < before)
         )
+        await self._delete(old)
+
+    async def _delete(self, ids: Select[uuid.UUID]) -> None:
+        # Relations in other databases point to these rows without a foreign key.
         await self._session.execute(
-            delete(Page).where(Page.id.in_(old)).execution_options(synchronize_session=False)
+            delete(Item).where(Item.item_id.in_(ids)).execution_options(synchronize_session=False)
+        )
+        # In one statement. A cascade from the top would go down one nested trigger per level.
+        await self._session.execute(
+            delete(Page).where(Page.id.in_(ids)).execution_options(synchronize_session=False)
         )
 
     async def list_trash(
@@ -292,10 +300,12 @@ class PageRepository:
     async def list_subtree(
         self, page_id: uuid.UUID, member: WorkspaceMember, limit: int
     ) -> Sequence[Page]:
-        """The page and all pages below it that are listed in the sidebar. Parents come first."""
+        """The page and all pages below it that are not hidden, rows of databases included.
+        Parents come first."""
+        shown = and_(Page.deleted_at.is_(None), Page.archived_at.is_(None))
         result = await self._session.scalars(
             select(Page)
-            .where(_is_below(page_id), or_(Page.id == page_id, _is_listed()), _is_readable(member))
+            .where(_is_below(page_id), or_(Page.id == page_id, shown), _is_readable(member))
             .order_by(func.cardinality(Page.path))
             .limit(limit)
         )
@@ -418,7 +428,8 @@ def _is_below(page_id: uuid.UUID) -> ColumnElement[bool]:
 
 
 def _is_listed() -> ColumnElement[bool]:
-    return and_(Page.deleted_at.is_(None), Page.archived_at.is_(None))
+    """In the sidebar. The rows of databases are shown by their database instead."""
+    return and_(Page.deleted_at.is_(None), Page.archived_at.is_(None), Page.kind != "row")
 
 
 # --- The rules of app/core/authz.py as SQL conditions, for lists ---

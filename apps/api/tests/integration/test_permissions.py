@@ -42,6 +42,7 @@ W = "/workspaces/{workspace}"
 P = "/pages/{page}"
 F = "/files/{file}"
 R = "/revisions/{revision}"
+D = "/databases/{database}"
 FILE = {"name": "a.png", "size_bytes": 1}
 NEW_ID = "01a28dd5-c262-7634-b59b-7adf84468eb0"
 
@@ -90,6 +91,19 @@ MATRIX = [
     # Only for the person who uploads the file.
     Rule("POST", f"{F}/parts", ("owner",), {"numbers": [1]}, accepted=(409,), page=True),
     Rule("POST", f"{F}/complete", ("owner",), {}, page=True),
+    Rule("GET", D, MEMBERS, page=True),
+    Rule("POST", f"{D}/properties", MEMBERS, {"name": "Notes", "type": "text"}, page=True),
+    Rule("PATCH", "/properties/{property}", MEMBERS, {"name": "Phase"}, page=True),
+    Rule("DELETE", "/properties/{property}", MEMBERS, page=True),
+    Rule("POST", f"{D}/views", MEMBERS, {"name": "Board", "type": "board"}, page=True),
+    Rule("PATCH", "/views/{view}", MEMBERS, {"name": "All"}, page=True),
+    # The last view stays.
+    Rule("DELETE", "/views/{view}", MEMBERS, accepted=(409,), page=True),
+    Rule("POST", f"{D}/query", MEMBERS, {}, page=True),
+    Rule("POST", f"{D}/groups", MEMBERS, {"property_id": "{property}"}, page=True),
+    Rule("POST", f"{D}/rows", MEMBERS, {"id": NEW_ID}, page=True),
+    Rule("GET", "/rows/{row}", MEMBERS, page=True),
+    Rule("PUT", "/rows/{row}/values/{property}", MEMBERS, {"value": None}, page=True),
 ]
 
 # Endpoints without a workspace role: for everyone who is signed in, about their own account.
@@ -198,8 +212,20 @@ async def test_matrix(sign_in: SignIn, database: Database, rule: Rule, person: s
         )
         assert revision is not None
         await session.flush()
+    tasks = {**page, "id": str(new_id()), "kind": "database", "title": "Tasks"}
+    assert (await owner.post("/pages", json=tasks)).is_success
+    schema = (await owner.get(f"/databases/{tasks['id']}")).json()
+    stage = await owner.post(
+        f"/databases/{tasks['id']}/properties",
+        json={"name": "Stage", "type": "select", "options": [{"name": "Open"}]},
+    )
+    row = await owner.post(f"/databases/{tasks['id']}/rows", json={"id": str(new_id())})
     body = {"email": "someone@example.com", "role": "member"}
     ids = {
+        "database": tasks["id"],
+        "property": stage.json()["id"],
+        "view": schema["views"][0]["id"],
+        "row": row.json()["id"],
         "revision": str(revision.id),
         "file": str(file_id),
         "workspace": workspace,

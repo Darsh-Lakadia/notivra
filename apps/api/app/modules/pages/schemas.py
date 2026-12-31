@@ -25,6 +25,11 @@ class CreatePageRequest(BaseModel):
     parent_id: uuid.UUID | None = None
     title: Title = ""
     icon: Emoji | None = None
+    # A database gets a title property, tags and a table view.
+    kind: Literal["page", "database"] = "page"
+
+
+PageKind = Literal["page", "database", "row"]
 
 
 class PageCover(BaseModel):
@@ -83,6 +88,7 @@ class PageSummary(BaseModel):
     title: str
     icon: str | None
     icon_file_id: uuid.UUID | None
+    kind: PageKind
 
 
 class PageNode(PageSummary):

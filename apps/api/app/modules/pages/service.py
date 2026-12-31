@@ -24,6 +24,7 @@ from app.core.pagination import PageParams
 from app.core.realtime import Realtime
 from app.core.security import Actor
 from app.modules.audit.service import AuditService
+from app.modules.databases.service import CopiedPage, DatabaseService
 from app.modules.documents.service import DocumentService
 from app.modules.files.content_types import is_image
 from app.modules.files.models import File
@@ -146,6 +147,7 @@ class PageService:
         self._realtime = realtime
         self._documents = DocumentService(session)
         self._files = FileAccess(session)
+        self._databases = DatabaseService(session)
 
     # --- Reading ---
 
@@ -209,6 +211,7 @@ class PageService:
             parent_id=body.parent_id,
             path=[*parent_path, body.id],
             position=await self._end_position(body.workspace_id, body.parent_id),
+            kind=body.kind,
             title=body.title,
             icon=body.icon,
             icon_file_id=None,
@@ -217,8 +220,51 @@ class PageService:
         )
         self._pages.add(page)
         await self._session.flush()
+        if body.kind == "database":
+            await self._databases.create_defaults(page.id, actor.user_id)
         await self._keep_access(page, member, AccessLevel.FULL_ACCESS)
         return (await self._with_children(member, [page]))[0]
+
+    async def add_row(
+        self,
+        actor: Actor,
+        database_id: uuid.UUID,
+        row_id: uuid.UUID,
+        *,
+        title: str,
+        after_id: uuid.UUID | None,
+    ) -> tuple[Page, bool]:
+        """A row of a database. Returns it, and False when it existed already."""
+        grant = await self._access.authorize(actor, database_id, PageAction.EDIT)
+        database = grant.page
+        if database.kind != "database":
+            raise NotFound("This database does not exist.")
+        if database.is_locked:
+            raise Conflict("This database is locked. Unlock it first.", code="page_locked")
+        existing = await self._pages.get(row_id)
+        if existing is not None:
+            if (existing.created_by, existing.parent_id) == (actor.user_id, database_id):
+                return existing, False
+            raise Conflict("A page with this ID exists already.", code="id_taken")
+        row = Page(
+            id=row_id,
+            workspace_id=database.workspace_id,
+            parent_id=database_id,
+            path=[*database.path, row_id],
+            position="",
+            kind="row",
+            title=title,
+            created_by=actor.user_id,
+            updated_by=actor.user_id,
+        )
+        row.position = (
+            await self._position_after(row, after_id)
+            if after_id is not None
+            else await self._end_position(database.workspace_id, database_id)
+        )
+        self._pages.add(row)
+        await self._session.flush()
+        return row, True
 
     async def update(self, actor: Actor, page_id: uuid.UUID, body: UpdatePageRequest) -> TreeItem:
         grant = await self._access.authorize(actor, page_id, PageAction.EDIT)
@@ -262,6 +308,8 @@ class PageService:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT)
         page = grant.page
         if parent_id != page.parent_id:
+            if page.kind == "row":
+                raise Conflict("Rows stay in their database.", code="row_stays")
             await self._change_parent(actor, grant, parent_id)
             to_end = to_end or after_id == page_id
         if to_end:
@@ -326,6 +374,7 @@ class PageService:
                     "parent_id": path[-2] if len(path) > 1 else None,
                     "path": path,
                     "position": position if source.id == page.id else source.position,
+                    "kind": source.kind,
                     "title": _copy_title(source.title) if source.id == page.id else source.title,
                     "icon": source.icon,
                     "icon_file_id": source.icon_file_id,
@@ -350,6 +399,13 @@ class PageService:
         ]
         await self._pages.insert_all(rows, permissions)
         await self._documents.copy({source: path[-1] for source, path in paths.items()})
+        await self._databases.copy(
+            [
+                CopiedPage(source.id, paths[source.id][-1], source.kind)
+                for source in sources
+                if source.id in paths
+            ]
+        )
         copy_id = paths[page.id][-1]
         await self._documents.set_title(self._realtime, copy_id, _copy_title(page.title))
         copy = await self._pages.get(copy_id)
@@ -487,6 +543,8 @@ class PageService:
     ) -> None:
         page = grant.page
         _, parent_path = await self._authorize_parent(actor, page.workspace_id, parent_id)
+        if parent_id is not None and (await self._pages.get(parent_id) or page).kind == "database":
+            raise Conflict("Only rows can be in a database.", code="not_a_row")
         if page.id in parent_path:
             raise Conflict("A page cannot be moved into itself.", code="page_cycle")
         boundary = None
