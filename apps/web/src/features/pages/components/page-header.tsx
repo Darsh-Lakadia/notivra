@@ -16,10 +16,11 @@ import type { PageSummary } from "@/lib/api/generated/types.gen";
 
 import { usePage } from "../hooks/use-page";
 import { usePageActions } from "../hooks/use-page-actions";
-import { pageHref, titleOf } from "../utils/page";
+import { canManage, pageHref, titleOf } from "../utils/page";
 
 import { PageIcon } from "./page-icon";
 import { PageMenu } from "./page-menu";
+import { SharePopover } from "./share-popover";
 
 /** Where the page is, and what can be done with it. */
 interface PageHeaderProps {
@@ -38,6 +39,7 @@ export function PageHeader({ pageId, children }: PageHeaderProps) {
       {!page.deleted_at && (
         <div className="ml-auto flex shrink-0 items-center">
           {children}
+          <SharePopover pageId={page.id} canManage={canManage(page.access)} />
           <Button
             variant="ghost"
             size="icon-sm"

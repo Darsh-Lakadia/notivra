@@ -176,6 +176,20 @@ export type CreateRowRequest = {
 };
 
 /**
+ * CreateShareLinkRequest
+ */
+export type CreateShareLinkRequest = {
+    /**
+     * Include Subpages
+     */
+    include_subpages?: boolean;
+    /**
+     * Expires At
+     */
+    expires_at?: string | null;
+};
+
+/**
  * CreateViewRequest
  */
 export type CreateViewRequest = {
@@ -634,6 +648,16 @@ export type HiddenPage = {
 };
 
 /**
+ * InheritanceRequest
+ */
+export type InheritanceRequest = {
+    /**
+     * Inherit Permissions
+     */
+    inherit_permissions: boolean;
+};
+
+/**
  * InvitationResponse
  *
  * An open invitation as the workspace's members see it.
@@ -774,6 +798,32 @@ export type MovePageRequest = {
      * After Id
      */
     after_id?: string | null;
+};
+
+/**
+ * NewShareLink
+ */
+export type NewShareLink = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Include Subpages
+     */
+    include_subpages: boolean;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Token
+     */
+    token: string;
 };
 
 /**
@@ -975,6 +1025,24 @@ export type PageSummary = {
      * Kind
      */
     kind: 'page' | 'database' | 'row';
+};
+
+/**
+ * PermissionEntry
+ *
+ * Access shared with one person, or with every member when `user` is null.
+ */
+export type PermissionEntry = {
+    /**
+     * Id
+     */
+    id: string;
+    user: UserSummary | null;
+    /**
+     * Access Level
+     */
+    access_level: 'can_view' | 'can_comment' | 'can_edit' | 'full_access';
+    inherited_from: PageSummary | null;
 };
 
 /**
@@ -1412,6 +1480,20 @@ export type SessionResponse = {
 };
 
 /**
+ * SetPermissionRequest
+ */
+export type SetPermissionRequest = {
+    /**
+     * User Id
+     */
+    user_id: string | null;
+    /**
+     * Access Level
+     */
+    access_level: 'can_view' | 'can_comment' | 'can_edit' | 'full_access';
+};
+
+/**
  * SetValueRequest
  */
 export type SetValueRequest = {
@@ -1419,6 +1501,106 @@ export type SetValueRequest = {
      * Value
      */
     value?: unknown;
+};
+
+/**
+ * ShareLinkResponse
+ */
+export type ShareLinkResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Include Subpages
+     */
+    include_subpages: boolean;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * SharedPage
+ *
+ * A page as anyone with the link sees it.
+ */
+export type SharedPage = {
+    page: SharedPageInfo;
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Children
+     */
+    children: Array<PageSummary>;
+    /**
+     * Breadcrumbs
+     */
+    breadcrumbs: Array<PageSummary>;
+    /**
+     * Linked Pages
+     */
+    linked_pages: Array<PageSummary>;
+};
+
+/**
+ * SharedPageInfo
+ */
+export type SharedPageInfo = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Icon
+     */
+    icon: string | null;
+    /**
+     * Icon File Id
+     */
+    icon_file_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'page' | 'database' | 'row';
+    cover: PageCover | null;
+    /**
+     * Full Width
+     */
+    full_width: boolean;
+};
+
+/**
+ * SharingResponse
+ */
+export type SharingResponse = {
+    /**
+     * Inherit Permissions
+     */
+    inherit_permissions: boolean;
+    member_default_access: AccessLevel;
+    restricted_by: PageSummary | null;
+    /**
+     * Entries
+     */
+    entries: Array<PermissionEntry>;
+    /**
+     * Links
+     */
+    links: Array<ShareLinkResponse> | null;
 };
 
 /**
@@ -3445,6 +3627,160 @@ export type SaveRevisionResponses = {
 
 export type SaveRevisionResponse = SaveRevisionResponses[keyof SaveRevisionResponses];
 
+export type GetSharingData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/sharing';
+};
+
+export type GetSharingErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetSharingError = GetSharingErrors[keyof GetSharingErrors];
+
+export type GetSharingResponses = {
+    /**
+     * Successful Response
+     */
+    200: SharingResponse;
+};
+
+export type GetSharingResponse = GetSharingResponses[keyof GetSharingResponses];
+
+export type SetPermissionData = {
+    body: SetPermissionRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/permissions';
+};
+
+export type SetPermissionErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SetPermissionError = SetPermissionErrors[keyof SetPermissionErrors];
+
+export type SetPermissionResponses = {
+    /**
+     * Successful Response
+     */
+    200: SharingResponse;
+};
+
+export type SetPermissionResponse = SetPermissionResponses[keyof SetPermissionResponses];
+
+export type RemovePermissionData = {
+    body?: never;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+        /**
+         * Permission Id
+         */
+        permission_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/permissions/{permission_id}';
+};
+
+export type RemovePermissionErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RemovePermissionError = RemovePermissionErrors[keyof RemovePermissionErrors];
+
+export type RemovePermissionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemovePermissionResponse = RemovePermissionResponses[keyof RemovePermissionResponses];
+
+export type SetInheritanceData = {
+    body: InheritanceRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/inheritance';
+};
+
+export type SetInheritanceErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type SetInheritanceError = SetInheritanceErrors[keyof SetInheritanceErrors];
+
+export type SetInheritanceResponses = {
+    /**
+     * Successful Response
+     */
+    200: SharingResponse;
+};
+
+export type SetInheritanceResponse = SetInheritanceResponses[keyof SetInheritanceResponses];
+
+export type CreateShareLinkData = {
+    body: CreateShareLinkRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/share-links';
+};
+
+export type CreateShareLinkErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type CreateShareLinkError = CreateShareLinkErrors[keyof CreateShareLinkErrors];
+
+export type CreateShareLinkResponses = {
+    /**
+     * Successful Response
+     */
+    201: NewShareLink;
+};
+
+export type CreateShareLinkResponse = CreateShareLinkResponses[keyof CreateShareLinkResponses];
+
 export type ListPagesData = {
     body?: never;
     path: {
@@ -4230,6 +4566,134 @@ export type UpdateViewResponses = {
 };
 
 export type UpdateViewResponse = UpdateViewResponses[keyof UpdateViewResponses];
+
+export type RevokeShareLinkData = {
+    body?: never;
+    path: {
+        /**
+         * Link Id
+         */
+        link_id: string;
+    };
+    query?: never;
+    url: '/api/v1/share-links/{link_id}';
+};
+
+export type RevokeShareLinkErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type RevokeShareLinkError = RevokeShareLinkErrors[keyof RevokeShareLinkErrors];
+
+export type RevokeShareLinkResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeShareLinkResponse = RevokeShareLinkResponses[keyof RevokeShareLinkResponses];
+
+export type OpenSharedPageData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/api/v1/share/{token}';
+};
+
+export type OpenSharedPageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type OpenSharedPageError = OpenSharedPageErrors[keyof OpenSharedPageErrors];
+
+export type OpenSharedPageResponses = {
+    /**
+     * Successful Response
+     */
+    200: SharedPage;
+};
+
+export type OpenSharedPageResponse = OpenSharedPageResponses[keyof OpenSharedPageResponses];
+
+export type OpenSharedSubpageData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/share/{token}/pages/{page_id}';
+};
+
+export type OpenSharedSubpageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type OpenSharedSubpageError = OpenSharedSubpageErrors[keyof OpenSharedSubpageErrors];
+
+export type OpenSharedSubpageResponses = {
+    /**
+     * Successful Response
+     */
+    200: SharedPage;
+};
+
+export type OpenSharedSubpageResponse = OpenSharedSubpageResponses[keyof OpenSharedSubpageResponses];
+
+export type GetSharedFileData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+        /**
+         * File Id
+         */
+        file_id: string;
+    };
+    query?: never;
+    url: '/api/v1/share/{token}/files/{file_id}';
+};
+
+export type GetSharedFileErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetSharedFileError = GetSharedFileErrors[keyof GetSharedFileErrors];
+
+export type GetSharedFileResponses = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetSharedFileResponse = GetSharedFileResponses[keyof GetSharedFileResponses];
 
 export type GetRowData = {
     body?: never;

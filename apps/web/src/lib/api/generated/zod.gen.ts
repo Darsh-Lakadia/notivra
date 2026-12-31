@@ -100,6 +100,14 @@ export const zCreateRowRequest = z.object({
 });
 
 /**
+ * CreateShareLinkRequest
+ */
+export const zCreateShareLinkRequest = z.object({
+    include_subpages: z.boolean().optional().default(true),
+    expires_at: z.iso.datetime().nullish()
+});
+
+/**
  * CreateWorkspaceRequest
  */
 export const zCreateWorkspaceRequest = z.object({
@@ -246,6 +254,13 @@ export const zCursorPageHiddenPage = z.object({
 });
 
 /**
+ * InheritanceRequest
+ */
+export const zInheritanceRequest = z.object({
+    inherit_permissions: z.boolean()
+});
+
+/**
  * InviteRequest
  */
 export const zInviteRequest = z.object({
@@ -306,6 +321,17 @@ export const zMoveFavoriteRequest = z.object({
 export const zMovePageRequest = z.object({
     parent_id: z.uuid().nullable(),
     after_id: z.uuid().nullish()
+});
+
+/**
+ * NewShareLink
+ */
+export const zNewShareLink = z.object({
+    id: z.uuid(),
+    include_subpages: z.boolean(),
+    expires_at: z.iso.datetime().nullable(),
+    created_at: z.iso.datetime(),
+    token: z.string()
 });
 
 /**
@@ -680,10 +706,63 @@ export const zCursorPageSessionResponse = z.object({
 });
 
 /**
+ * SetPermissionRequest
+ */
+export const zSetPermissionRequest = z.object({
+    user_id: z.uuid().nullable(),
+    access_level: z.enum([
+        'can_view',
+        'can_comment',
+        'can_edit',
+        'full_access'
+    ])
+});
+
+/**
  * SetValueRequest
  */
 export const zSetValueRequest = z.object({
     value: z.unknown().optional()
+});
+
+/**
+ * ShareLinkResponse
+ */
+export const zShareLinkResponse = z.object({
+    id: z.uuid(),
+    include_subpages: z.boolean(),
+    expires_at: z.iso.datetime().nullable(),
+    created_at: z.iso.datetime()
+});
+
+/**
+ * SharedPageInfo
+ */
+export const zSharedPageInfo = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
+    cover: zPageCover.nullable(),
+    full_width: z.boolean()
+});
+
+/**
+ * SharedPage
+ *
+ * A page as anyone with the link sees it.
+ */
+export const zSharedPage = z.object({
+    page: zSharedPageInfo,
+    content: z.record(z.string(), z.unknown()).nullable(),
+    children: z.array(zPageSummary),
+    breadcrumbs: z.array(zPageSummary),
+    linked_pages: z.array(zPageSummary)
 });
 
 /**
@@ -912,6 +991,23 @@ export const zPageResponse = z.object({
 });
 
 /**
+ * PermissionEntry
+ *
+ * Access shared with one person, or with every member when `user` is null.
+ */
+export const zPermissionEntry = z.object({
+    id: z.uuid(),
+    user: zUserSummary.nullable(),
+    access_level: z.enum([
+        'can_view',
+        'can_comment',
+        'can_edit',
+        'full_access'
+    ]),
+    inherited_from: zPageSummary.nullable()
+});
+
+/**
  * ReceivedInvitationResponse
  *
  * An open invitation as the invited person sees it.
@@ -964,6 +1060,17 @@ export const zRevisionSummary = z.object({
 export const zCursorPageRevisionSummary = z.object({
     data: z.array(zRevisionSummary),
     next_cursor: z.string().nullish()
+});
+
+/**
+ * SharingResponse
+ */
+export const zSharingResponse = z.object({
+    inherit_permissions: z.boolean(),
+    member_default_access: zAccessLevel,
+    restricted_by: zPageSummary.nullable(),
+    entries: z.array(zPermissionEntry),
+    links: z.array(zShareLinkResponse).nullable()
 });
 
 /**
@@ -1560,6 +1667,58 @@ export const zSaveRevisionPath = z.object({
  */
 export const zSaveRevisionResponse = zRevisionSummary;
 
+export const zGetSharingPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetSharingResponse = zSharingResponse;
+
+export const zSetPermissionBody = zSetPermissionRequest;
+
+export const zSetPermissionPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSetPermissionResponse = zSharingResponse;
+
+export const zRemovePermissionPath = z.object({
+    page_id: z.uuid(),
+    permission_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRemovePermissionResponse = z.void();
+
+export const zSetInheritanceBody = zInheritanceRequest;
+
+export const zSetInheritancePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSetInheritanceResponse = zSharingResponse;
+
+export const zCreateShareLinkBody = zCreateShareLinkRequest;
+
+export const zCreateShareLinkPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateShareLinkResponse = zNewShareLink;
+
 export const zListPagesPath = z.object({
     workspace_id: z.uuid()
 });
@@ -1831,6 +1990,44 @@ export const zUpdateViewPath = z.object({
  * Successful Response
  */
 export const zUpdateViewResponse = zViewResponse;
+
+export const zRevokeShareLinkPath = z.object({
+    link_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRevokeShareLinkResponse = z.void();
+
+export const zOpenSharedPagePath = z.object({
+    token: z.string()
+});
+
+/**
+ * Successful Response
+ */
+export const zOpenSharedPageResponse = zSharedPage;
+
+export const zOpenSharedSubpagePath = z.object({
+    token: z.string(),
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zOpenSharedSubpageResponse = zSharedPage;
+
+export const zGetSharedFilePath = z.object({
+    token: z.string(),
+    file_id: z.uuid()
+});
+
+/**
+ * Problem details
+ */
+export const zGetSharedFileResponse = zProblemDetails;
 
 export const zGetRowPath = z.object({
     row_id: z.uuid()
