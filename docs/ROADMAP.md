@@ -434,6 +434,11 @@ Files are not copied when a page moves to another workspace; they stay readable 
 | `access_level` and `requires_login` on `share_links`: links that give comment or edit rights after signing in | Links are read-only and need no account | CO-01 asks for members-only and public links. A members-only link is the page's own address ("Copy link"). Edit links for people outside the workspace would need the token in every access check, the realtime connection included. They can come back as a later feature |
 | Public pages rendered on the server | Rendered in the browser from the public API, with the editor's own schema, read-only | The same nodes and styles as in the app, and the API keeps the only access rule. The page is marked `noindex` |
 | Databases on public pages | A note that the rows are in the app | Showing rows would need the query engine without a session |
+| `notifications` with only `payload` | `page_id` and `actor_id` columns too | The inbox can hide what the user may no longer open in the same query, and a page that is deleted takes its notifications with it |
+| Comments on text by anyone who can comment | Threads on text need edit access, page comments need comment access | The `comment` mark is part of the content, which only editors may change. People who can comment write on the page as a whole |
+| An inbox for all workspaces | One inbox per workspace, in its sidebar | Matches the sidebar, which is per workspace, and keeps each query on one workspace |
+| Email notifications (CO-08) | Not built yet | In-app notifications came first. Email digests come with the notification settings |
+| Presence through a separate store | Awareness passes through the gateway and is not stored | Somebody new learns who is there from the others, who send their state again. Nothing to clean up after a crash |
 
 ---
 
