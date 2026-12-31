@@ -2798,6 +2798,54 @@
         }
       }
     },
+    "/api/v1/workspaces/{workspace_id}/shared": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "List Shared Pages",
+        "description": "Pages shared with the user whose parent they cannot open, so the tree does not show them.\nAt most 100, by title.",
+        "operationId": "listSharedPages",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PageNode"
+                  },
+                  "title": "Response Listsharedpages"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/recent": {
       "get": {
         "tags": [

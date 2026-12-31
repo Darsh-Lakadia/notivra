@@ -263,6 +263,15 @@ async def list_favorites(
     return CursorPage(data=[_node(item) for item in items], next_cursor=cursor)
 
 
+@lists_router.get("/shared", operation_id="listSharedPages")
+async def list_shared_pages(
+    workspace_id: uuid.UUID, actor: ActorDep, service: PageServiceDep
+) -> list[PageNode]:
+    """Pages shared with the user whose parent they cannot open, so the tree does not show them.
+    At most 100, by title."""
+    return [_node(item) for item in await service.list_shared(actor, workspace_id)]
+
+
 @lists_router.get("/recent", operation_id="listRecentPages")
 async def list_recent_pages(
     workspace_id: uuid.UUID,

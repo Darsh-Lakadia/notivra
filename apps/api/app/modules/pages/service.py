@@ -42,6 +42,8 @@ TRASH_RETENTION = timedelta(days=30)
 MAX_DUPLICATED_PAGES = 2000
 MAX_RESULTS = 20
 MAX_SUGGESTIONS = 8
+# In the sidebar. More would need a page of their own.
+MAX_SHARED = 100
 MAX_SEARCH_WORDS = 10
 
 
@@ -529,6 +531,11 @@ class PageService:
         member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
         favorites, cursor = await self._pages.list_favorites(member, params)
         return await self._with_children(member, [item.page for item in favorites]), cursor
+
+    async def list_shared(self, actor: Actor, workspace_id: uuid.UUID) -> list[TreeItem]:
+        """Pages shared with the user that the page tree does not show."""
+        member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
+        return await self._with_children(member, await self._pages.list_shared(member, MAX_SHARED))
 
     async def add_favorite(self, actor: Actor, page_id: uuid.UUID) -> None:
         grant = await self._authorize_structure(actor, page_id, PageAction.VIEW)

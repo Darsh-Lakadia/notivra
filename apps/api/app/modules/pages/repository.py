@@ -535,6 +535,35 @@ class PageRepository:
             params=params,
         )
 
+    async def list_shared(self, member: WorkspaceMember, limit: int) -> list[Page]:
+        """Pages shared with the member themself that are not in their page tree: the member
+        cannot open the page above."""
+        if _is_manager(member):
+            return []
+        parent = aliased(Page)
+        shared = await self._session.scalars(
+            select(Page)
+            .join(PagePermission, PagePermission.page_id == Page.id)
+            .join(parent, parent.id == Page.parent_id)
+            .where(
+                Page.workspace_id == member.workspace_id,
+                PagePermission.user_id == member.user_id,
+                _is_listed(),
+                parent.deleted_at.is_(None),
+            )
+            .order_by(func.lower(Page.title), Page.id)
+            .limit(limit)
+        )
+        pages = list(shared)
+        visible = set(
+            await self._session.scalars(
+                select(Page.id).where(
+                    Page.id.in_({page.parent_id for page in pages}), _is_readable(member)
+                )
+            )
+        )
+        return [page for page in pages if page.parent_id not in visible]
+
     async def get_last_favorite_position(self, member: WorkspaceMember) -> str | None:
         return await self._session.scalar(
             select(Favorite.position)

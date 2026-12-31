@@ -61,6 +61,7 @@ MATRIX = [
     Rule("DELETE", f"{W}/invitations/{{invitation}}", MANAGERS),
     Rule("GET", f"{W}/pages", EVERYONE),
     Rule("GET", f"{W}/favorites", EVERYONE),
+    Rule("GET", f"{W}/shared", EVERYONE),
     Rule("GET", f"{W}/recent", EVERYONE),
     Rule("GET", f"{W}/page-search", EVERYONE),
     Rule("GET", f"{W}/trash", EVERYONE),

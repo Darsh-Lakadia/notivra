@@ -88,6 +88,23 @@ async def test_guests_see_only_what_is_shared_with_them(
     assert (refused.status_code, refused.json()["code"]) == (422, "guest_full_access")
 
 
+async def test_pages_shared_below_what_a_person_can_open_are_listed_apart(
+    ada: AsyncClient, guest: AsyncClient, team: str
+) -> None:
+    top = await create(ada, team, "Plan")
+    inside = await create(ada, team, "Details", parent=top)
+    deeper = await create(ada, team, "Budget", parent=inside)
+    await share(ada, inside, guest, "can_view")
+    await share(ada, deeper, guest, "can_edit")
+
+    shared = (await guest.get(f"/workspaces/{team}/shared")).json()
+
+    # The deeper page is in the tree, below the page shared with the guest.
+    assert [page["id"] for page in shared] == [inside]
+    assert shared[0]["has_children"] is True
+    assert (await ada.get(f"/workspaces/{team}/shared")).json() == []
+
+
 async def test_only_people_in_the_workspace_can_be_given_access(
     ada: AsyncClient, sign_in: SignIn, team: str
 ) -> None:
