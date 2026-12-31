@@ -15,6 +15,7 @@ from app.modules.documents.service import DocumentService
 from app.modules.pages.models import MAX_TITLE
 from app.modules.pages.repository import PageRepository
 from app.modules.pages.service import PageAccess
+from app.modules.search.service import SearchIndex
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +37,7 @@ class PageEdit:
 class PageDocuments:
     def __init__(self, session: AsyncSession) -> None:
         self._pages = PageRepository(session)
+        self._search = SearchIndex(session)
         self._access = PageAccess(session)
         self._documents = DocumentService(session)
 
@@ -65,3 +67,4 @@ class PageDocuments:
         now = datetime.now(UTC)
         for edit in sorted(edits, key=lambda edit: edit.page_id):
             await self._pages.record_edit(edit.page_id, edit.title[:MAX_TITLE], edit.edited_by, now)
+            await self._search.set_title(edit.page_id, edit.title[:MAX_TITLE])

@@ -1,5 +1,6 @@
 """Uploading files, and who can see them. Uses a real S3-compatible storage."""
 
+import io
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -7,16 +8,17 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from httpx import AsyncClient, Response
+from PIL import Image
 from sqlalchemy import insert, select, update
 
 from app.core.config import Settings
 from app.core.db import Database
 from app.core.ids import new_id
 from app.integrations.storage import Storage
-from app.modules.documents.models import Document, DocumentReference
+from app.modules.documents.models import Document, DocumentReference, Revision
 from app.modules.files import service as file_service
 from app.modules.files.models import File
-from app.modules.files.service import UPLOAD_EXPIRY, FileService
+from app.modules.files.service import PREVIEW_TASK, UNUSED_EXPIRY, UPLOAD_EXPIRY, FileService
 from app.modules.pages.models import PagePermission
 from tests.integration.conftest import RecordingCelery, SignIn
 from tests.integration.test_pages import create
@@ -345,3 +347,76 @@ async def test_profile_picture(
     for wrong in (PNG, b"", JPEG + bytes(512 * 1024)):
         assert (await ada.put("/users/me/avatar", content=wrong)).status_code == 422
     assert (await ada.delete("/users/me/avatar")).json()["avatar_id"] is None
+
+
+async def test_images_and_pdfs_get_a_preview(
+    ada: AsyncClient, page: str, database: Database, storage: Storage, jobs: RecordingCelery
+) -> None:
+    output = io.BytesIO()
+    Image.new("RGB", (3000, 1500), "blue").save(output, "PNG")
+    image = await upload(ada, page, output.getvalue())
+    text = await upload(ada, page, b"just words", "notes.txt", "text/plain")
+
+    assert [args for name, args in jobs.sent if name == PREVIEW_TASK] == [(image,)]
+    assert (await ada.get(f"/files/{image}/preview")).status_code == 404
+    async with database.unit_of_work() as session:
+        assert await FileService(session, storage).make_preview(uuid.UUID(image))
+        assert not await FileService(session, storage).make_preview(uuid.UUID(text))
+
+    assert (await ada.get(f"/files/{image}")).json()["has_preview"] is True
+    redirect = await ada.get(f"/files/{image}/preview")
+    assert redirect.status_code == 302
+    async with AsyncClient() as browser:
+        preview = await browser.get(redirect.headers["location"])
+    assert preview.headers["content-type"] == "image/webp"
+    assert Image.open(io.BytesIO(preview.content)).size == (1600, 800)
+
+
+async def test_files_nothing_shows_are_deleted(
+    ada: AsyncClient, page: str, database: Database, storage: Storage
+) -> None:
+    unused, shown, in_history, icon = [await upload(ada, page) for _ in range(4)]
+    recent = await upload(ada, page)
+    await refer(database, page, shown)
+    async with database.unit_of_work() as session:
+        session.add(
+            Revision(
+                page_id=uuid.UUID(page),
+                state=b"\0\0",
+                state_vector=b"\0",
+                title="",
+                file_ids=[uuid.UUID(in_history)],
+            )
+        )
+    assert (await ada.patch(f"/pages/{page}", json={"icon_file_id": icon})).status_code == 200
+    async with database.unit_of_work() as session:
+        old = datetime.now(UTC) - UNUSED_EXPIRY - timedelta(minutes=1)
+        ids = [uuid.UUID(item) for item in (unused, shown, in_history, icon)]
+        await session.execute(update(File).where(File.id.in_(ids)).values(created_at=old))
+
+    async with database.unit_of_work() as session:
+        assert await FileService(session, storage).delete_unused(10) == 1
+    async with database.unit_of_work() as session:
+        left = set(await session.scalars(select(File.id)))
+
+    assert left == {uuid.UUID(item) for item in (shown, in_history, icon, recent)}
+    assert await storage.get_size(f"files/{unused}/original") is None
+
+
+async def test_storage_usage(ada: AsyncClient, bob: AsyncClient, team: str, page: str) -> None:
+    await upload(ada, page)
+    await upload(ada, page, JPEG, "b.jpg", "image/jpeg")
+    await upload(ada, page, b"%PDF-1.7 text", "c.pdf", "application/pdf")
+
+    response = await ada.get(f"/workspaces/{team}/storage")
+
+    assert response.status_code == 200
+    usage = response.json()
+    assert usage["count"] == 3
+    assert usage["size_bytes"] == len(PNG) + len(JPEG) + len(b"%PDF-1.7 text")
+    assert [(kind["kind"], kind["count"]) for kind in usage["by_kind"]] == [
+        ("image", 2),
+        ("pdf", 1),
+    ]
+    assert [file["name"] for file in usage["largest"]] == ["a.png", "b.jpg", "c.pdf"]
+    assert (await bob.get(f"/workspaces/{team}/storage")).status_code == 403

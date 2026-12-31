@@ -1,5 +1,6 @@
 """The page tree: creating, moving, deleting and finding pages."""
 
+import re
 import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -30,8 +31,9 @@ from app.modules.files.content_types import is_image
 from app.modules.files.models import File
 from app.modules.files.repository import FileRepository
 from app.modules.pages.models import MAX_TITLE, Favorite, Page, PageVisit
-from app.modules.pages.repository import PageRepository
+from app.modules.pages.repository import PageRepository, SearchFilter
 from app.modules.pages.schemas import CreatePageRequest, UpdatePageRequest
+from app.modules.search.service import SearchIndex
 from app.modules.workspaces.models import WorkspaceMember
 from app.modules.workspaces.service import WorkspaceAccess
 
@@ -39,6 +41,16 @@ from app.modules.workspaces.service import WorkspaceAccess
 TRASH_RETENTION = timedelta(days=30)
 MAX_DUPLICATED_PAGES = 2000
 MAX_RESULTS = 20
+MAX_SUGGESTIONS = 8
+MAX_SEARCH_WORDS = 10
+
+
+@dataclass(frozen=True)
+class SearchHit:
+    page: Page
+    breadcrumbs: list[Page]
+    # The words around the matches, which are between \ue000 and \ue001.
+    snippet: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +160,7 @@ class PageService:
         self._documents = DocumentService(session)
         self._files = FileAccess(session)
         self._databases = DatabaseService(session)
+        self._search = SearchIndex(session)
 
     # --- Reading ---
 
@@ -220,6 +233,7 @@ class PageService:
         )
         self._pages.add(page)
         await self._session.flush()
+        await self._search.add(page.id, page.title)
         if body.kind == "database":
             await self._databases.create_defaults(page.id, actor.user_id)
         await self._keep_access(page, member, AccessLevel.FULL_ACCESS)
@@ -264,6 +278,7 @@ class PageService:
         )
         self._pages.add(row)
         await self._session.flush()
+        await self._search.add(row.id, title)
         return row, True
 
     async def update(self, actor: Actor, page_id: uuid.UUID, body: UpdatePageRequest) -> TreeItem:
@@ -294,6 +309,7 @@ class PageService:
             # Locks the page, so that a document created right now gets the new title too.
             await self._session.flush()
             await self._documents.set_title(self._realtime, page_id, body.title)
+            await self._search.set_title(page_id, body.title)
         return (await self._with_children(grant.member, [page]))[0]
 
     async def move(
@@ -338,6 +354,62 @@ class PageService:
         member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
         pages = await self._pages.search(member, search, MAX_RESULTS)
         breadcrumbs = await self._load_breadcrumbs(member, pages)
+        return [(page, breadcrumbs[page.id]) for page in pages]
+
+    async def full_text(
+        self,
+        actor: Actor,
+        text: str,
+        workspace_id: uuid.UUID | None,
+        filters: SearchFilter,
+        limit: int,
+    ) -> list[SearchHit]:
+        """Pages by their words, in one workspace or in all of the actor's."""
+        words = re.findall(r"\w+", text)[:MAX_SEARCH_WORDS]
+        if not words:
+            return []
+        terms = " & ".join(f"{word}:*" for word in words)
+        if workspace_id is not None:
+            members = [await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)]
+        else:
+            members = list(await self._workspaces.memberships(actor))
+        found: list[tuple[WorkspaceMember, Page, float, int]] = []
+        for member in members:
+            for page, rank, chunk in await self._pages.full_text(
+                member, terms, filters, limit=limit
+            ):
+                found.append((member, page, rank, chunk))
+        if filters.sort == "edited":
+            found.sort(key=lambda item: item[1].updated_at, reverse=True)
+        else:
+            found.sort(key=lambda item: (item[2], item[1].updated_at), reverse=True)
+        found = found[:limit]
+        snippets = await self._pages.snippets(
+            terms, [(page.id, chunk) for _, page, _, chunk in found]
+        )
+        hits = []
+        for member in members:
+            mine = [page for owner, page, _, _ in found if owner is member]
+            breadcrumbs = await self._load_breadcrumbs(member, mine)
+            hits += [SearchHit(page, breadcrumbs[page.id], snippets.get(page.id)) for page in mine]
+        order = {page.id: index for index, (_, page, _, _) in enumerate(found)}
+        return sorted(hits, key=lambda hit: order[hit.page.id])
+
+    async def suggest(
+        self, actor: Actor, workspace_id: uuid.UUID, text: str
+    ) -> list[tuple[Page, list[Page]]]:
+        """Titles like the text, for the search box. Typos are forgiven."""
+        member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
+        if not text.strip():
+            return []
+        pages = await self._pages.suggest(member, text.strip(), MAX_SUGGESTIONS)
+        breadcrumbs = await self._load_breadcrumbs(member, pages)
+        return [(page, breadcrumbs[page.id]) for page in pages]
+
+    async def backlinks(self, actor: Actor, page_id: uuid.UUID) -> list[tuple[Page, list[Page]]]:
+        grant = await self._access.authorize(actor, page_id, PageAction.VIEW)
+        pages = await self._pages.backlinks(grant.member, page_id, MAX_RESULTS)
+        breadcrumbs = await self._load_breadcrumbs(grant.member, pages)
         return [(page, breadcrumbs[page.id]) for page in pages]
 
     async def duplicate(
@@ -399,6 +471,7 @@ class PageService:
         ]
         await self._pages.insert_all(rows, permissions)
         await self._documents.copy({source: path[-1] for source, path in paths.items()})
+        await self._search.copy({source: path[-1] for source, path in paths.items()})
         await self._databases.copy(
             [
                 CopiedPage(source.id, paths[source.id][-1], source.kind)

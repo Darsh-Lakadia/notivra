@@ -24,6 +24,7 @@ def get_page_files(request: Request, session: SessionDep, limiter: LimiterDep) -
         session,
         storage=state.storage,
         limiter=limiter,
+        jobs=state.jobs,
         max_bytes=state.settings.max_upload_bytes,
     )
 

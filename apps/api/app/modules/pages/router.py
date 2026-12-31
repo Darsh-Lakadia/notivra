@@ -1,10 +1,11 @@
 import uuid
+from datetime import datetime
 from http import HTTPStatus
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Query
 from fastapi.responses import RedirectResponse
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.core.client_info import ClientInfoDep
 from app.core.pagination import CursorPage, PageParams
@@ -30,6 +31,7 @@ from app.modules.files.schemas import (
     FileUpload,
     SignedPart,
     SignPartsRequest,
+    StorageUsage,
 )
 from app.modules.files.service import DOWNLOAD_SECONDS
 from app.modules.pages.dependencies import (
@@ -39,6 +41,7 @@ from app.modules.pages.dependencies import (
     PageServiceDep,
 )
 from app.modules.pages.models import Page
+from app.modules.pages.repository import SearchFilter
 from app.modules.pages.schemas import (
     CreatePageRequest,
     DuplicatePageRequest,
@@ -54,6 +57,7 @@ from app.modules.pages.schemas import (
     RevisionResponse,
     RevisionSummary,
     SaveRevisionRequest,
+    SearchResult,
     UpdatePageRequest,
 )
 from app.modules.pages.service import TreeItem
@@ -63,6 +67,7 @@ router = APIRouter(prefix="/pages", tags=["pages"])
 files_router = APIRouter(prefix="/files", tags=["files"])
 revisions_router = APIRouter(prefix="/revisions", tags=["pages"])
 lists_router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["pages"])
+search_router = APIRouter(prefix="/search", tags=["search"])
 databases_router = APIRouter(prefix="/databases", tags=["databases"])
 properties_router = APIRouter(prefix="/properties", tags=["databases"])
 views_router = APIRouter(prefix="/views", tags=["databases"])
@@ -270,6 +275,69 @@ async def search_pages(
     ]
 
 
+class ContentSearchParams(BaseModel):
+    q: str = Field(min_length=1, max_length=200)
+    # Left out: every workspace the user is in.
+    workspace_id: uuid.UUID | None = None
+    kind: Literal["page", "database"] | None = None
+    created_by: uuid.UUID | None = None
+    edited_by: uuid.UUID | None = None
+    edited_after: datetime | None = None
+    edited_before: datetime | None = None
+    include_archived: bool = False
+    sort: Literal["relevance", "edited"] = "relevance"
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+@search_router.get("", operation_id="searchContent")
+async def search_content(
+    actor: ActorDep, service: PageServiceDep, params: Annotated[ContentSearchParams, Query()]
+) -> list[SearchResult]:
+    """Pages by the words in their title and content, the best matches first. Only pages the
+    user can open are found."""
+    filters = SearchFilter(
+        kind=params.kind,
+        created_by=params.created_by,
+        edited_by=params.edited_by,
+        edited_after=params.edited_after,
+        edited_before=params.edited_before,
+        include_archived=params.include_archived,
+        sort=params.sort,
+    )
+    hits = await service.full_text(actor, params.q, params.workspace_id, filters, params.limit)
+    return [
+        SearchResult.model_validate(
+            {**vars(hit.page), "breadcrumbs": hit.breadcrumbs, "snippet": hit.snippet}
+        )
+        for hit in hits
+    ]
+
+
+@search_router.get("/suggest", operation_id="suggestPages")
+async def suggest_pages(
+    actor: ActorDep,
+    service: PageServiceDep,
+    workspace_id: uuid.UUID,
+    q: Annotated[str, Query(max_length=200)] = "",
+) -> list[FoundPage]:
+    """Titles that look like what is typed, for the search box. Typos are forgiven."""
+    return [
+        FoundPage.model_validate({**vars(page), "breadcrumbs": breadcrumbs})
+        for page, breadcrumbs in await service.suggest(actor, workspace_id, q)
+    ]
+
+
+@router.get("/{page_id}/backlinks", operation_id="listBacklinks")
+async def list_backlinks(
+    page_id: uuid.UUID, actor: ActorDep, service: PageServiceDep
+) -> list[FoundPage]:
+    """Pages that link to or mention this one, as far as the user can see them."""
+    return [
+        FoundPage.model_validate({**vars(page), "breadcrumbs": breadcrumbs})
+        for page, breadcrumbs in await service.backlinks(actor, page_id)
+    ]
+
+
 @lists_router.get("/trash", operation_id="listTrash")
 async def list_trash(
     workspace_id: uuid.UUID,
@@ -349,6 +417,32 @@ async def get_file_content(
     return RedirectResponse(
         url, HTTPStatus.FOUND, {"Cache-Control": f"private, max-age={DOWNLOAD_SECONDS // 2}"}
     )
+
+
+@files_router.get(
+    "/{file_id}/preview",
+    operation_id="getFilePreview",
+    status_code=HTTPStatus.FOUND,
+    response_class=RedirectResponse,
+)
+async def get_file_preview(
+    file_id: uuid.UUID, actor: ActorDep, files: PageFilesDep
+) -> RedirectResponse:
+    """A smaller picture of an image, or of the first page of a PDF, as WebP. It is made in the
+    background after the upload, so it may not be there yet."""
+    url = await files.sign_preview(actor, file_id)
+    return RedirectResponse(
+        url, HTTPStatus.FOUND, {"Cache-Control": f"private, max-age={DOWNLOAD_SECONDS // 2}"}
+    )
+
+
+@lists_router.get("/storage", operation_id="getStorageUsage")
+async def get_storage_usage(
+    workspace_id: uuid.UUID, actor: ActorDep, files: PageFilesDep
+) -> StorageUsage:
+    """What the files of the workspace take up, by kind, and the largest ones. For owners and
+    admins."""
+    return await files.usage(actor, workspace_id)
 
 
 @files_router.delete("/{file_id}", operation_id="deleteFile", status_code=HTTPStatus.NO_CONTENT)

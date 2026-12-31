@@ -22,6 +22,8 @@ from app.modules.documents.content import (
 )
 from app.modules.documents.models import Revision
 from app.modules.documents.repository import DocumentRepository, StoredDocument
+from app.modules.search.service import SearchIndex
+from app.modules.search.text import blocks_of
 
 # Merge the stored edits once a page has this many of them, or this many bytes.
 COMPACT_ROWS = 500
@@ -72,6 +74,7 @@ class DocumentService:
         document.snapshot = to_prosemirror(content)
         document.snapshot_at = datetime.now(UTC)
         await self._documents.set_references(page_id, find_references(document.snapshot))
+        await SearchIndex(self._session).index(page_id, blocks_of(document.snapshot))
         await self._keep_revision(page_id, content)
         size = sum(map(len, stored.updates))
         if compact or len(stored.updates) >= COMPACT_ROWS or size >= COMPACT_BYTES:
@@ -160,12 +163,18 @@ class DocumentService:
         name: str | None,
         created_by: uuid.UUID | None,
     ) -> Revision:
+        files = {
+            target_id
+            for target_type, target_id in find_references(to_prosemirror(content))
+            if target_type == "file"
+        }
         revision = Revision(
             id=new_id(),
             page_id=page_id,
             state=content.get_update(),
             state_vector=content.get_state(),
             title=read_title(content),
+            file_ids=sorted(files),
             name=name,
             created_by=created_by,
             created_at=datetime.now(UTC),

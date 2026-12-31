@@ -87,10 +87,16 @@ MATRIX = [
     Rule("POST", "/files", MEMBERS, {"id": NEW_ID, "page_id": "{page}", **FILE}, page=True),
     Rule("GET", F, MEMBERS, page=True),
     Rule("GET", f"{F}/content", MEMBERS, accepted=(302,), page=True),
+    Rule("GET", f"{F}/preview", MEMBERS, accepted=(302,), page=True),
+    Rule("GET", f"{W}/storage", MANAGERS),
     Rule("DELETE", F, MEMBERS, page=True),
     # Only for the person who uploads the file.
     Rule("POST", f"{F}/parts", ("owner",), {"numbers": [1]}, accepted=(409,), page=True),
     Rule("POST", f"{F}/complete", ("owner",), {}, page=True),
+    Rule("GET", f"{P}/backlinks", MEMBERS, page=True),
+    # Guests search too, and find only what is shared with them.
+    Rule("GET", "/search?q=Page&workspace_id={workspace}", EVERYONE),
+    Rule("GET", "/search/suggest?q=Pag&workspace_id={workspace}", EVERYONE),
     Rule("GET", D, MEMBERS, page=True),
     Rule("POST", f"{D}/properties", MEMBERS, {"name": "Notes", "type": "text"}, page=True),
     Rule("PATCH", "/properties/{property}", MEMBERS, {"name": "Phase"}, page=True),
@@ -145,7 +151,8 @@ UNKNOWN_ID = "01a28dd5-c262-7634-b59b-7adf84468ebf"
 
 
 def _shape(path: str) -> str:
-    """The path with every parameter replaced by the same placeholder."""
+    """The path with every parameter replaced by the same placeholder, without the query."""
+    path = path.split("?")[0]
     return "/".join("{}" if part.startswith("{") else part for part in path.split("/"))
 
 
@@ -203,6 +210,7 @@ async def test_matrix(sign_in: SignIn, database: Database, rule: Rule, person: s
                 size_bytes=1,
                 content_type="image/png",
                 completed_at=datetime.now(UTC),
+                has_preview=True,
             )
         )
     async with database.unit_of_work() as session:

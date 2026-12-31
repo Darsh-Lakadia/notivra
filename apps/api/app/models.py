@@ -10,6 +10,7 @@ from app.modules.databases import models as database_models  # noqa: F401
 from app.modules.documents import models as document_models  # noqa: F401
 from app.modules.files import models as file_models  # noqa: F401
 from app.modules.pages import models as page_models  # noqa: F401
+from app.modules.search import models as search_models  # noqa: F401
 from app.modules.sessions import models as session_models  # noqa: F401
 from app.modules.users import models as user_models  # noqa: F401
 from app.modules.workspaces import models as workspace_models  # noqa: F401
