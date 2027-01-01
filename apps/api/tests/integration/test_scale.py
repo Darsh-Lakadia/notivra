@@ -156,6 +156,8 @@ async def add_chunks(database: Database, parent: str) -> str:
                 "  || CASE WHEN p.title = 'Row 4242' AND c = 7 THEN ' quartzite' ELSE '' END"
                 " FROM pages AS p CROSS JOIN generate_series(0, :last) AS c"
                 " WHERE p.parent_id = :parent"
+                # The template page was indexed when it was made.
+                " ON CONFLICT (page_id, chunk_no) DO NOTHING"
             ),
             {"parent": parent, "last": CHUNKS_PER_PAGE - 1},
         )
