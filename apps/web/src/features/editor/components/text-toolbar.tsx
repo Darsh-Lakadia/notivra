@@ -228,7 +228,7 @@ function ToolbarButton({ label, title, pressed, onClick, children }: ToolbarButt
       aria-label={label}
       title={title}
       aria-pressed={pressed}
-      className={cn(pressed && "bg-accent text-primary")}
+      className={cn(pressed && "bg-accent text-link")}
       // Keeps the text selected.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}

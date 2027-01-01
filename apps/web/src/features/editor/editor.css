@@ -309,7 +309,7 @@
 
   /* Colors that people give to text. Each has the same contrast in both themes. */
   [data-color="gray"] {
-    color: light-dark(#6f6e69, #9b9b98);
+    color: light-dark(#65645e, #9b9b98);
   }
   [data-color="brown"] {
     color: light-dark(#8a5a3c, #c4967a);
@@ -324,7 +324,7 @@
     color: light-dark(#2f7a55, #6cb88f);
   }
   [data-color="blue"] {
-    color: light-dark(#1a6fc4, #6cabeb);
+    color: light-dark(#1766b5, #6cabeb);
   }
   [data-color="purple"] {
     color: light-dark(#7d4ba8, #b48ad8);
@@ -376,7 +376,7 @@
   .hljs-comment,
   .hljs-quote,
   .hljs-meta {
-    color: light-dark(#6f6e69, #9b9b98);
+    color: light-dark(#65645e, #9b9b98);
   }
   .hljs-keyword,
   .hljs-selector-tag,
@@ -400,7 +400,7 @@
   .hljs-section,
   .hljs-name,
   .hljs-built_in {
-    color: light-dark(#1a6fc4, #6cabeb);
+    color: light-dark(#1766b5, #6cabeb);
   }
   .hljs-variable,
   .hljs-template-variable,

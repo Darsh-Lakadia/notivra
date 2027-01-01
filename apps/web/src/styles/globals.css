@@ -25,6 +25,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-link: var(--link);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -50,10 +51,12 @@
   --popover-foreground: #37352f;
   --primary: #1a6fc4;
   --primary-foreground: #ffffff;
+  /* Blue text, readable on the grey of hovered and selected items too. */
+  --link: #1766b5;
   --secondary: #f1f0ee;
   --secondary-foreground: #37352f;
   --muted: #f5f4f2;
-  --muted-foreground: #6f6e69;
+  --muted-foreground: #65645e;
   --accent: #efeeec;
   --accent-foreground: #37352f;
   --destructive: #c4362f;
@@ -77,8 +80,9 @@
   --card-foreground: #d9d9d7;
   --popover: #252525;
   --popover-foreground: #d9d9d7;
-  --primary: #2a7bd0;
+  --primary: #2572c4;
   --primary-foreground: #ffffff;
+  --link: #5d9be0;
   --secondary: #2c2c2c;
   --secondary-foreground: #d9d9d7;
   --muted: #242424;
