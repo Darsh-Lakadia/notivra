@@ -6,6 +6,7 @@ import json
 import uuid
 import zipfile
 
+import pypdfium2
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
@@ -14,7 +15,7 @@ from PIL import Image
 from app.core.db import Database
 from app.integrations.storage import Storage
 from app.modules.convert.imports import parse_import
-from app.modules.convert.model import ExportContext
+from app.modules.convert.pdf_render import render_pdf
 from app.modules.jobs.service import EXPORT_TASK, IMPORT_TASK, MAX_UNFINISHED, JobService
 from app.modules.pages.transfer import JobFailed, run_export, run_import
 from tests.integration.conftest import RecordingCelery
@@ -44,17 +45,13 @@ Ship **fast** and [read more](https://example.com).
 """.encode()
 
 
-def no_pdf(_html: str, _context: ExportContext) -> bytes:
-    raise AssertionError("Not a PDF export.")
-
-
 async def work(app: FastAPI, database: Database, storage: Storage, job_id: str) -> None:
     async with database.unit_of_work() as session:
         job = await JobService(session).start(uuid.UUID(job_id))
         assert job is not None
         realtime = app.state.realtime
         if job.kind == "export":
-            await run_export(session, storage, realtime, job, no_pdf)
+            await run_export(session, storage, realtime, job, render_pdf)
         else:
             await run_import(session, storage, realtime, app.state.jobs, job, parse_import)
 
@@ -144,6 +141,40 @@ async def test_exports_leave_out_pages_the_person_cannot_see(
         handbook = archive.read("Handbook.html").decode()
     assert 'href="Handbook/Welcome.html"' in handbook
     assert "Salaries" not in handbook
+
+
+async def test_pdf_exports_have_the_pages_and_their_pictures(
+    app: FastAPI, ada: AsyncClient, team: str, database: Database, storage: Storage
+) -> None:
+    page = await create(ada, team, "Report")
+    await create(ada, team, "Appendix", page)
+    file_id = await upload(ada, page, MARKDOWN, "report.md", "text/markdown")
+    job = (await ada.post(f"/pages/{page}/imports", json={"file_id": file_id})).json()
+    await work(app, database, storage, job["id"])
+
+    body = {"format": "pdf", "include_subpages": True}
+    job = (await ada.post(f"/pages/{page}/exports", json=body)).json()
+    await work(app, database, storage, job["id"])
+
+    disposition, data = await downloaded(ada, job["id"])
+    assert "Plan.pdf" in disposition
+    document = pypdfium2.PdfDocument(data)
+    try:
+        text = "".join(
+            document[index].get_textpage().get_text_range() for index in range(len(document))
+        )
+        pictures = sum(
+            1
+            for index in range(len(document))
+            for item in document[index].get_objects()
+            if item.type == pypdfium2.raw.FPDF_PAGEOBJ_IMAGE
+        )
+    finally:
+        document.close()
+    assert "Plan" in text
+    assert "Appendix" in text
+    assert "fast" in text
+    assert pictures >= 1
 
 
 async def test_json_and_word_exports(

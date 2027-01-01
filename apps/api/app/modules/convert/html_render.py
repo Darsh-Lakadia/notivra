@@ -69,7 +69,12 @@ class _Renderer:
                 return f'<ul class="tasks">{self.blocks(children(node))}</ul>'
             case "taskItem":
                 checked = " checked" if values.get("checked") is True else ""
-                box = f'<input type="checkbox" disabled{checked}>'
+                if self._options.for_print:
+                    # PDFs have no form fields to show.
+                    mark = "✓" if checked else ""
+                    box = f'<span class="box{" done" if checked else ""}">{mark}</span>'
+                else:
+                    box = f'<input type="checkbox" disabled{checked}>'
                 return f'<li class="task">{box}<div>{self.blocks(children(node))}</div></li>'
             case "blockquote":
                 return f"<blockquote>{self.blocks(children(node))}</blockquote>"
@@ -314,5 +319,8 @@ figure, pre, tr, .callout { break-inside: avoid; }
 .contents ol { list-style: none; padding: 0; }
 .contents a { text-decoration: none; }
 .contents a::after { content: leader(".") target-counter(attr(href), page); }
+.box { flex: none; width: 0.85em; height: 0.85em; border: 1.5px solid #37352f; border-radius: 3px;
+  font-size: 0.8em; line-height: 0.85em; text-align: center; color: #fff; }
+.box.done { background: #2383e2; border-color: #2383e2; }
 """
 )
