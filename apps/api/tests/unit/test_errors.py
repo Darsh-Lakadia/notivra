@@ -96,3 +96,12 @@ async def test_unexpected_error_is_logged_but_not_leaked(
     assert response.json()["request_id"] == response.headers["x-request-id"]
     assert "hunter2" not in response.text
     assert "unhandled_exception" in caplog.text
+
+
+async def test_every_answer_has_the_security_headers(client: AsyncClient) -> None:
+    for path in ("/missing", "/broken"):
+        response = await client.get(path)
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["content-security-policy"].startswith("default-src 'none'")
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["x-frame-options"] == "DENY"

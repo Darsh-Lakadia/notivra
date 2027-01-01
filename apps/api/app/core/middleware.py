@@ -14,6 +14,17 @@ _VALID_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{8,128}")
 
 logger = structlog.stdlib.get_logger(__name__)
 
+# The API answers with data, never with pages: browsers may not run, frame or cache any of it.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cache-Control": "no-store",
+}
+# The interactive documentation, where it is turned on, loads its own scripts and styles.
+_DOCS_PATH = re.compile(r"^/api/docs")
+
 
 def _endpoint_name(scope: Scope) -> str | None:
     endpoint = scope.get("endpoint")
@@ -46,7 +57,14 @@ class RequestContextMiddleware:
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
-                MutableHeaders(scope=message)[REQUEST_ID_HEADER] = request_id
+                headers = MutableHeaders(scope=message)
+                headers[REQUEST_ID_HEADER] = request_id
+                for name, value in SECURITY_HEADERS.items():
+                    if name == "Content-Security-Policy" and _DOCS_PATH.match(scope["path"]):
+                        continue
+                    # An endpoint that sets one, such as Cache-Control, keeps its own.
+                    if name not in headers:
+                        headers[name] = value
             await send(message)
 
         started = time.perf_counter()

@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     max_upload_bytes: int = Field(default=5 * 1024**3, ge=1)
 
     rate_limits_enabled: bool = True
+    # Refuse passwords known from data breaches (Pwned Passwords). On when deployed, if not set.
+    check_leaked_passwords: bool | None = None
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
@@ -78,6 +80,12 @@ class Settings(BaseSettings):
             if not self.rate_limits_enabled:
                 raise ValueError("rate_limits_enabled must be true")
         return self
+
+    @property
+    def checks_leaked_passwords(self) -> bool:
+        if self.check_leaked_passwords is not None:
+            return self.check_leaked_passwords
+        return self.environment in (Environment.STAGING, Environment.PRODUCTION)
 
     @property
     def web_origin(self) -> str:
