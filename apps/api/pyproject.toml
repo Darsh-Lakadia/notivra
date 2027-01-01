@@ -88,7 +88,8 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
-addopts = ["--strict-markers", "--strict-config", "-ra"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not scale"]
+markers = ["scale: minutes-long measurements with large data, run by CI's scale job"]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

@@ -1,5 +1,8 @@
-"""Large workspaces stay fast: the sidebar with 10,000 pages (NFR-PERF-02) and a database with
-100,000 rows (NFR-PERF-06).
+"""Large workspaces stay fast: the sidebar with 10,000 pages (NFR-PERF-02), search over 1,000,000
+chunks (NFR-PERF-05) and a database with 100,000 rows (NFR-PERF-06).
+
+They take minutes, so they are left out of `pytest` and run in CI's `scale` job:
+`uv run pytest -m scale`.
 
 The pages are copies of one page made through the API, inserted with SQL in one statement. CI
 machines are shared and slower than a server, so a test fails at four times its target; the
@@ -13,6 +16,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 
@@ -20,8 +24,12 @@ from app.core.db import Database
 from tests.integration.test_databases import create_database, prop, row
 from tests.integration.test_pages import create
 
+pytestmark = pytest.mark.scale
+
 ROWS = 100_000
 PAGES = 10_000
+SEARCHED_PAGES = 50_000
+CHUNKS_PER_PAGE = 20
 RUNS = 20
 
 
@@ -97,7 +105,8 @@ async def measure(request: Callable[[], Awaitable[Response]]) -> float:
         response = await request()
         elapsed = (time.perf_counter() - started) * 1000
         assert response.status_code == 200, response.text
-        assert response.json()["data"]
+        found = response.json()
+        assert found["data"] if isinstance(found, dict) else found
         if run >= 2:
             times.append(elapsed)
     return p95(times)
@@ -126,6 +135,56 @@ async def test_the_sidebar_with_10k_pages(ada: AsyncClient, team: str, database:
         ),
     }
     report(f"Sidebar with {PAGES:,} pages", measured, 100)
+
+
+async def add_chunks(database: Database, parent: str) -> str:
+    """CHUNKS_PER_PAGE chunks of 40 words for every page in `parent`. The words come from 5,000
+    made-up ones, so each is in about 8,000 chunks. Page 4242 also has "quartzite"."""
+    async with database.engine.begin() as connection:
+        await connection.execute(
+            text(
+                "CREATE TEMP TABLE words ON COMMIT DROP AS SELECT array_agg("
+                " substr(md5(i::text), 1, 5 + i % 5)) AS list FROM generate_series(1, 5000) AS i"
+            )
+        )
+        await connection.execute(
+            text(
+                "INSERT INTO search_chunks (page_id, chunk_no, title, body)"
+                " SELECT p.id, c, CASE WHEN c = 0 THEN p.title END,"
+                "  (SELECT string_agg(w.list[1 + floor(random() * 5000)::int], ' ')"
+                "   FROM generate_series(1, 40 + 0 * c + 0 * length(p.title)) AS n, words AS w)"
+                "  || CASE WHEN p.title = 'Row 4242' AND c = 7 THEN ' quartzite' ELSE '' END"
+                " FROM pages AS p CROSS JOIN generate_series(0, :last) AS c"
+                " WHERE p.parent_id = :parent"
+            ),
+            {"parent": parent, "last": CHUNKS_PER_PAGE - 1},
+        )
+    async with database.engine.connect() as connection:
+        await connection.execute(text("ANALYZE search_chunks"))
+        common = await connection.scalar(text("SELECT substr(md5('42'), 1, 5 + 42 % 5)"))
+    return str(common)
+
+
+async def test_search_over_a_million_chunks(
+    ada: AsyncClient, team: str, database: Database
+) -> None:
+    parent = await create(ada, team, "Library")
+    template = await create(ada, team, "Book", parent)
+    await copy_page(database, template, SEARCHED_PAGES - 1, None)
+    common = await add_chunks(database, parent)
+
+    def search(q: str) -> Callable[[], Awaitable[Response]]:
+        return partial(ada.get, "/search", params={"q": q, "workspace_id": team})
+
+    measured = {
+        "a word in one chunk": await measure(search("quartzite")),
+        "a word in about 8,000 chunks": await measure(search(common)),
+        "two words": await measure(search(f"{common} Row")),
+        "titles as one types": await measure(
+            partial(ada.get, "/search/suggest", params={"q": "Row 424", "workspace_id": team})
+        ),
+    }
+    report(f"Search over {SEARCHED_PAGES * CHUNKS_PER_PAGE:,} chunks", measured, 300)
 
 
 async def test_filtering_and_sorting_100k_rows(ada: AsyncClient, database: Database) -> None:
