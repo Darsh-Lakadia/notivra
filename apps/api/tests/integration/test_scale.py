@@ -1,0 +1,159 @@
+"""Large workspaces stay fast: the sidebar with 10,000 pages (NFR-PERF-02) and a database with
+100,000 rows (NFR-PERF-06).
+
+The pages are copies of one page made through the API, inserted with SQL in one statement. CI
+machines are shared and slower than a server, so a test fails at four times its target; the
+measured times go to the job's summary.
+"""
+
+import os
+import time
+from collections.abc import Awaitable, Callable
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+from httpx import AsyncClient, Response
+from sqlalchemy import text
+
+from app.core.db import Database
+from tests.integration.test_databases import create_database, prop, row
+from tests.integration.test_pages import create
+
+ROWS = 100_000
+PAGES = 10_000
+RUNS = 20
+
+
+async def columns(database: Database, table: str) -> list[str]:
+    async with database.engine.connect() as connection:
+        result = await connection.execute(
+            text(
+                "SELECT column_name FROM information_schema.columns"
+                " WHERE table_schema = 'public' AND table_name = :table AND is_generated = 'NEVER'"
+                " ORDER BY ordinal_position"
+            ),
+            {"table": table},
+        )
+        return list(result.scalars())
+
+
+async def copy_page(database: Database, template: str, copies: int, number: str | None) -> None:
+    """Copies of the template page or row. Each row gets a number of its own from 0 to 996."""
+    replaced = {
+        "id": "n.id",
+        "path": "array_replace(p.path, p.id, n.id)",
+        "position": "p.position || lpad(n.i::text, 7, '0')",
+        "title": "'Row ' || n.i",
+    }
+    page_columns = await columns(database, "pages")
+    pages = ", ".join(replaced.get(column, f"p.{column}") for column in page_columns)
+    value_columns = await columns(database, "row_values")
+    values = ", ".join(
+        {
+            "row_id": "n.id",
+            "value_number": "CASE WHEN v.property_id::text = :number THEN n.i % 997"
+            " ELSE v.value_number END",
+        }.get(column, f"v.{column}")
+        for column in value_columns
+    )
+    async with database.engine.begin() as connection:
+        await connection.execute(
+            text(
+                "CREATE TEMP TABLE new_rows ON COMMIT DROP AS"
+                " SELECT gen_random_uuid() AS id, i FROM generate_series(1, :rows) AS i"
+            ),
+            {"rows": copies},
+        )
+        await connection.execute(
+            text(
+                f"INSERT INTO pages ({', '.join(page_columns)})"  # noqa: S608 - column names
+                f" SELECT {pages} FROM pages AS p CROSS JOIN new_rows AS n WHERE p.id = :template"
+            ),
+            {"template": template},
+        )
+        await connection.execute(
+            text(
+                f"INSERT INTO row_values ({', '.join(value_columns)})"  # noqa: S608 - column names
+                f" SELECT {values} FROM row_values AS v CROSS JOIN new_rows AS n"
+                " WHERE v.row_id = :template"
+            ),
+            {"template": template, "number": number or ""},
+        )
+    async with database.engine.connect() as connection:
+        await connection.execute(text("ANALYZE pages, row_values"))
+
+
+def p95(milliseconds: list[float]) -> float:
+    ordered = sorted(milliseconds)
+    return ordered[max(0, round(0.95 * len(ordered)) - 1)]
+
+
+async def measure(request: Callable[[], Awaitable[Response]]) -> float:
+    """The p95 of RUNS requests, after two that warm the caches."""
+    times = []
+    for run in range(RUNS + 2):
+        started = time.perf_counter()
+        response = await request()
+        elapsed = (time.perf_counter() - started) * 1000
+        assert response.status_code == 200, response.text
+        assert response.json()["data"]
+        if run >= 2:
+            times.append(elapsed)
+    return p95(times)
+
+
+def report(title: str, measured: dict[str, float], target_ms: int) -> None:
+    table = "\n".join(f"| {name} | {ms:.0f} ms |" for name, ms in measured.items())
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        heading = f"### {title} (p95, target {target_ms} ms)\n\n| Request | p95 |\n|---|---|\n"
+        with Path(summary).open("a", encoding="utf-8") as file:
+            file.write(f"{heading}{table}\n\n")
+    print(table)  # noqa: T201
+    assert all(ms < 4 * target_ms for ms in measured.values()), measured
+
+
+async def test_the_sidebar_with_10k_pages(ada: AsyncClient, team: str, database: Database) -> None:
+    parent = await create(ada, team, "Archive")
+    template = await create(ada, team, "Note", parent)
+    await copy_page(database, template, PAGES, None)
+    await create(ada, team, "Inbox")
+
+    measured = {
+        "top level": await measure(lambda: ada.get(f"/workspaces/{team}/pages")),
+        f"a page with {PAGES:,} pages inside": await measure(
+            lambda: ada.get(f"/workspaces/{team}/pages", params={"parent_id": parent})
+        ),
+    }
+    report(f"Sidebar with {PAGES:,} pages", measured, 100)
+
+
+async def test_filtering_and_sorting_100k_rows(ada: AsyncClient, database: Database) -> None:
+    tasks = await create_database(ada)
+    points = await prop(ada, tasks, "Points", "number")
+    status = await prop(ada, tasks, "Status", "select", options=[{"name": "Open"}])
+    open_ = status["options"][0]["id"]
+    template = await row(ada, tasks, **{points["id"]: 1, status["id"]: open_})
+    await copy_page(database, template["id"], ROWS, points["id"])
+
+    queries: dict[str, dict[str, Any]] = {
+        "sorted by a number": {"sorts": [{"property_id": points["id"], "direction": "descending"}]},
+        "filtered by a number, sorted": {
+            "filter": {
+                "conditions": [
+                    {"property_id": points["id"], "operator": "greater_than", "value": 900}
+                ]
+            },
+            "sorts": [{"property_id": points["id"]}],
+        },
+        "filtered by an option": {
+            "filter": {
+                "conditions": [{"property_id": status["id"], "operator": "equals", "value": open_}]
+            }
+        },
+        "searched by title": {"search": "Row 4242"},
+    }
+    measured = {}
+    for name, body in queries.items():
+        measured[name] = await measure(partial(ada.post, f"/databases/{tasks}/query", json=body))
+    report(f"Database queries over {ROWS:,} rows", measured, 300)
