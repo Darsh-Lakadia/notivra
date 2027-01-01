@@ -249,7 +249,7 @@ Phases 7–10 depend only on Phase 6, so they could be reordered if priorities c
 | Keyboard dragging with dnd-kit | Alt+Shift+arrow keys | Moves in one step, also to lines that are not on the screen |
 | RTL tests for keyboard navigation | Unit tests for the logic, and an end-to-end test in a real browser | The list depends on real sizes, which the test DOM does not have |
 
-Guests see a shared page in their sidebar only when it is at the top of the workspace. A "Shared" section comes with sharing itself (M9.1). Until then they can open it by its address.
+Guests see a shared page in their sidebar only when it is at the top of the workspace. Since M9.1, pages shared with someone below a page they cannot open are in a "Shared with you" section of the sidebar.
 
 **Phase 5 report:** `docs/reports/phase-5-report.pdf`.
 
@@ -371,18 +371,6 @@ Files are not copied when a page moves to another workspace; they stay readable 
 | TanStack Table | Our own table on TanStack Virtual, with virtual rows and columns | Sorting, filtering and grouping happen on the server, so the table library would only lay out cells. One fewer dependency |
 | Hypothesis tests comparing SQL with an in-memory evaluator; `EXPLAIN` plans on 100k rows | Not done yet | To be added with the Phase 11 performance work. Integration tests cover each operator |
 
-### Changes made during Phase 8
-
-| Planned | Now | Why |
-|---|---|---|
-| `workspace_id` on `search_chunks` | Left out | Every query joins `pages` for the access rules, and the page has the workspace. One fewer value to keep in step when a page moves |
-| `GET /search/suggest?q=` | `GET /search/suggest?workspace_id=&q=` | The search box searches the workspace it is opened in. The results page can search every workspace |
-| Snippets for the top N | `ts_headline` on the best chunk of each of the results shown (at most 50) | The same thing: no headline is made for a page that is not shown |
-| Typo-tolerant search | Typos are forgiven in titles (trigrams). Content matches words and their beginnings | Trigrams on whole pages would make the index many times larger |
-| Reference-based GC | Daily, for files a week old that no content, no version, no trashed page and no icon or cover shows. Versions remember their files in `page_revisions.file_ids` | Versions are stored as Yjs updates, which SQL cannot read. Older versions were given every file of their page, to be safe |
-| Video poster frames | Not done | They need ffmpeg in the worker image, which was not approved. Videos show their first frame in the browser |
-| NFR-PERF-05 on a 1M-chunk seed | Not measured yet | With the Phase 11 performance work |
-
 ---
 
 ## Phase 8: Search and files completion
@@ -401,6 +389,18 @@ Files are not copied when a page moves to another workspace; they stay readable 
 - **Testing:** GC never deletes a file referenced from a revision or trashed page; usage stays consistent after concurrent uploads and deletes.
 
 **Phase 8 report.**
+
+### Changes made during Phase 8
+
+| Planned | Now | Why |
+|---|---|---|
+| `workspace_id` on `search_chunks` | Left out | Every query joins `pages` for the access rules, and the page has the workspace. One fewer value to keep in step when a page moves |
+| `GET /search/suggest?q=` | `GET /search/suggest?workspace_id=&q=` | The search box searches the workspace it is opened in. The results page can search every workspace |
+| Snippets for the top N | `ts_headline` on the best chunk of each of the results shown (at most 50) | The same thing: no headline is made for a page that is not shown |
+| Typo-tolerant search | Typos are forgiven in titles (trigrams). Content matches words and their beginnings | Trigrams on whole pages would make the index many times larger |
+| Reference-based GC | Daily, for files a week old that no content, no version, no trashed page and no icon or cover shows. Versions remember their files in `page_revisions.file_ids` | Versions are stored as Yjs updates, which SQL cannot read. Older versions were given every file of their page, to be safe |
+| Video poster frames | Not done | They need ffmpeg in the worker image, which was not approved. Videos show their first frame in the browser |
+| NFR-PERF-05 on a 1M-chunk seed | Not measured yet | With the Phase 11 performance work |
 
 ---
 
@@ -426,6 +426,19 @@ Files are not copied when a page moves to another workspace; they stay readable 
 - **Testing:** multi-context Playwright (3 users): cursors, presence leaving on disconnect, tree moves propagating.
 
 **Phase 9 report.**
+
+### Changes made during Phase 9
+
+| Planned | Now | Why |
+|---|---|---|
+| `access_level` and `requires_login` on `share_links`: links that give comment or edit rights after signing in | Links are read-only and need no account | CO-01 asks for members-only and public links. A members-only link is the page's own address ("Copy link"). Edit links for people outside the workspace would need the token in every access check, the realtime connection included. They can come back as a later feature |
+| Public pages rendered on the server | Rendered in the browser from the public API, with the editor's own schema, read-only | The same nodes and styles as in the app, and the API keeps the only access rule. The page is marked `noindex` |
+| Databases on public pages | A note that the rows are in the app | Showing rows would need the query engine without a session |
+| `notifications` with only `payload` | `page_id` and `actor_id` columns too | The inbox can hide what the user may no longer open in the same query, and a page that is deleted takes its notifications with it |
+| Comments on text by anyone who can comment | Threads on text need edit access, page comments need comment access | The `comment` mark is part of the content, which only editors may change. People who can comment write on the page as a whole |
+| An inbox for all workspaces | One inbox per workspace, in its sidebar | Matches the sidebar, which is per workspace, and keeps each query on one workspace |
+| Email notifications (CO-08) | Not built yet | In-app notifications came first. Email digests come with the notification settings |
+| Presence through a separate store | Awareness passes through the gateway and is not stored | Somebody new learns who is there from the others, who send their state again. Nothing to clean up after a crash |
 
 ---
 

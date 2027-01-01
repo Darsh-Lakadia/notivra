@@ -14,7 +14,7 @@ const linkStyle =
 const titleStyle = "font-medium underline decoration-foreground/20 underline-offset-4";
 
 /** The page as it is called now, which may differ from when the link was made. */
-function LinkedPage({ id, className }: { id: string; className: string }) {
+export function LinkedPage({ id, className }: { id: string; className: string }) {
   const page = useQuery(getPageOptions({ path: { page_id: id } }));
 
   if (page.data) {

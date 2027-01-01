@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.core.authz import AccessLevel
+from app.core.pagination import PageParams
 from app.modules.documents.models import MAX_REVISION_NAME
 from app.modules.pages.models import MAX_TITLE
 from app.modules.users.schemas import UserSummary
@@ -178,3 +179,158 @@ class RevisionResponse(RevisionSummary):
     page_id: uuid.UUID
     # ProseMirror JSON, as the editor shows it.
     content: dict[str, Any]
+
+
+# --- Sharing ---
+
+SharedLevel = Literal["can_view", "can_comment", "can_edit", "full_access"]
+
+
+class PermissionEntry(BaseModel):
+    """Access shared with one person, or with every member when `user` is null."""
+
+    id: uuid.UUID
+    user: UserSummary | None
+    access_level: SharedLevel
+    # Set when it was shared on a page above, which this page inherits from.
+    inherited_from: PageSummary | None
+
+
+class ShareLinkResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    include_subpages: bool
+    expires_at: datetime | None
+    created_at: datetime
+
+
+class NewShareLink(ShareLinkResponse):
+    # Shown once. Only its hash is stored, so a lost link cannot be shown again.
+    token: str
+
+
+class SharingResponse(BaseModel):
+    inherit_permissions: bool
+    # Every member's access, unless the page or one above it stops inheriting.
+    member_default_access: AccessLevel
+    # The nearest page above that stops inheriting, if any.
+    restricted_by: PageSummary | None
+    entries: list[PermissionEntry]
+    # Only for those who can manage the page.
+    links: list[ShareLinkResponse] | None
+
+
+class SetPermissionRequest(BaseModel):
+    # Null shares with every member of the workspace. Guests are never included.
+    user_id: uuid.UUID | None
+    access_level: SharedLevel
+
+
+class InheritanceRequest(BaseModel):
+    inherit_permissions: bool
+
+
+class CreateShareLinkRequest(BaseModel):
+    include_subpages: bool = True
+    expires_at: datetime | None = None
+
+
+class SharedPageInfo(PageSummary):
+    cover: PageCover | None
+    full_width: bool
+
+
+class SharedPage(BaseModel):
+    """A page as anyone with the link sees it."""
+
+    page: SharedPageInfo
+    # ProseMirror JSON. Null until somebody wrote in the page.
+    content: dict[str, Any] | None
+    # The shared pages directly below.
+    children: list[PageSummary]
+    # From the shared page down to the parent of this one.
+    breadcrumbs: list[PageSummary]
+    # Pages the content links to that the link shows too. Other links show no title.
+    linked_pages: list[PageSummary]
+
+
+# --- Comments ---
+
+ThreadStatus = Literal["open", "resolved"]
+
+
+class CommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    # None when the account is gone.
+    author: UserSummary | None
+    # ProseMirror JSON: paragraphs of text with marks, mentions of people and pages.
+    body: dict[str, Any]
+    created_at: datetime
+    edited_at: datetime | None
+    deleted_at: datetime | None
+
+
+class ThreadResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    page_id: uuid.UUID
+    is_inline: bool
+    # The text an inline thread was started on.
+    quote: str | None
+    status: ThreadStatus
+    created_by: uuid.UUID | None
+    created_at: datetime
+    resolved_by: uuid.UUID | None
+    resolved_at: datetime | None
+    comments: list[CommentResponse]
+
+
+class StartThreadRequest(BaseModel):
+    # Chosen by the browser, which puts it in the document's comment mark.
+    id: uuid.UUID
+    is_inline: bool = False
+    quote: str | None = Field(default=None, max_length=2000)
+    body: dict[str, Any]
+
+
+class CommentRequest(BaseModel):
+    body: dict[str, Any]
+
+
+class ThreadParams(BaseModel):
+    status: ThreadStatus | None = None
+
+
+# --- Notifications ---
+
+NotificationType = Literal[
+    "mention", "comment_reply", "invite", "share", "export_ready", "import_done"
+]
+
+
+class NotificationResponse(BaseModel):
+    id: uuid.UUID
+    type: NotificationType
+    created_at: datetime
+    read_at: datetime | None
+    # Who did it. None for the system, or when the account is gone.
+    actor: UserSummary | None
+    page: PageSummary | None
+    thread_id: uuid.UUID | None
+    comment_id: uuid.UUID | None
+    # The start of the comment, for mentions in comments and replies.
+    excerpt: str | None
+    # For `share`: the access that was given.
+    access_level: AccessLevel | None
+
+
+class NotificationParams(PageParams):
+    unread: bool = False
+
+
+class UnreadCount(BaseModel):
+    count: int

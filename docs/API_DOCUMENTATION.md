@@ -47,6 +47,16 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `GET /api/v1/search?q=` | Pages by the words in their title and content, the best first, at most 50 (`limit`). Each word matches as a prefix, accents and case are ignored. `snippet` has the words around the matches, each match between U+E000 and U+E001. Filters: `workspace_id` (left out: every workspace of the user), `kind` (`page` or `database`), `created_by`, `edited_by`, `edited_after`, `edited_before`, `include_archived`, and `sort=edited` for the latest first. Pages the user cannot open are never found |
 | `GET /api/v1/search/suggest?workspace_id=&q=` | Up to 8 titles that look like what is typed, typos forgiven, for the search box |
 | `GET /api/v1/pages/{id}/backlinks` | Pages whose content links to or mentions this one, as far as the user may see them |
+| `GET /api/v1/workspaces/{id}/shared` | Pages shared with the user themself whose parent they cannot open, so the tree does not show them. At most 100, by title. Empty for owners and admins |
+| `GET /api/v1/pages/{id}/sharing` | Who can open the page: `entries` (a person, or `user: null` for every member), each with `inherited_from` when it comes from a page above. `restricted_by` is the nearest page above, or this one, that stops inheriting. `links` only for people with full access. Members |
+| `PUT /api/v1/pages/{id}/permissions` | Gives `user_id` (or every member, with `null`) an access level on the page and the pages below. Only people in the workspace, and never full access for guests (`422 guest_full_access`). Full access |
+| `DELETE /api/v1/pages/{id}/permissions/{permission_id}` | Takes it away again. Full access |
+| `PUT /api/v1/pages/{id}/inheritance` | `inherit_permissions: false` stops access from the pages above. Whoever does it keeps full access. Full access |
+| `POST /api/v1/pages/{id}/share-links` | A link that anyone can read the page with, without an account. `include_subpages` (default true), `expires_at`. The `token` is in this answer only: the server keeps a hash. At most 20 working links a page. Full access |
+| `DELETE /api/v1/share-links/{id}` | The link stops working. Full access on its page |
+| `GET /api/v1/share/{token}` | No session. The page, its content as ProseMirror JSON, its subpages and the linked pages the link shows. `404` for a link that is unknown, stopped or expired, and for a page in the trash or archived. 300 a minute and 5000 an hour from one address |
+| `GET /api/v1/share/{token}/pages/{id}` | A page below, only if the link includes subpages and no page between stops inheriting. Rows of databases are not shown |
+| `GET /api/v1/share/{token}/files/{id}` | A `302` to a file that a page the link shows uses |
 | `PUT`, `DELETE /api/v1/users/me/avatar` | Set the profile picture (a 256 px JPEG in the body, at most 512 KB), or remove it |
 | `GET /api/v1/users/{id}/avatar/{avatar_id}` | A `302` to the picture. The address changes with the picture, so it is cached for 12 hours |
 | `POST /api/v1/pages` with `"kind": "database"` | Add a database: a page with a title property, a Tags property and a table view |
@@ -57,6 +67,17 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `POST /api/v1/databases/{id}/groups` | How many rows each option, person or checkbox state has |
 | `POST /api/v1/databases/{id}/rows`, `GET /api/v1/rows/{id}` | Add a row with values (the client chooses the ID); one row. Rows are pages: move, delete and restore them through `/pages` |
 | `PUT /api/v1/rows/{id}/values/{property_id}` | Set one value. With `If-Match: <version>`, a value somebody else changed gives `412 value_changed` |
+| `GET /api/v1/pages/{id}/comments` | The threads of the page, open and resolved (`status` to choose one), each with its comments, the oldest first. At most 500. Anyone who can open the page |
+| `POST /api/v1/pages/{id}/comments` | Start a thread. The client chooses the `id`, which the `comment` mark in the text carries for a thread on a part of it (`is_inline`, with the `quote`). `409 thread_exists` for an ID in use. Can comment |
+| `POST /api/v1/comment-threads/{id}/comments` | Reply. A resolved thread opens again. The others in the thread, and whoever started it, are notified. Can comment |
+| `POST /api/v1/comment-threads/{id}/resolve`, `/reopen` | Can comment |
+| `DELETE /api/v1/comment-threads/{id}` | The thread and its comments. Whoever started it, or full access |
+| `PATCH /api/v1/comments/{id}` | Change a comment. Its author only. People mentioned for the first time are notified |
+| `DELETE /api/v1/comments/{id}` | Its author, or full access. Answers with the thread, or `null` when it was the last comment, which deletes the thread |
+| `GET /api/v1/workspaces/{id}/notifications` | The user's notifications in the workspace, the latest first, 50 at a time with `next_cursor`. `unread=true` for unread ones only. Notifications about pages the user can no longer open are left out |
+| `GET /api/v1/workspaces/{id}/notifications/unread-count` | `{"count": n}` |
+| `POST /api/v1/workspaces/{id}/notifications/read`, `POST …/notifications/{nid}/read` | Mark all, or one, as read. `204` |
+| `WS /ws/events` | What changed for the signed-in user, by ID only. See below |
 | `WS /ws/doc/{page_id}` | The realtime connection for one page (served by the `realtime` process, port 8001 locally). See below |
 
 ## Realtime connection
@@ -70,6 +91,20 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `102` PING | Sent back as it is, so that the browser notices a dead connection |
 
 The server closes with `4400` (malformed message), `4401` (signed out), `4403` (wrong origin) or `4404` (no such page, or no access): reconnecting does not help after these. After `1012` and `1013` the browser connects again with a growing delay.
+
+Awareness (type `1`) is passed on to the others on the page as it is, and not stored. A browser that sees somebody new sends its own state again, so the newcomer learns who is there. When a socket closes, the server tells the others that its people left.
+
+### Events
+
+`/ws/events` is served by the realtime process too, with the session cookie and the same origin check (`4401` without a session). It sends JSON text messages with IDs only, and the browser loads what it may see through the API:
+
+| `type` | Sent to | Meaning |
+|---|---|---|
+| `notifications` | The user | New or read notifications in `workspace_id` |
+| `comments` | Everyone in `workspace_id` | The comments of `page_id` changed |
+| `pages` | Everyone in `workspace_id` | Pages were added, moved, renamed, deleted or restored |
+
+The session and the memberships are checked again every minute. A browser that was disconnected loads its inbox and its sidebar again when it is back.
 
 ## Authentication
 

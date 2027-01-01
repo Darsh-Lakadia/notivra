@@ -13,11 +13,13 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { ValueConflictDialog } from "@/features/databases";
 import { SearchDialog } from "@/features/search";
 import { SettingsDialog } from "@/features/settings";
 import { useWorkspace } from "@/features/workspaces";
 import { openWorkspace } from "@/lib/api/generated/sdk.gen";
 
+import { useLiveEvents } from "../hooks/use-live-events";
 import { rememberSidebar } from "../sidebar-cookie";
 
 import { Sidebar } from "./sidebar";
@@ -41,6 +43,7 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
   const { id } = useWorkspace();
   const [sidebarOpen, setSidebarOpen] = useState(initialSidebarOpen);
   const [sheetOpen, setSheetOpen] = useState(false);
+  useLiveEvents(id);
 
   const toggleSidebar = useCallback(() => {
     rememberSidebar(!sidebarOpen);
@@ -101,6 +104,7 @@ export function AppShell({ initialSidebarOpen, children }: AppShellProps) {
       </div>
       <SettingsDialog />
       <SearchDialog />
+      <ValueConflictDialog />
     </div>
   );
 }

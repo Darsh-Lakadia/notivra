@@ -206,12 +206,12 @@ Unique `(page_id, user_id)` with `NULLS NOT DISTINCT`; index `(workspace_id, use
 |---|---|---|
 | id | uuid PK | |
 | workspace_id, page_id | uuid FK | |
-| token_hash | bytea UNIQUE | |
-| access_level | text CHECK IN ('can_view','can_comment','can_edit') | |
-| requires_login | boolean NOT NULL DEFAULT true | Forced to true for can_edit |
+| token_hash | bytea UNIQUE | SHA-256 of the token. The token itself is shown once |
 | include_subpages | boolean NOT NULL DEFAULT true | |
 | expires_at, revoked_at, created_at | timestamptz | |
-| created_by | uuid FK → users | |
+| created_by | uuid FK → users ON DELETE SET NULL | |
+
+Index `(page_id, created_at)`. Links are read-only and need no account (Phase 9 changes in the roadmap).
 
 **`favorites`**: PK `(user_id, page_id)`. Columns: `workspace_id`, `position text COLLATE "C"`. Index `(workspace_id, user_id, position)`.
 
@@ -376,12 +376,15 @@ last key of every sorted query, so pagination is stable.
 
 ### 3.7 Comments and notifications
 
+As built in Phase 9 (migration `0011`). Comments store what the API kept of the body: paragraphs with text, bold, italic, strike, code, links (http, https, mailto), line breaks and mentions of people and pages. At most 10 000 characters.
+
 **`comment_threads`**
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | Inline threads are anchored by a `comment` mark in the Y.Doc carrying this ID |
 | workspace_id, page_id | uuid | |
 | is_inline | boolean | |
+| quote | text | The text the thread is about, as it was then, at most 500 characters |
 | status | text CHECK IN ('open','resolved') | |
 | resolved_by, resolved_at | | |
 | created_by, created_at | | |
@@ -408,7 +411,9 @@ Index `(thread_id, created_at)`.
 | user_id | uuid FK ON DELETE CASCADE | |
 | workspace_id | uuid | |
 | type | text CHECK IN ('mention','comment_reply','invite','share','export_ready','import_done') | |
-| payload | jsonb | Validated per type |
+| page_id | uuid FK → pages ON DELETE CASCADE | What it is about. The inbox hides it while the user cannot open the page |
+| actor_id | uuid FK → users ON DELETE SET NULL | Who did it |
+| payload | jsonb | `thread_id`, `comment_id` and `excerpt` (200 characters) for comments, `access_level` for sharing |
 | read_at, created_at | timestamptz | |
 
 Index `(user_id, created_at DESC)` and a partial index `(user_id) WHERE read_at IS NULL` for unread counts.

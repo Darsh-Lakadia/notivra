@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteFileData, CompleteFileErrors, CompleteFileResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRowData, CreateRowErrors, CreateRowResponses, CreateViewData, CreateViewErrors, CreateViewResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeletePropertyData, DeletePropertyErrors, DeletePropertyResponses, DeleteViewData, DeleteViewErrors, DeleteViewResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetDatabaseData, GetDatabaseErrors, GetDatabaseResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFileData, GetFileErrors, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageContentData, GetPageContentErrors, GetPageContentResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRevisionData, GetRevisionErrors, GetRevisionResponses, GetRowData, GetRowErrors, GetRowResponses, GetStorageUsageData, GetStorageUsageErrors, GetStorageUsageResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, GroupDatabaseData, GroupDatabaseErrors, GroupDatabaseResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListBacklinksData, ListBacklinksErrors, ListBacklinksResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListRevisionsData, ListRevisionsErrors, ListRevisionsResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, QueryDatabaseData, QueryDatabaseErrors, QueryDatabaseResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveAvatarData, RemoveAvatarErrors, RemoveAvatarResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreRevisionData, RestoreRevisionErrors, RestoreRevisionResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, SaveRevisionData, SaveRevisionErrors, SaveRevisionResponses, SearchContentData, SearchContentErrors, SearchContentResponses, SearchPagesData, SearchPagesErrors, SearchPagesResponses, SetAvatarData, SetAvatarErrors, SetAvatarResponses, SetValueData, SetValueErrors, SetValueResponses, SignFilePartsData, SignFilePartsErrors, SignFilePartsResponses, SuggestPagesData, SuggestPagesErrors, SuggestPagesResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdatePropertyData, UpdatePropertyErrors, UpdatePropertyResponses, UpdateViewData, UpdateViewErrors, UpdateViewResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AddFavoriteData, AddFavoriteErrors, AddFavoriteResponses, ArchivePageData, ArchivePageErrors, ArchivePageResponses, ChangeEmailData, ChangeEmailErrors, ChangeEmailResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CompleteFileData, CompleteFileErrors, CompleteFileResponses, ConfirmEmailChangeData, ConfirmEmailChangeErrors, ConfirmEmailChangeResponses, CountUnreadNotificationsData, CountUnreadNotificationsErrors, CountUnreadNotificationsResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreatePageData, CreatePageErrors, CreatePageResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRowData, CreateRowErrors, CreateRowResponses, CreateShareLinkData, CreateShareLinkErrors, CreateShareLinkResponses, CreateViewData, CreateViewErrors, CreateViewResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeclineInvitationData, DeclineInvitationErrors, DeclineInvitationResponses, DeleteAccountData, DeleteAccountErrors, DeleteAccountResponses, DeleteCommentData, DeleteCommentErrors, DeleteCommentResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeletePropertyData, DeletePropertyErrors, DeletePropertyResponses, DeleteThreadData, DeleteThreadErrors, DeleteThreadResponses, DeleteViewData, DeleteViewErrors, DeleteViewResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DuplicatePageData, DuplicatePageErrors, DuplicatePageResponses, EditCommentData, EditCommentErrors, EditCommentResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetDatabaseData, GetDatabaseErrors, GetDatabaseResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFileData, GetFileErrors, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileResponses, GetLivenessData, GetLivenessErrors, GetLivenessResponses, GetPageContentData, GetPageContentErrors, GetPageContentResponses, GetPageData, GetPageErrors, GetPageResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRevisionData, GetRevisionErrors, GetRevisionResponses, GetRowData, GetRowErrors, GetRowResponses, GetSharedFileData, GetSharedFileErrors, GetSharedFileResponses, GetSharingData, GetSharingErrors, GetSharingResponses, GetStorageUsageData, GetStorageUsageErrors, GetStorageUsageResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceResponses, GroupDatabaseData, GroupDatabaseErrors, GroupDatabaseResponses, InviteMemberData, InviteMemberErrors, InviteMemberResponses, ListArchiveData, ListArchiveErrors, ListArchiveResponses, ListBacklinksData, ListBacklinksErrors, ListBacklinksResponses, ListFavoritesData, ListFavoritesErrors, ListFavoritesResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListMoveTargetsData, ListMoveTargetsErrors, ListMoveTargetsResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPagesData, ListPagesErrors, ListPagesResponses, ListReceivedInvitationsData, ListReceivedInvitationsErrors, ListReceivedInvitationsResponses, ListRecentPagesData, ListRecentPagesErrors, ListRecentPagesResponses, ListRevisionsData, ListRevisionsErrors, ListRevisionsResponses, ListSessionsData, ListSessionsErrors, ListSessionsResponses, ListSharedPagesData, ListSharedPagesErrors, ListSharedPagesResponses, ListThreadsData, ListThreadsErrors, ListThreadsResponses, ListTrashData, ListTrashErrors, ListTrashResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkAllNotificationsReadData, MarkAllNotificationsReadErrors, MarkAllNotificationsReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, MoveFavoriteData, MoveFavoriteErrors, MoveFavoriteResponses, MovePageData, MovePageErrors, MovePageResponses, OpenSharedPageData, OpenSharedPageErrors, OpenSharedPageResponses, OpenSharedSubpageData, OpenSharedSubpageErrors, OpenSharedSubpageResponses, OpenWorkspaceData, OpenWorkspaceErrors, OpenWorkspaceResponses, QueryDatabaseData, QueryDatabaseErrors, QueryDatabaseResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveAvatarData, RemoveAvatarErrors, RemoveAvatarResponses, RemoveFavoriteData, RemoveFavoriteErrors, RemoveFavoriteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RemovePermissionData, RemovePermissionErrors, RemovePermissionResponses, ReopenThreadData, ReopenThreadErrors, ReopenThreadResponses, ReplyToThreadData, ReplyToThreadErrors, ReplyToThreadResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResolveThreadData, ResolveThreadErrors, ResolveThreadResponses, RestorePageData, RestorePageErrors, RestorePageResponses, RestoreRevisionData, RestoreRevisionErrors, RestoreRevisionResponses, RestoreWorkspaceData, RestoreWorkspaceErrors, RestoreWorkspaceResponses, RevokeOtherSessionsData, RevokeOtherSessionsErrors, RevokeOtherSessionsResponses, RevokeSessionData, RevokeSessionErrors, RevokeSessionResponses, RevokeShareLinkData, RevokeShareLinkErrors, RevokeShareLinkResponses, SaveRevisionData, SaveRevisionErrors, SaveRevisionResponses, SearchContentData, SearchContentErrors, SearchContentResponses, SearchPagesData, SearchPagesErrors, SearchPagesResponses, SetAvatarData, SetAvatarErrors, SetAvatarResponses, SetInheritanceData, SetInheritanceErrors, SetInheritanceResponses, SetPermissionData, SetPermissionErrors, SetPermissionResponses, SetValueData, SetValueErrors, SetValueResponses, SignFilePartsData, SignFilePartsErrors, SignFilePartsResponses, StartThreadData, StartThreadErrors, StartThreadResponses, SuggestPagesData, SuggestPagesErrors, SuggestPagesResponses, TrashPageData, TrashPageErrors, TrashPageResponses, UnarchivePageData, UnarchivePageErrors, UnarchivePageResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePageData, UpdatePageErrors, UpdatePageResponses, UpdatePropertyData, UpdatePropertyErrors, UpdatePropertyResponses, UpdateViewData, UpdateViewErrors, UpdateViewResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses, VisitPageData, VisitPageErrors, VisitPageResponses, WithdrawInvitationData, WithdrawInvitationErrors, WithdrawInvitationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -511,6 +511,84 @@ export const saveRevision = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 /**
+ * Get Sharing
+ *
+ * Who can open the page and how, and its links. Links only for those with full access.
+ */
+export const getSharing = <ThrowOnError extends boolean = false>(options: Options<GetSharingData, ThrowOnError>): RequestResult<GetSharingResponses, GetSharingErrors, ThrowOnError> => (options.client ?? client).get<GetSharingResponses, GetSharingErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/sharing', ...options });
+
+/**
+ * Set Permission
+ *
+ * Share the page with a person, or with every member, or change their access. It applies
+ * to the pages below too, except those that stop inheriting.
+ */
+export const setPermission = <ThrowOnError extends boolean = false>(options: Options<SetPermissionData, ThrowOnError>): RequestResult<SetPermissionResponses, SetPermissionErrors, ThrowOnError> => (options.client ?? client).put<SetPermissionResponses, SetPermissionErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/permissions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove Permission
+ */
+export const removePermission = <ThrowOnError extends boolean = false>(options: Options<RemovePermissionData, ThrowOnError>): RequestResult<RemovePermissionResponses, RemovePermissionErrors, ThrowOnError> => (options.client ?? client).delete<RemovePermissionResponses, RemovePermissionErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/permissions/{permission_id}', ...options });
+
+/**
+ * Set Inheritance
+ *
+ * `false` restricts the page to the people it is shared with directly. Whoever does it
+ * keeps full access.
+ */
+export const setInheritance = <ThrowOnError extends boolean = false>(options: Options<SetInheritanceData, ThrowOnError>): RequestResult<SetInheritanceResponses, SetInheritanceErrors, ThrowOnError> => (options.client ?? client).put<SetInheritanceResponses, SetInheritanceErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/inheritance',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Create Share Link
+ *
+ * A link that anyone can read the page with, without an account. The token is shown once.
+ */
+export const createShareLink = <ThrowOnError extends boolean = false>(options: Options<CreateShareLinkData, ThrowOnError>): RequestResult<CreateShareLinkResponses, CreateShareLinkErrors, ThrowOnError> => (options.client ?? client).post<CreateShareLinkResponses, CreateShareLinkErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/share-links',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Threads
+ *
+ * The page's threads, the oldest first, each with its comments. At most 500.
+ */
+export const listThreads = <ThrowOnError extends boolean = false>(options: Options<ListThreadsData, ThrowOnError>): RequestResult<ListThreadsResponses, ListThreadsErrors, ThrowOnError> => (options.client ?? client).get<ListThreadsResponses, ListThreadsErrors, ThrowOnError>({ url: '/api/v1/pages/{page_id}/comments', ...options });
+
+/**
+ * Start Thread
+ *
+ * A thread with its first comment, on the page or, `is_inline`, on a part of its text.
+ * People who are mentioned and can open the page get a notification.
+ */
+export const startThread = <ThrowOnError extends boolean = false>(options: Options<StartThreadData, ThrowOnError>): RequestResult<StartThreadResponses, StartThreadErrors, ThrowOnError> => (options.client ?? client).post<StartThreadResponses, StartThreadErrors, ThrowOnError>({
+    url: '/api/v1/pages/{page_id}/comments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * List Pages
  *
  * One level of the page tree, in order.
@@ -521,6 +599,14 @@ export const listPages = <ThrowOnError extends boolean = false>(options: Options
  * List Favorites
  */
 export const listFavorites = <ThrowOnError extends boolean = false>(options: Options<ListFavoritesData, ThrowOnError>): RequestResult<ListFavoritesResponses, ListFavoritesErrors, ThrowOnError> => (options.client ?? client).get<ListFavoritesResponses, ListFavoritesErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/favorites', ...options });
+
+/**
+ * List Shared Pages
+ *
+ * Pages shared with the user whose parent they cannot open, so the tree does not show them.
+ * At most 100, by title.
+ */
+export const listSharedPages = <ThrowOnError extends boolean = false>(options: Options<ListSharedPagesData, ThrowOnError>): RequestResult<ListSharedPagesResponses, ListSharedPagesErrors, ThrowOnError> => (options.client ?? client).get<ListSharedPagesResponses, ListSharedPagesErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/shared', ...options });
 
 /**
  * List Recent Pages
@@ -553,6 +639,29 @@ export const listArchive = <ThrowOnError extends boolean = false>(options: Optio
  * admins.
  */
 export const getStorageUsage = <ThrowOnError extends boolean = false>(options: Options<GetStorageUsageData, ThrowOnError>): RequestResult<GetStorageUsageResponses, GetStorageUsageErrors, ThrowOnError> => (options.client ?? client).get<GetStorageUsageResponses, GetStorageUsageErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/storage', ...options });
+
+/**
+ * List Notifications
+ *
+ * The user's notifications in the workspace, the newest first. `unread=true` for the
+ * unread ones only. Those about pages the user cannot open any more are left out.
+ */
+export const listNotifications = <ThrowOnError extends boolean = false>(options: Options<ListNotificationsData, ThrowOnError>): RequestResult<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError> => (options.client ?? client).get<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/notifications', ...options });
+
+/**
+ * Count Unread Notifications
+ */
+export const countUnreadNotifications = <ThrowOnError extends boolean = false>(options: Options<CountUnreadNotificationsData, ThrowOnError>): RequestResult<CountUnreadNotificationsResponses, CountUnreadNotificationsErrors, ThrowOnError> => (options.client ?? client).get<CountUnreadNotificationsResponses, CountUnreadNotificationsErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/notifications/unread-count', ...options });
+
+/**
+ * Mark All Notifications Read
+ */
+export const markAllNotificationsRead = <ThrowOnError extends boolean = false>(options: Options<MarkAllNotificationsReadData, ThrowOnError>): RequestResult<MarkAllNotificationsReadResponses, MarkAllNotificationsReadErrors, ThrowOnError> => (options.client ?? client).post<MarkAllNotificationsReadResponses, MarkAllNotificationsReadErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/notifications/read', ...options });
+
+/**
+ * Mark Notification Read
+ */
+export const markNotificationRead = <ThrowOnError extends boolean = false>(options: Options<MarkNotificationReadData, ThrowOnError>): RequestResult<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError> => (options.client ?? client).post<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError>({ url: '/api/v1/workspaces/{workspace_id}/notifications/{notification_id}/read', ...options });
 
 /**
  * Create File
@@ -728,6 +837,87 @@ export const deleteView = <ThrowOnError extends boolean = false>(options: Option
  */
 export const updateView = <ThrowOnError extends boolean = false>(options: Options<UpdateViewData, ThrowOnError>): RequestResult<UpdateViewResponses, UpdateViewErrors, ThrowOnError> => (options.client ?? client).patch<UpdateViewResponses, UpdateViewErrors, ThrowOnError>({
     url: '/api/v1/views/{view_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke Share Link
+ *
+ * The link stops working at once.
+ */
+export const revokeShareLink = <ThrowOnError extends boolean = false>(options: Options<RevokeShareLinkData, ThrowOnError>): RequestResult<RevokeShareLinkResponses, RevokeShareLinkErrors, ThrowOnError> => (options.client ?? client).delete<RevokeShareLinkResponses, RevokeShareLinkErrors, ThrowOnError>({ url: '/api/v1/share-links/{link_id}', ...options });
+
+/**
+ * Open Shared Page
+ *
+ * The shared page, for anyone with the link.
+ */
+export const openSharedPage = <ThrowOnError extends boolean = false>(options: Options<OpenSharedPageData, ThrowOnError>): RequestResult<OpenSharedPageResponses, OpenSharedPageErrors, ThrowOnError> => (options.client ?? client).get<OpenSharedPageResponses, OpenSharedPageErrors, ThrowOnError>({ url: '/api/v1/share/{token}', ...options });
+
+/**
+ * Open Shared Subpage
+ *
+ * A page below the shared one, when the link includes them.
+ */
+export const openSharedSubpage = <ThrowOnError extends boolean = false>(options: Options<OpenSharedSubpageData, ThrowOnError>): RequestResult<OpenSharedSubpageResponses, OpenSharedSubpageErrors, ThrowOnError> => (options.client ?? client).get<OpenSharedSubpageResponses, OpenSharedSubpageErrors, ThrowOnError>({ url: '/api/v1/share/{token}/pages/{page_id}', ...options });
+
+/**
+ * Get Shared File
+ *
+ * An image or file that a shared page shows.
+ */
+export const getSharedFile = <ThrowOnError extends boolean = false>(options: Options<GetSharedFileData, ThrowOnError>): RequestResult<GetSharedFileResponses, GetSharedFileErrors, ThrowOnError> => (options.client ?? client).get<GetSharedFileResponses, GetSharedFileErrors, ThrowOnError>({ url: '/api/v1/share/{token}/files/{file_id}', ...options });
+
+/**
+ * Reply To Thread
+ *
+ * Opens a resolved thread again. The others in the thread get a notification.
+ */
+export const replyToThread = <ThrowOnError extends boolean = false>(options: Options<ReplyToThreadData, ThrowOnError>): RequestResult<ReplyToThreadResponses, ReplyToThreadErrors, ThrowOnError> => (options.client ?? client).post<ReplyToThreadResponses, ReplyToThreadErrors, ThrowOnError>({
+    url: '/api/v1/comment-threads/{thread_id}/comments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Resolve Thread
+ */
+export const resolveThread = <ThrowOnError extends boolean = false>(options: Options<ResolveThreadData, ThrowOnError>): RequestResult<ResolveThreadResponses, ResolveThreadErrors, ThrowOnError> => (options.client ?? client).post<ResolveThreadResponses, ResolveThreadErrors, ThrowOnError>({ url: '/api/v1/comment-threads/{thread_id}/resolve', ...options });
+
+/**
+ * Reopen Thread
+ */
+export const reopenThread = <ThrowOnError extends boolean = false>(options: Options<ReopenThreadData, ThrowOnError>): RequestResult<ReopenThreadResponses, ReopenThreadErrors, ThrowOnError> => (options.client ?? client).post<ReopenThreadResponses, ReopenThreadErrors, ThrowOnError>({ url: '/api/v1/comment-threads/{thread_id}/reopen', ...options });
+
+/**
+ * Delete Thread
+ *
+ * By who started it, or by people with full access.
+ */
+export const deleteThread = <ThrowOnError extends boolean = false>(options: Options<DeleteThreadData, ThrowOnError>): RequestResult<DeleteThreadResponses, DeleteThreadErrors, ThrowOnError> => (options.client ?? client).delete<DeleteThreadResponses, DeleteThreadErrors, ThrowOnError>({ url: '/api/v1/comment-threads/{thread_id}', ...options });
+
+/**
+ * Delete Comment
+ *
+ * By who wrote it, or by people with full access. Null when the thread had no other
+ * comments: it is deleted with it.
+ */
+export const deleteComment = <ThrowOnError extends boolean = false>(options: Options<DeleteCommentData, ThrowOnError>): RequestResult<DeleteCommentResponses, DeleteCommentErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCommentResponses, DeleteCommentErrors, ThrowOnError>({ url: '/api/v1/comments/{comment_id}', ...options });
+
+/**
+ * Edit Comment
+ *
+ * Only by who wrote it. People mentioned for the first time get a notification.
+ */
+export const editComment = <ThrowOnError extends boolean = false>(options: Options<EditCommentData, ThrowOnError>): RequestResult<EditCommentResponses, EditCommentErrors, ThrowOnError> => (options.client ?? client).patch<EditCommentResponses, EditCommentErrors, ThrowOnError>({
+    url: '/api/v1/comments/{comment_id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

@@ -73,6 +73,7 @@ def may_grant_role(actor: Role, role: Role) -> bool:
 
 class PageAction(StrEnum):
     VIEW = "view"
+    COMMENT = "comment"
     EDIT = "edit"
     # Change who has access, and everything that cannot be undone.
     MANAGE = "manage"
@@ -80,6 +81,7 @@ class PageAction(StrEnum):
 
 _REQUIRED_LEVEL = {
     PageAction.VIEW: AccessLevel.CAN_VIEW,
+    PageAction.COMMENT: AccessLevel.CAN_COMMENT,
     PageAction.EDIT: AccessLevel.CAN_EDIT,
     PageAction.MANAGE: AccessLevel.FULL_ACCESS,
 }

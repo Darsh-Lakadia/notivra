@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, createFile, createPage, createProperty, createRow, createView, createWorkspace, declineInvitation, deleteAccount, deleteFile, deletePage, deleteProperty, deleteView, deleteWorkspace, duplicatePage, forgotPassword, getAvatar, getCurrentUser, getDatabase, getFile, getFileContent, getFilePreview, getLiveness, getPage, getPageContent, getReadiness, getRevision, getRow, getStorageUsage, getWorkspace, groupDatabase, inviteMember, listArchive, listBacklinks, listFavorites, listInvitations, listMembers, listMoveTargets, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listTrash, listWorkspaces, login, logout, moveFavorite, movePage, openWorkspace, type Options, queryDatabase, register, removeAvatar, removeFavorite, removeMember, resendVerification, resetPassword, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, saveRevision, searchContent, searchPages, setAvatar, setValue, signFileParts, suggestPages, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateProperty, updateView, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
-import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreatePropertyData, CreatePropertyError, CreatePropertyResponse, CreateRowData, CreateRowError, CreateRowResponse, CreateViewData, CreateViewError, CreateViewResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeletePropertyData, DeletePropertyError, DeletePropertyResponse, DeleteViewData, DeleteViewError, DeleteViewResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetDatabaseData, GetDatabaseError, GetDatabaseResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFilePreviewData, GetFilePreviewError, GetFilePreviewResponse, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetRowData, GetRowError, GetRowResponse, GetStorageUsageData, GetStorageUsageError, GetStorageUsageResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, GroupDatabaseData, GroupDatabaseError, GroupDatabaseResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListBacklinksData, ListBacklinksError, ListBacklinksResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, QueryDatabaseData, QueryDatabaseError, QueryDatabaseResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchContentData, SearchContentError, SearchContentResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SetValueData, SetValueError, SetValueResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, SuggestPagesData, SuggestPagesError, SuggestPagesResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdatePropertyData, UpdatePropertyError, UpdatePropertyResponse, UpdateViewData, UpdateViewError, UpdateViewResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
+import { acceptInvitation, addFavorite, archivePage, changeEmail, changePassword, completeFile, confirmEmailChange, countUnreadNotifications, createFile, createPage, createProperty, createRow, createShareLink, createView, createWorkspace, declineInvitation, deleteAccount, deleteComment, deleteFile, deletePage, deleteProperty, deleteThread, deleteView, deleteWorkspace, duplicatePage, editComment, forgotPassword, getAvatar, getCurrentUser, getDatabase, getFile, getFileContent, getFilePreview, getLiveness, getPage, getPageContent, getReadiness, getRevision, getRow, getSharedFile, getSharing, getStorageUsage, getWorkspace, groupDatabase, inviteMember, listArchive, listBacklinks, listFavorites, listInvitations, listMembers, listMoveTargets, listNotifications, listPages, listReceivedInvitations, listRecentPages, listRevisions, listSessions, listSharedPages, listThreads, listTrash, listWorkspaces, login, logout, markAllNotificationsRead, markNotificationRead, moveFavorite, movePage, openSharedPage, openSharedSubpage, openWorkspace, type Options, queryDatabase, register, removeAvatar, removeFavorite, removeMember, removePermission, reopenThread, replyToThread, resendVerification, resetPassword, resolveThread, restorePage, restoreRevision, restoreWorkspace, revokeOtherSessions, revokeSession, revokeShareLink, saveRevision, searchContent, searchPages, setAvatar, setInheritance, setPermission, setValue, signFileParts, startThread, suggestPages, trashPage, unarchivePage, updateCurrentUser, updateMember, updatePage, updateProperty, updateView, updateWorkspace, verifyEmail, visitPage, withdrawInvitation } from '../sdk.gen';
+import type { AcceptInvitationData, AcceptInvitationError, AcceptInvitationResponse, AddFavoriteData, AddFavoriteError, AddFavoriteResponse, ArchivePageData, ArchivePageError, ArchivePageResponse, ChangeEmailData, ChangeEmailError, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CompleteFileData, CompleteFileError, CompleteFileResponse, ConfirmEmailChangeData, ConfirmEmailChangeError, ConfirmEmailChangeResponse, CountUnreadNotificationsData, CountUnreadNotificationsError, CountUnreadNotificationsResponse, CreateFileData, CreateFileError, CreateFileResponse, CreatePageData, CreatePageError, CreatePageResponse, CreatePropertyData, CreatePropertyError, CreatePropertyResponse, CreateRowData, CreateRowError, CreateRowResponse, CreateShareLinkData, CreateShareLinkError, CreateShareLinkResponse, CreateViewData, CreateViewError, CreateViewResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeclineInvitationData, DeclineInvitationError, DeclineInvitationResponse, DeleteAccountData, DeleteAccountError, DeleteAccountResponse, DeleteCommentData, DeleteCommentError, DeleteCommentResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeletePageData, DeletePageError, DeletePageResponse, DeletePropertyData, DeletePropertyError, DeletePropertyResponse, DeleteThreadData, DeleteThreadError, DeleteThreadResponse, DeleteViewData, DeleteViewError, DeleteViewResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, DuplicatePageData, DuplicatePageError, DuplicatePageResponse, EditCommentData, EditCommentError, EditCommentResponse, ForgotPasswordData, ForgotPasswordError, GetAvatarData, GetAvatarError, GetAvatarResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse, GetDatabaseData, GetDatabaseError, GetDatabaseResponse, GetFileContentData, GetFileContentError, GetFileContentResponse, GetFileData, GetFileError, GetFilePreviewData, GetFilePreviewError, GetFilePreviewResponse, GetFileResponse, GetLivenessData, GetLivenessError, GetLivenessResponse, GetPageContentData, GetPageContentError, GetPageContentResponse, GetPageData, GetPageError, GetPageResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetRevisionData, GetRevisionError, GetRevisionResponse, GetRowData, GetRowError, GetRowResponse, GetSharedFileData, GetSharedFileError, GetSharedFileResponse, GetSharingData, GetSharingError, GetSharingResponse, GetStorageUsageData, GetStorageUsageError, GetStorageUsageResponse, GetWorkspaceData, GetWorkspaceError, GetWorkspaceResponse, GroupDatabaseData, GroupDatabaseError, GroupDatabaseResponse, InviteMemberData, InviteMemberError, InviteMemberResponse, ListArchiveData, ListArchiveError, ListArchiveResponse, ListBacklinksData, ListBacklinksError, ListBacklinksResponse, ListFavoritesData, ListFavoritesError, ListFavoritesResponse, ListInvitationsData, ListInvitationsError, ListInvitationsResponse, ListMembersData, ListMembersError, ListMembersResponse, ListMoveTargetsData, ListMoveTargetsError, ListMoveTargetsResponse, ListNotificationsData, ListNotificationsError, ListNotificationsResponse, ListPagesData, ListPagesError, ListPagesResponse, ListReceivedInvitationsData, ListReceivedInvitationsError, ListReceivedInvitationsResponse, ListRecentPagesData, ListRecentPagesError, ListRecentPagesResponse, ListRevisionsData, ListRevisionsError, ListRevisionsResponse, ListSessionsData, ListSessionsError, ListSessionsResponse, ListSharedPagesData, ListSharedPagesError, ListSharedPagesResponse, ListThreadsData, ListThreadsError, ListThreadsResponse, ListTrashData, ListTrashError, ListTrashResponse, ListWorkspacesData, ListWorkspacesError, ListWorkspacesResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, MarkAllNotificationsReadData, MarkAllNotificationsReadError, MarkAllNotificationsReadResponse, MarkNotificationReadData, MarkNotificationReadError, MarkNotificationReadResponse, MoveFavoriteData, MoveFavoriteError, MoveFavoriteResponse, MovePageData, MovePageError, MovePageResponse, OpenSharedPageData, OpenSharedPageError, OpenSharedPageResponse, OpenSharedSubpageData, OpenSharedSubpageError, OpenSharedSubpageResponse, OpenWorkspaceData, OpenWorkspaceError, OpenWorkspaceResponse, QueryDatabaseData, QueryDatabaseError, QueryDatabaseResponse, RegisterData, RegisterError, RemoveAvatarData, RemoveAvatarError, RemoveAvatarResponse, RemoveFavoriteData, RemoveFavoriteError, RemoveFavoriteResponse, RemoveMemberData, RemoveMemberError, RemoveMemberResponse, RemovePermissionData, RemovePermissionError, RemovePermissionResponse, ReopenThreadData, ReopenThreadError, ReopenThreadResponse, ReplyToThreadData, ReplyToThreadError, ReplyToThreadResponse, ResendVerificationData, ResendVerificationError, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, ResolveThreadData, ResolveThreadError, ResolveThreadResponse, RestorePageData, RestorePageError, RestorePageResponse, RestoreRevisionData, RestoreRevisionError, RestoreRevisionResponse, RestoreWorkspaceData, RestoreWorkspaceError, RestoreWorkspaceResponse, RevokeOtherSessionsData, RevokeOtherSessionsError, RevokeOtherSessionsResponse, RevokeSessionData, RevokeSessionError, RevokeSessionResponse, RevokeShareLinkData, RevokeShareLinkError, RevokeShareLinkResponse, SaveRevisionData, SaveRevisionError, SaveRevisionResponse, SearchContentData, SearchContentError, SearchContentResponse, SearchPagesData, SearchPagesError, SearchPagesResponse, SetAvatarData, SetAvatarError, SetAvatarResponse, SetInheritanceData, SetInheritanceError, SetInheritanceResponse, SetPermissionData, SetPermissionError, SetPermissionResponse, SetValueData, SetValueError, SetValueResponse, SignFilePartsData, SignFilePartsError, SignFilePartsResponse, StartThreadData, StartThreadError, StartThreadResponse, SuggestPagesData, SuggestPagesError, SuggestPagesResponse, TrashPageData, TrashPageError, TrashPageResponse, UnarchivePageData, UnarchivePageError, UnarchivePageResponse, UpdateCurrentUserData, UpdateCurrentUserError, UpdateCurrentUserResponse, UpdateMemberData, UpdateMemberError, UpdateMemberResponse, UpdatePageData, UpdatePageError, UpdatePageResponse, UpdatePropertyData, UpdatePropertyError, UpdatePropertyResponse, UpdateViewData, UpdateViewError, UpdateViewResponse, UpdateWorkspaceData, UpdateWorkspaceError, UpdateWorkspaceResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse, VisitPageData, VisitPageError, VisitPageResponse, WithdrawInvitationData, WithdrawInvitationError, WithdrawInvitationResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1184,6 +1184,142 @@ export const saveRevisionMutation = (options?: Partial<Options<SaveRevisionData>
     return mutationOptions;
 };
 
+export const getSharingQueryKey = (options: Options<GetSharingData>) => createQueryKey('getSharing', options);
+
+/**
+ * Get Sharing
+ *
+ * Who can open the page and how, and its links. Links only for those with full access.
+ */
+export const getSharingOptions = (options: Options<GetSharingData>) => queryOptions<GetSharingResponse, GetSharingError, GetSharingResponse, ReturnType<typeof getSharingQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSharing({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSharingQueryKey(options)
+});
+
+/**
+ * Set Permission
+ *
+ * Share the page with a person, or with every member, or change their access. It applies
+ * to the pages below too, except those that stop inheriting.
+ */
+export const setPermissionMutation = (options?: Partial<Options<SetPermissionData>>): UseMutationOptions<SetPermissionResponse, SetPermissionError, Options<SetPermissionData>> => {
+    const mutationOptions: UseMutationOptions<SetPermissionResponse, SetPermissionError, Options<SetPermissionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setPermission({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove Permission
+ */
+export const removePermissionMutation = (options?: Partial<Options<RemovePermissionData>>): UseMutationOptions<RemovePermissionResponse, RemovePermissionError, Options<RemovePermissionData>> => {
+    const mutationOptions: UseMutationOptions<RemovePermissionResponse, RemovePermissionError, Options<RemovePermissionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removePermission({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set Inheritance
+ *
+ * `false` restricts the page to the people it is shared with directly. Whoever does it
+ * keeps full access.
+ */
+export const setInheritanceMutation = (options?: Partial<Options<SetInheritanceData>>): UseMutationOptions<SetInheritanceResponse, SetInheritanceError, Options<SetInheritanceData>> => {
+    const mutationOptions: UseMutationOptions<SetInheritanceResponse, SetInheritanceError, Options<SetInheritanceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setInheritance({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Create Share Link
+ *
+ * A link that anyone can read the page with, without an account. The token is shown once.
+ */
+export const createShareLinkMutation = (options?: Partial<Options<CreateShareLinkData>>): UseMutationOptions<CreateShareLinkResponse, CreateShareLinkError, Options<CreateShareLinkData>> => {
+    const mutationOptions: UseMutationOptions<CreateShareLinkResponse, CreateShareLinkError, Options<CreateShareLinkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createShareLink({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listThreadsQueryKey = (options: Options<ListThreadsData>) => createQueryKey('listThreads', options);
+
+/**
+ * List Threads
+ *
+ * The page's threads, the oldest first, each with its comments. At most 500.
+ */
+export const listThreadsOptions = (options: Options<ListThreadsData>) => queryOptions<ListThreadsResponse, ListThreadsError, ListThreadsResponse, ReturnType<typeof listThreadsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listThreads({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listThreadsQueryKey(options)
+});
+
+/**
+ * Start Thread
+ *
+ * A thread with its first comment, on the page or, `is_inline`, on a part of its text.
+ * People who are mentioned and can open the page get a notification.
+ */
+export const startThreadMutation = (options?: Partial<Options<StartThreadData>>): UseMutationOptions<StartThreadResponse, StartThreadError, Options<StartThreadData>> => {
+    const mutationOptions: UseMutationOptions<StartThreadResponse, StartThreadError, Options<StartThreadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startThread({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listPagesQueryKey = (options: Options<ListPagesData>) => createQueryKey('listPages', options);
 
 /**
@@ -1283,6 +1419,27 @@ export const listFavoritesInfiniteOptions = (options: Options<ListFavoritesData>
     });
     return opts as Omit<typeof opts, 'initialData'>;
 };
+
+export const listSharedPagesQueryKey = (options: Options<ListSharedPagesData>) => createQueryKey('listSharedPages', options);
+
+/**
+ * List Shared Pages
+ *
+ * Pages shared with the user whose parent they cannot open, so the tree does not show them.
+ * At most 100, by title.
+ */
+export const listSharedPagesOptions = (options: Options<ListSharedPagesData>) => queryOptions<ListSharedPagesResponse, ListSharedPagesError, ListSharedPagesResponse, ReturnType<typeof listSharedPagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSharedPages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listSharedPagesQueryKey(options)
+});
 
 export const listRecentPagesQueryKey = (options: Options<ListRecentPagesData>) => createQueryKey('listRecentPages', options);
 
@@ -1472,6 +1629,112 @@ export const getStorageUsageOptions = (options: Options<GetStorageUsageData>) =>
     },
     queryKey: getStorageUsageQueryKey(options)
 });
+
+export const listNotificationsQueryKey = (options: Options<ListNotificationsData>) => createQueryKey('listNotifications', options);
+
+/**
+ * List Notifications
+ *
+ * The user's notifications in the workspace, the newest first. `unread=true` for the
+ * unread ones only. Those about pages the user cannot open any more are left out.
+ */
+export const listNotificationsOptions = (options: Options<ListNotificationsData>) => queryOptions<ListNotificationsResponse, ListNotificationsError, ListNotificationsResponse, ReturnType<typeof listNotificationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listNotifications({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listNotificationsQueryKey(options)
+});
+
+export const listNotificationsInfiniteQueryKey = (options: Options<ListNotificationsData>): QueryKey<Options<ListNotificationsData>> => createQueryKey('listNotifications', options, true);
+
+/**
+ * List Notifications
+ *
+ * The user's notifications in the workspace, the newest first. `unread=true` for the
+ * unread ones only. Those about pages the user cannot open any more are left out.
+ */
+export const listNotificationsInfiniteOptions = (options: Options<ListNotificationsData>) => {
+    const opts = infiniteQueryOptions<ListNotificationsResponse, ListNotificationsError, InfiniteData<ListNotificationsResponse>, QueryKey<Options<ListNotificationsData>>, string | null | Pick<QueryKey<Options<ListNotificationsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListNotificationsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listNotifications({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listNotificationsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const countUnreadNotificationsQueryKey = (options: Options<CountUnreadNotificationsData>) => createQueryKey('countUnreadNotifications', options);
+
+/**
+ * Count Unread Notifications
+ */
+export const countUnreadNotificationsOptions = (options: Options<CountUnreadNotificationsData>) => queryOptions<CountUnreadNotificationsResponse, CountUnreadNotificationsError, CountUnreadNotificationsResponse, ReturnType<typeof countUnreadNotificationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await countUnreadNotifications({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: countUnreadNotificationsQueryKey(options)
+});
+
+/**
+ * Mark All Notifications Read
+ */
+export const markAllNotificationsReadMutation = (options?: Partial<Options<MarkAllNotificationsReadData>>): UseMutationOptions<MarkAllNotificationsReadResponse, MarkAllNotificationsReadError, Options<MarkAllNotificationsReadData>> => {
+    const mutationOptions: UseMutationOptions<MarkAllNotificationsReadResponse, MarkAllNotificationsReadError, Options<MarkAllNotificationsReadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await markAllNotificationsRead({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Mark Notification Read
+ */
+export const markNotificationReadMutation = (options?: Partial<Options<MarkNotificationReadData>>): UseMutationOptions<MarkNotificationReadResponse, MarkNotificationReadError, Options<MarkNotificationReadData>> => {
+    const mutationOptions: UseMutationOptions<MarkNotificationReadResponse, MarkNotificationReadError, Options<MarkNotificationReadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await markNotificationRead({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Create File
@@ -1782,6 +2045,196 @@ export const updateViewMutation = (options?: Partial<Options<UpdateViewData>>): 
     const mutationOptions: UseMutationOptions<UpdateViewResponse, UpdateViewError, Options<UpdateViewData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateView({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Revoke Share Link
+ *
+ * The link stops working at once.
+ */
+export const revokeShareLinkMutation = (options?: Partial<Options<RevokeShareLinkData>>): UseMutationOptions<RevokeShareLinkResponse, RevokeShareLinkError, Options<RevokeShareLinkData>> => {
+    const mutationOptions: UseMutationOptions<RevokeShareLinkResponse, RevokeShareLinkError, Options<RevokeShareLinkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revokeShareLink({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const openSharedPageQueryKey = (options: Options<OpenSharedPageData>) => createQueryKey('openSharedPage', options);
+
+/**
+ * Open Shared Page
+ *
+ * The shared page, for anyone with the link.
+ */
+export const openSharedPageOptions = (options: Options<OpenSharedPageData>) => queryOptions<OpenSharedPageResponse, OpenSharedPageError, OpenSharedPageResponse, ReturnType<typeof openSharedPageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await openSharedPage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: openSharedPageQueryKey(options)
+});
+
+export const openSharedSubpageQueryKey = (options: Options<OpenSharedSubpageData>) => createQueryKey('openSharedSubpage', options);
+
+/**
+ * Open Shared Subpage
+ *
+ * A page below the shared one, when the link includes them.
+ */
+export const openSharedSubpageOptions = (options: Options<OpenSharedSubpageData>) => queryOptions<OpenSharedSubpageResponse, OpenSharedSubpageError, OpenSharedSubpageResponse, ReturnType<typeof openSharedSubpageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await openSharedSubpage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: openSharedSubpageQueryKey(options)
+});
+
+export const getSharedFileQueryKey = (options: Options<GetSharedFileData>) => createQueryKey('getSharedFile', options);
+
+/**
+ * Get Shared File
+ *
+ * An image or file that a shared page shows.
+ */
+export const getSharedFileOptions = (options: Options<GetSharedFileData>) => queryOptions<GetSharedFileResponse, GetSharedFileError, GetSharedFileResponse, ReturnType<typeof getSharedFileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSharedFile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSharedFileQueryKey(options)
+});
+
+/**
+ * Reply To Thread
+ *
+ * Opens a resolved thread again. The others in the thread get a notification.
+ */
+export const replyToThreadMutation = (options?: Partial<Options<ReplyToThreadData>>): UseMutationOptions<ReplyToThreadResponse, ReplyToThreadError, Options<ReplyToThreadData>> => {
+    const mutationOptions: UseMutationOptions<ReplyToThreadResponse, ReplyToThreadError, Options<ReplyToThreadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await replyToThread({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Resolve Thread
+ */
+export const resolveThreadMutation = (options?: Partial<Options<ResolveThreadData>>): UseMutationOptions<ResolveThreadResponse, ResolveThreadError, Options<ResolveThreadData>> => {
+    const mutationOptions: UseMutationOptions<ResolveThreadResponse, ResolveThreadError, Options<ResolveThreadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await resolveThread({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reopen Thread
+ */
+export const reopenThreadMutation = (options?: Partial<Options<ReopenThreadData>>): UseMutationOptions<ReopenThreadResponse, ReopenThreadError, Options<ReopenThreadData>> => {
+    const mutationOptions: UseMutationOptions<ReopenThreadResponse, ReopenThreadError, Options<ReopenThreadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reopenThread({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Thread
+ *
+ * By who started it, or by people with full access.
+ */
+export const deleteThreadMutation = (options?: Partial<Options<DeleteThreadData>>): UseMutationOptions<DeleteThreadResponse, DeleteThreadError, Options<DeleteThreadData>> => {
+    const mutationOptions: UseMutationOptions<DeleteThreadResponse, DeleteThreadError, Options<DeleteThreadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteThread({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Comment
+ *
+ * By who wrote it, or by people with full access. Null when the thread had no other
+ * comments: it is deleted with it.
+ */
+export const deleteCommentMutation = (options?: Partial<Options<DeleteCommentData>>): UseMutationOptions<DeleteCommentResponse, DeleteCommentError, Options<DeleteCommentData>> => {
+    const mutationOptions: UseMutationOptions<DeleteCommentResponse, DeleteCommentError, Options<DeleteCommentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteComment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Edit Comment
+ *
+ * Only by who wrote it. People mentioned for the first time get a notification.
+ */
+export const editCommentMutation = (options?: Partial<Options<EditCommentData>>): UseMutationOptions<EditCommentResponse, EditCommentError, Options<EditCommentData>> => {
+    const mutationOptions: UseMutationOptions<EditCommentResponse, EditCommentError, Options<EditCommentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await editComment({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

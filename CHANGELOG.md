@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Comments: select text and choose Comment, or comment on the whole page. Threads have replies, can be edited, deleted, resolved and opened again, and their text is highlighted while they are open.
+- Mentions: @ a person in a comment or a page, and they are told, if they can open the page.
+- An inbox in the sidebar, with the number of unread notifications: mentions, replies to your threads and pages shared with you. Opening one goes to the page and the thread.
+- Live updates: the inbox, the comments and the sidebar change as others work, without loading again.
+- Who is here: the avatars of the others on a page, and their cursors with their names.
+- When two people change the same database value at once, a dialog asks whose change to keep.
+- Sharing: a Share button on every page. Give a person or everyone in the workspace full access, edit, comment or view rights, on the page and the pages inside it.
+- "Shared with you" in the sidebar: pages shared with you inside pages you cannot open.
+- "Only people invited": a page can stop the access that comes from the pages above it.
+- Publish to the web: links that anyone can read a page with, without an account, with or without the pages inside, and with an end date if wanted. A link can be stopped at any time. Pages that are only for people invited are never shown.
 - Search with Ctrl+K (⌘K on a Mac): recent pages, titles as you type with typos forgiven, and the words of pages with the matches highlighted.
 - A search results page with filters: this workspace or all, pages or databases, when and by whom it was edited, archived pages, and the order. The filters are in the address, so a search can be shared.
 - Backlinks: a page shows which pages link to or mention it.

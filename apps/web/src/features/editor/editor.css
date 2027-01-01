@@ -253,6 +253,39 @@
       pointer-events: none;
     }
 
+    /* Where the others are. */
+    .ProseMirror-yjs-cursor {
+      position: relative;
+      margin-inline: -1px;
+      border-inline: 1px solid;
+      word-break: normal;
+      pointer-events: none;
+
+      > div {
+        position: absolute;
+        top: -1.35em;
+        left: -1px;
+        border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 0;
+        padding: 0.05rem 0.3rem;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        user-select: none;
+      }
+    }
+
+    /* The text of an open comment thread. */
+    .comment-highlight {
+      border-bottom: 2px solid color-mix(in srgb, var(--color-amber-400) 70%, transparent);
+      background: color-mix(in srgb, var(--color-amber-300) 22%, transparent);
+      cursor: pointer;
+      &.is-active {
+        background: color-mix(in srgb, var(--color-amber-300) 45%, transparent);
+      }
+    }
+
     .ProseMirror-selectednode:not(.code-block, .callout) {
       border-radius: var(--radius-md);
       background: color-mix(in srgb, var(--ring) 20%, transparent);
@@ -403,6 +436,38 @@
     }
     .file-block.ProseMirror-selectednode > div:first-child {
       background: color-mix(in srgb, var(--ring) 20%, transparent);
+    }
+  }
+
+  /* What is written in a comment. */
+  .comment-text {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    p + p {
+      margin-top: 0.25rem;
+    }
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    }
+    code {
+      border-radius: var(--radius-sm);
+      background: var(--muted);
+      padding: 0.1em 0.3em;
+      font-size: 0.9em;
+    }
+    [data-type="mention"] {
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+    p.is-editor-empty:first-child::before {
+      float: left;
+      height: 0;
+      color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+      content: attr(data-placeholder);
+      pointer-events: none;
     }
   }
 }

@@ -14,6 +14,7 @@ import { levelOptions } from "../queries";
 
 import { Favorites } from "./favorites";
 import { PageTree } from "./page-tree";
+import { SharedPages } from "./shared-pages";
 import { SidebarHeading } from "./sidebar-heading";
 
 interface SidebarPagesProps {
@@ -37,6 +38,7 @@ export function SidebarPages({ onNavigate }: SidebarPagesProps) {
       {/* One element, because the tree watches the size of what is above it. */}
       <div>
         <Favorites onNavigate={onNavigate} />
+        <SharedPages onNavigate={onNavigate} />
         <SidebarHeading
           action={
             canCreatePages(workspace.role) && (

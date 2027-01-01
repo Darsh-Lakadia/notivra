@@ -32,6 +32,13 @@ export const zChangePasswordRequest = z.object({
 });
 
 /**
+ * CommentRequest
+ */
+export const zCommentRequest = z.object({
+    body: z.record(z.string(), z.unknown())
+});
+
+/**
  * CompleteFileRequest
  */
 export const zCompleteFileRequest = z.object({
@@ -97,6 +104,14 @@ export const zCreateRowRequest = z.object({
     id: z.uuid(),
     values: z.record(z.string(), z.unknown()).optional(),
     after_id: z.uuid().nullish()
+});
+
+/**
+ * CreateShareLinkRequest
+ */
+export const zCreateShareLinkRequest = z.object({
+    include_subpages: z.boolean().optional().default(true),
+    expires_at: z.iso.datetime().nullish()
 });
 
 /**
@@ -246,6 +261,13 @@ export const zCursorPageHiddenPage = z.object({
 });
 
 /**
+ * InheritanceRequest
+ */
+export const zInheritanceRequest = z.object({
+    inherit_permissions: z.boolean()
+});
+
+/**
  * InviteRequest
  */
 export const zInviteRequest = z.object({
@@ -306,6 +328,17 @@ export const zMoveFavoriteRequest = z.object({
 export const zMovePageRequest = z.object({
     parent_id: z.uuid().nullable(),
     after_id: z.uuid().nullish()
+});
+
+/**
+ * NewShareLink
+ */
+export const zNewShareLink = z.object({
+    id: z.uuid(),
+    include_subpages: z.boolean(),
+    expires_at: z.iso.datetime().nullable(),
+    created_at: z.iso.datetime(),
+    token: z.string()
 });
 
 /**
@@ -680,10 +713,63 @@ export const zCursorPageSessionResponse = z.object({
 });
 
 /**
+ * SetPermissionRequest
+ */
+export const zSetPermissionRequest = z.object({
+    user_id: z.uuid().nullable(),
+    access_level: z.enum([
+        'can_view',
+        'can_comment',
+        'can_edit',
+        'full_access'
+    ])
+});
+
+/**
  * SetValueRequest
  */
 export const zSetValueRequest = z.object({
     value: z.unknown().optional()
+});
+
+/**
+ * ShareLinkResponse
+ */
+export const zShareLinkResponse = z.object({
+    id: z.uuid(),
+    include_subpages: z.boolean(),
+    expires_at: z.iso.datetime().nullable(),
+    created_at: z.iso.datetime()
+});
+
+/**
+ * SharedPageInfo
+ */
+export const zSharedPageInfo = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    icon: z.string().nullable(),
+    icon_file_id: z.uuid().nullable(),
+    kind: z.enum([
+        'page',
+        'database',
+        'row'
+    ]),
+    cover: zPageCover.nullable(),
+    full_width: z.boolean()
+});
+
+/**
+ * SharedPage
+ *
+ * A page as anyone with the link sees it.
+ */
+export const zSharedPage = z.object({
+    page: zSharedPageInfo,
+    content: z.record(z.string(), z.unknown()).nullable(),
+    children: z.array(zPageSummary),
+    breadcrumbs: z.array(zPageSummary),
+    linked_pages: z.array(zPageSummary)
 });
 
 /**
@@ -722,6 +808,16 @@ export const zQueryRequest = z.object({
 });
 
 /**
+ * StartThreadRequest
+ */
+export const zStartThreadRequest = z.object({
+    id: z.uuid(),
+    is_inline: z.boolean().optional().default(false),
+    quote: z.string().max(2000).nullish(),
+    body: z.record(z.string(), z.unknown())
+});
+
+/**
  * StorageKind
  */
 export const zStorageKind = z.object({
@@ -753,6 +849,13 @@ export const zStorageUsage = z.object({
  */
 export const zTokenRequest = z.object({
     token: z.string().min(1).max(128)
+});
+
+/**
+ * UnreadCount
+ */
+export const zUnreadCount = z.object({
+    count: z.int()
 });
 
 /**
@@ -866,6 +969,18 @@ export const zUserSummary = z.object({
 });
 
 /**
+ * CommentResponse
+ */
+export const zCommentResponse = z.object({
+    id: z.uuid(),
+    author: zUserSummary.nullable(),
+    body: z.record(z.string(), z.unknown()),
+    created_at: z.iso.datetime(),
+    edited_at: z.iso.datetime().nullable(),
+    deleted_at: z.iso.datetime().nullable()
+});
+
+/**
  * MemberResponse
  */
 export const zMemberResponse = z.object({
@@ -879,6 +994,37 @@ export const zMemberResponse = z.object({
  */
 export const zCursorPageMemberResponse = z.object({
     data: z.array(zMemberResponse),
+    next_cursor: z.string().nullish()
+});
+
+/**
+ * NotificationResponse
+ */
+export const zNotificationResponse = z.object({
+    id: z.uuid(),
+    type: z.enum([
+        'mention',
+        'comment_reply',
+        'invite',
+        'share',
+        'export_ready',
+        'import_done'
+    ]),
+    created_at: z.iso.datetime(),
+    read_at: z.iso.datetime().nullable(),
+    actor: zUserSummary.nullable(),
+    page: zPageSummary.nullable(),
+    thread_id: z.uuid().nullable(),
+    comment_id: z.uuid().nullable(),
+    excerpt: z.string().nullable(),
+    access_level: zAccessLevel.nullable()
+});
+
+/**
+ * CursorPage[NotificationResponse]
+ */
+export const zCursorPageNotificationResponse = z.object({
+    data: z.array(zNotificationResponse),
     next_cursor: z.string().nullish()
 });
 
@@ -909,6 +1055,23 @@ export const zPageResponse = z.object({
     updated_at: z.iso.datetime(),
     archived_at: z.iso.datetime().nullable(),
     deleted_at: z.iso.datetime().nullable()
+});
+
+/**
+ * PermissionEntry
+ *
+ * Access shared with one person, or with every member when `user` is null.
+ */
+export const zPermissionEntry = z.object({
+    id: z.uuid(),
+    user: zUserSummary.nullable(),
+    access_level: z.enum([
+        'can_view',
+        'can_comment',
+        'can_edit',
+        'full_access'
+    ]),
+    inherited_from: zPageSummary.nullable()
 });
 
 /**
@@ -964,6 +1127,33 @@ export const zRevisionSummary = z.object({
 export const zCursorPageRevisionSummary = z.object({
     data: z.array(zRevisionSummary),
     next_cursor: z.string().nullish()
+});
+
+/**
+ * SharingResponse
+ */
+export const zSharingResponse = z.object({
+    inherit_permissions: z.boolean(),
+    member_default_access: zAccessLevel,
+    restricted_by: zPageSummary.nullable(),
+    entries: z.array(zPermissionEntry),
+    links: z.array(zShareLinkResponse).nullable()
+});
+
+/**
+ * ThreadResponse
+ */
+export const zThreadResponse = z.object({
+    id: z.uuid(),
+    page_id: z.uuid(),
+    is_inline: z.boolean(),
+    quote: z.string().nullable(),
+    status: z.enum(['open', 'resolved']),
+    created_by: z.uuid().nullable(),
+    created_at: z.iso.datetime(),
+    resolved_by: z.uuid().nullable(),
+    resolved_at: z.iso.datetime().nullable(),
+    comments: z.array(zCommentResponse)
 });
 
 /**
@@ -1560,6 +1750,84 @@ export const zSaveRevisionPath = z.object({
  */
 export const zSaveRevisionResponse = zRevisionSummary;
 
+export const zGetSharingPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetSharingResponse = zSharingResponse;
+
+export const zSetPermissionBody = zSetPermissionRequest;
+
+export const zSetPermissionPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSetPermissionResponse = zSharingResponse;
+
+export const zRemovePermissionPath = z.object({
+    page_id: z.uuid(),
+    permission_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRemovePermissionResponse = z.void();
+
+export const zSetInheritanceBody = zInheritanceRequest;
+
+export const zSetInheritancePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSetInheritanceResponse = zSharingResponse;
+
+export const zCreateShareLinkBody = zCreateShareLinkRequest;
+
+export const zCreateShareLinkPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateShareLinkResponse = zNewShareLink;
+
+export const zListThreadsPath = z.object({
+    page_id: z.uuid()
+});
+
+export const zListThreadsQuery = z.object({
+    status: z.enum(['open', 'resolved']).nullish()
+});
+
+/**
+ * Response Listthreads
+ *
+ * Successful Response
+ */
+export const zListThreadsResponse = z.array(zThreadResponse);
+
+export const zStartThreadBody = zStartThreadRequest;
+
+export const zStartThreadPath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zStartThreadResponse = zThreadResponse;
+
 export const zListPagesPath = z.object({
     workspace_id: z.uuid()
 });
@@ -1588,6 +1856,17 @@ export const zListFavoritesQuery = z.object({
  * Successful Response
  */
 export const zListFavoritesResponse = zCursorPagePageNode;
+
+export const zListSharedPagesPath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Response Listsharedpages
+ *
+ * Successful Response
+ */
+export const zListSharedPagesResponse = z.array(zPageNode);
 
 export const zListRecentPagesPath = z.object({
     workspace_id: z.uuid()
@@ -1656,6 +1935,49 @@ export const zGetStorageUsagePath = z.object({
  * Successful Response
  */
 export const zGetStorageUsageResponse = zStorageUsage;
+
+export const zListNotificationsPath = z.object({
+    workspace_id: z.uuid()
+});
+
+export const zListNotificationsQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(50),
+    cursor: z.string().max(1024).nullish(),
+    unread: z.boolean().optional().default(false)
+});
+
+/**
+ * Successful Response
+ */
+export const zListNotificationsResponse = zCursorPageNotificationResponse;
+
+export const zCountUnreadNotificationsPath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zCountUnreadNotificationsResponse = zUnreadCount;
+
+export const zMarkAllNotificationsReadPath = z.object({
+    workspace_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zMarkAllNotificationsReadResponse = z.void();
+
+export const zMarkNotificationReadPath = z.object({
+    workspace_id: z.uuid(),
+    notification_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zMarkNotificationReadResponse = z.void();
 
 export const zCreateFileBody = zCreateFileRequest;
 
@@ -1831,6 +2153,104 @@ export const zUpdateViewPath = z.object({
  * Successful Response
  */
 export const zUpdateViewResponse = zViewResponse;
+
+export const zRevokeShareLinkPath = z.object({
+    link_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zRevokeShareLinkResponse = z.void();
+
+export const zOpenSharedPagePath = z.object({
+    token: z.string()
+});
+
+/**
+ * Successful Response
+ */
+export const zOpenSharedPageResponse = zSharedPage;
+
+export const zOpenSharedSubpagePath = z.object({
+    token: z.string(),
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zOpenSharedSubpageResponse = zSharedPage;
+
+export const zGetSharedFilePath = z.object({
+    token: z.string(),
+    file_id: z.uuid()
+});
+
+/**
+ * Problem details
+ */
+export const zGetSharedFileResponse = zProblemDetails;
+
+export const zReplyToThreadBody = zCommentRequest;
+
+export const zReplyToThreadPath = z.object({
+    thread_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zReplyToThreadResponse = zThreadResponse;
+
+export const zResolveThreadPath = z.object({
+    thread_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zResolveThreadResponse = zThreadResponse;
+
+export const zReopenThreadPath = z.object({
+    thread_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zReopenThreadResponse = zThreadResponse;
+
+export const zDeleteThreadPath = z.object({
+    thread_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteThreadResponse = z.void();
+
+export const zDeleteCommentPath = z.object({
+    comment_id: z.uuid()
+});
+
+/**
+ * Response Deletecomment
+ *
+ * Successful Response
+ */
+export const zDeleteCommentResponse = zThreadResponse.nullable();
+
+export const zEditCommentBody = zCommentRequest;
+
+export const zEditCommentPath = z.object({
+    comment_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zEditCommentResponse = zThreadResponse;
 
 export const zGetRowPath = z.object({
     row_id: z.uuid()

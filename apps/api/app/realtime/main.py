@@ -16,6 +16,7 @@ from app.core.jobs import Jobs
 from app.core.logging import configure_logging
 from app.core.valkey import create_subscriber, create_valkey
 from app.modules.health.router import router as health_router
+from app.realtime.events import EventStream
 from app.realtime.gateway import Gateway
 from app.realtime.protocol import CloseCode
 
@@ -37,6 +38,19 @@ async def edit_document(socket: WebSocket, page_id: uuid.UUID) -> None:
         await socket.close(code)
 
 
+@router.websocket("/ws/events")
+async def listen_to_events(socket: WebSocket) -> None:
+    await socket.accept()
+    settings: Settings = socket.app.state.settings
+    stream: EventStream = socket.app.state.events
+    if socket.headers.get("origin") == settings.web_origin:
+        code = await stream.serve(socket, socket.cookies.get(SESSION_COOKIE))
+    else:
+        code = CloseCode.WRONG_ORIGIN
+    if socket.client_state is WebSocketState.CONNECTED:
+        await socket.close(code)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(level=settings.log_level, json=settings.log_json)
@@ -46,6 +60,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.database = Database(settings)
         app.state.valkey = create_valkey(settings)
         events = create_subscriber(settings)
+        listeners = create_subscriber(settings)
+        app.state.events = EventStream(
+            database=app.state.database, valkey=app.state.valkey, subscriber=listeners
+        )
         app.state.gateway = Gateway(
             database=app.state.database,
             valkey=app.state.valkey,
@@ -56,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             async with app.state.gateway.running():
                 yield
         finally:
+            await listeners.aclose()
             await events.aclose()
             await app.state.valkey.aclose()
             await app.state.database.dispose()

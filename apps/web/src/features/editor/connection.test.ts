@@ -3,6 +3,7 @@ import "fake-indexeddb/auto";
 import * as decoding from "lib0/decoding";
 import * as encoding from "lib0/encoding";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Awareness, encodeAwarenessUpdate } from "y-protocols/awareness";
 import * as Y from "yjs";
 
 import { getUnsaved } from "@/lib/local-documents";
@@ -24,6 +25,8 @@ class FakeSocket {
   onclose?: (event: { code: number }) => void;
   received = 0;
   pings = 0;
+  /** Awareness updates, as the server would pass them on. */
+  awareness: Uint8Array[] = [];
 
   constructor(readonly url: URL) {
     FakeSocket.all.push(this);
@@ -51,8 +54,13 @@ class FakeSocket {
       return;
     }
     const decoder = decoding.createDecoder(message);
-    if (decoding.readVarUint(decoder) === 102) {
+    const type = decoding.readVarUint(decoder);
+    if (type === 102) {
       this.pings += 1;
+      return;
+    }
+    if (type === 1) {
+      this.awareness.push(decoding.readVarUint8Array(decoder));
       return;
     }
     const step = decoding.readVarUint(decoder);
@@ -74,6 +82,14 @@ class FakeSocket {
     this.#emit((encoder) => {
       encoding.writeVarUint(encoder, 101);
       encoding.writeVarString(encoder, access);
+    });
+  }
+
+  /** Somebody else's awareness update. */
+  relayAwareness(update: Uint8Array): void {
+    this.#emit((encoder) => {
+      encoding.writeVarUint(encoder, 1);
+      encoding.writeVarUint8Array(encoder, update);
     });
   }
 
@@ -156,6 +172,32 @@ it("loads the content and says saved only after the server has confirmed", async
   FakeSocket.last.acknowledge();
   expect(connection.state).toMatchObject({ status: "saved", unsaved: false });
   expect(getUnsaved(USER, page)).toBeNull();
+  // Nobody sees a connection that was opened without a person.
+  expect(FakeSocket.last.awareness).toHaveLength(0);
+});
+
+it("tells the others who is here, and forgets them while there is no connection", async () => {
+  const sockets = FakeSocket.all.length;
+  const person = { id: USER, name: "Ada", color: "#9065b0" };
+  const connection = new DocumentConnection(USER, page, () => undefined, person);
+  open.push(connection);
+  await vi.waitFor(() => expect(FakeSocket.all).toHaveLength(sockets + 1));
+  const socket = FakeSocket.last;
+  socket.accept(serverDocument("Plan"));
+  expect(socket.awareness).toHaveLength(1);
+
+  // Somebody who comes later hears about Ada soon after.
+  const other = new Awareness(new Y.Doc());
+  other.setLocalState({ user: { id: "bob", name: "Bob", color: "#448361" } });
+  socket.relayAwareness(encodeAwarenessUpdate(other, [other.clientID]));
+  expect(connection.awareness.getStates().get(other.clientID)).toMatchObject({
+    user: { name: "Bob" },
+  });
+  await vi.waitFor(() => expect(socket.awareness).toHaveLength(2));
+
+  socket.drop();
+  expect(connection.awareness.getStates().has(other.clientID)).toBe(false);
+  other.destroy();
 });
 
 it("sends what was written offline, also after the tab was closed", async () => {

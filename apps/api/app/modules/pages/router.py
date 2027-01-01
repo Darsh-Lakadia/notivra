@@ -7,8 +7,10 @@ from fastapi import APIRouter, Header, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
+from app.core.authz import AccessLevel
 from app.core.client_info import ClientInfoDep
 from app.core.pagination import CursorPage, PageParams
+from app.modules.comments.models import CommentThread
 from app.modules.databases.schemas import (
     CreatePropertyRequest,
     CreateRowRequest,
@@ -35,43 +37,71 @@ from app.modules.files.schemas import (
 )
 from app.modules.files.service import DOWNLOAD_SECONDS
 from app.modules.pages.dependencies import (
+    PageCommentsDep,
     PageDatabasesDep,
     PageFilesDep,
+    PageInboxDep,
     PageRevisionsDep,
     PageServiceDep,
+    PageSharingDep,
 )
+from app.modules.pages.inbox import InboxItem
 from app.modules.pages.models import Page
 from app.modules.pages.repository import SearchFilter
 from app.modules.pages.schemas import (
+    CommentRequest,
     CreatePageRequest,
+    CreateShareLinkRequest,
     DuplicatePageRequest,
     FoundPage,
     HiddenPage,
+    InheritanceRequest,
     MoveFavoriteRequest,
     MovePageRequest,
+    NewShareLink,
+    NotificationParams,
+    NotificationResponse,
     PageContent,
     PageCover,
     PageNode,
     PageResponse,
+    PageSummary,
+    PermissionEntry,
     RecentPage,
     RevisionResponse,
     RevisionSummary,
     SaveRevisionRequest,
     SearchResult,
+    SetPermissionRequest,
+    SharedPage,
+    SharedPageInfo,
+    ShareLinkResponse,
+    SharingResponse,
+    StartThreadRequest,
+    ThreadParams,
+    ThreadResponse,
+    UnreadCount,
     UpdatePageRequest,
 )
 from app.modules.pages.service import TreeItem
+from app.modules.pages.sharing import PublicPage, Sharing
 from app.modules.sessions.dependencies import ActorDep
+from app.modules.users.schemas import UserSummary
 
 router = APIRouter(prefix="/pages", tags=["pages"])
 files_router = APIRouter(prefix="/files", tags=["files"])
 revisions_router = APIRouter(prefix="/revisions", tags=["pages"])
 lists_router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["pages"])
 search_router = APIRouter(prefix="/search", tags=["search"])
+links_router = APIRouter(prefix="/share-links", tags=["sharing"])
+# Without an account: anyone who has the link.
+public_router = APIRouter(prefix="/share", tags=["sharing"])
 databases_router = APIRouter(prefix="/databases", tags=["databases"])
 properties_router = APIRouter(prefix="/properties", tags=["databases"])
 views_router = APIRouter(prefix="/views", tags=["databases"])
 rows_router = APIRouter(prefix="/rows", tags=["databases"])
+threads_router = APIRouter(prefix="/comment-threads", tags=["comments"])
+comments_router = APIRouter(prefix="/comments", tags=["comments"])
 
 
 class ChildrenParams(PageParams):
@@ -244,6 +274,15 @@ async def list_favorites(
 ) -> CursorPage[PageNode]:
     items, cursor = await service.list_favorites(actor, workspace_id, params)
     return CursorPage(data=[_node(item) for item in items], next_cursor=cursor)
+
+
+@lists_router.get("/shared", operation_id="listSharedPages")
+async def list_shared_pages(
+    workspace_id: uuid.UUID, actor: ActorDep, service: PageServiceDep
+) -> list[PageNode]:
+    """Pages shared with the user whose parent they cannot open, so the tree does not show them.
+    At most 100, by title."""
+    return [_node(item) for item in await service.list_shared(actor, workspace_id)]
 
 
 @lists_router.get("/recent", operation_id="listRecentPages")
@@ -611,3 +650,311 @@ async def set_value(
 ) -> RowResponse:
     """One cell. With If-Match, a value somebody else changed in the meantime gives 412."""
     return await databases.set_value(actor, row_id, property_id, body.value, if_match)
+
+
+# --- Sharing ---
+
+
+def _sharing(sharing: Sharing) -> SharingResponse:
+    return SharingResponse(
+        inherit_permissions=sharing.page.inherit_permissions,
+        member_default_access=sharing.default_access,
+        restricted_by=sharing.restricted_by and PageSummary.model_validate(sharing.restricted_by),
+        entries=[
+            PermissionEntry.model_validate(
+                {
+                    "id": entry.permission.id,
+                    "user": entry.user and UserSummary.model_validate(entry.user),
+                    "access_level": entry.permission.access_level,
+                    "inherited_from": entry.inherited_from
+                    and PageSummary.model_validate(entry.inherited_from),
+                }
+            )
+            for entry in sharing.entries
+        ],
+        links=None
+        if sharing.links is None
+        else [ShareLinkResponse.model_validate(link) for link in sharing.links],
+    )
+
+
+@router.get("/{page_id}/sharing", operation_id="getSharing")
+async def get_sharing(
+    page_id: uuid.UUID, actor: ActorDep, sharing: PageSharingDep
+) -> SharingResponse:
+    """Who can open the page and how, and its links. Links only for those with full access."""
+    return _sharing(await sharing.get(actor, page_id))
+
+
+@router.put("/{page_id}/permissions", operation_id="setPermission")
+async def set_permission(
+    page_id: uuid.UUID,
+    body: SetPermissionRequest,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> SharingResponse:
+    """Share the page with a person, or with every member, or change their access. It applies
+    to the pages below too, except those that stop inheriting."""
+    await sharing.set_permission(
+        actor, page_id, body.user_id, AccessLevel(body.access_level), client
+    )
+    return _sharing(await sharing.get(actor, page_id))
+
+
+@router.delete(
+    "/{page_id}/permissions/{permission_id}",
+    operation_id="removePermission",
+    status_code=HTTPStatus.NO_CONTENT,
+)
+async def remove_permission(
+    page_id: uuid.UUID,
+    permission_id: uuid.UUID,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> None:
+    await sharing.remove_permission(actor, page_id, permission_id, client)
+
+
+@router.put("/{page_id}/inheritance", operation_id="setInheritance")
+async def set_inheritance(
+    page_id: uuid.UUID,
+    body: InheritanceRequest,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> SharingResponse:
+    """`false` restricts the page to the people it is shared with directly. Whoever does it
+    keeps full access."""
+    await sharing.set_inheritance(actor, page_id, inherit=body.inherit_permissions, client=client)
+    return _sharing(await sharing.get(actor, page_id))
+
+
+@router.post(
+    "/{page_id}/share-links", operation_id="createShareLink", status_code=HTTPStatus.CREATED
+)
+async def create_share_link(
+    page_id: uuid.UUID,
+    body: CreateShareLinkRequest,
+    actor: ActorDep,
+    sharing: PageSharingDep,
+    client: ClientInfoDep,
+) -> NewShareLink:
+    """A link that anyone can read the page with, without an account. The token is shown once."""
+    link, token = await sharing.create_link(
+        actor,
+        page_id,
+        include_subpages=body.include_subpages,
+        expires_at=body.expires_at,
+        client=client,
+    )
+    return NewShareLink.model_validate({**vars(link), "token": token})
+
+
+@links_router.delete(
+    "/{link_id}", operation_id="revokeShareLink", status_code=HTTPStatus.NO_CONTENT
+)
+async def revoke_share_link(
+    link_id: uuid.UUID, actor: ActorDep, sharing: PageSharingDep, client: ClientInfoDep
+) -> None:
+    """The link stops working at once."""
+    await sharing.revoke_link(actor, link_id, client)
+
+
+def _public(shared: PublicPage) -> SharedPage:
+    page = shared.page
+    return SharedPage(
+        page=SharedPageInfo.model_validate(
+            {**vars(page), "cover": _cover(page), "full_width": page.full_width}
+        ),
+        content=shared.content,
+        children=[PageSummary.model_validate(child) for child in shared.children],
+        breadcrumbs=[PageSummary.model_validate(item) for item in shared.breadcrumbs],
+        linked_pages=[PageSummary.model_validate(item) for item in shared.linked],
+    )
+
+
+@public_router.get("/{token}", operation_id="openSharedPage")
+async def open_shared_page(
+    token: str, sharing: PageSharingDep, client: ClientInfoDep
+) -> SharedPage:
+    """The shared page, for anyone with the link."""
+    return _public(await sharing.open(token, None, client))
+
+
+@public_router.get("/{token}/pages/{page_id}", operation_id="openSharedSubpage")
+async def open_shared_subpage(
+    token: str, page_id: uuid.UUID, sharing: PageSharingDep, client: ClientInfoDep
+) -> SharedPage:
+    """A page below the shared one, when the link includes them."""
+    return _public(await sharing.open(token, page_id, client))
+
+
+@public_router.get(
+    "/{token}/files/{file_id}",
+    operation_id="getSharedFile",
+    status_code=HTTPStatus.FOUND,
+    response_class=RedirectResponse,
+)
+async def get_shared_file(
+    token: str, file_id: uuid.UUID, sharing: PageSharingDep, client: ClientInfoDep
+) -> RedirectResponse:
+    """An image or file that a shared page shows."""
+    url = await sharing.sign_file(token, file_id, client)
+    return RedirectResponse(
+        url, HTTPStatus.FOUND, {"Cache-Control": f"private, max-age={DOWNLOAD_SECONDS // 2}"}
+    )
+
+
+# --- Comments ---
+
+
+@router.get("/{page_id}/comments", operation_id="listThreads", tags=["comments"])
+async def list_threads(
+    page_id: uuid.UUID,
+    actor: ActorDep,
+    comments: PageCommentsDep,
+    params: Annotated[ThreadParams, Query()],
+) -> list[ThreadResponse]:
+    """The page's threads, the oldest first, each with its comments. At most 500."""
+    return [_thread(thread) for thread in await comments.list(actor, page_id, params.status)]
+
+
+@router.post(
+    "/{page_id}/comments",
+    operation_id="startThread",
+    status_code=HTTPStatus.CREATED,
+    tags=["comments"],
+)
+async def start_thread(
+    page_id: uuid.UUID, body: StartThreadRequest, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    """A thread with its first comment, on the page or, `is_inline`, on a part of its text.
+    People who are mentioned and can open the page get a notification."""
+    thread = await comments.start(
+        actor,
+        page_id,
+        thread_id=body.id,
+        is_inline=body.is_inline,
+        quote=body.quote,
+        body=body.body,
+    )
+    return _thread(thread)
+
+
+@threads_router.post("/{thread_id}/comments", operation_id="replyToThread")
+async def reply_to_thread(
+    thread_id: uuid.UUID, body: CommentRequest, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    """Opens a resolved thread again. The others in the thread get a notification."""
+    return _thread(await comments.reply(actor, thread_id, body.body))
+
+
+@threads_router.post("/{thread_id}/resolve", operation_id="resolveThread")
+async def resolve_thread(
+    thread_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    return _thread(await comments.set_status(actor, thread_id, resolved=True))
+
+
+@threads_router.post("/{thread_id}/reopen", operation_id="reopenThread")
+async def reopen_thread(
+    thread_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    return _thread(await comments.set_status(actor, thread_id, resolved=False))
+
+
+@threads_router.delete(
+    "/{thread_id}", operation_id="deleteThread", status_code=HTTPStatus.NO_CONTENT
+)
+async def delete_thread(thread_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep) -> None:
+    """By who started it, or by people with full access."""
+    await comments.delete_thread(actor, thread_id)
+
+
+@comments_router.patch("/{comment_id}", operation_id="editComment")
+async def edit_comment(
+    comment_id: uuid.UUID, body: CommentRequest, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse:
+    """Only by who wrote it. People mentioned for the first time get a notification."""
+    return _thread(await comments.edit(actor, comment_id, body.body))
+
+
+@comments_router.delete("/{comment_id}", operation_id="deleteComment")
+async def delete_comment(
+    comment_id: uuid.UUID, actor: ActorDep, comments: PageCommentsDep
+) -> ThreadResponse | None:
+    """By who wrote it, or by people with full access. Null when the thread had no other
+    comments: it is deleted with it."""
+    thread = await comments.delete(actor, comment_id)
+    return _thread(thread) if thread else None
+
+
+def _thread(thread: CommentThread) -> ThreadResponse:
+    return ThreadResponse.model_validate(thread)
+
+
+# --- Notifications ---
+
+
+@lists_router.get("/notifications", operation_id="listNotifications", tags=["notifications"])
+async def list_notifications(
+    workspace_id: uuid.UUID,
+    actor: ActorDep,
+    inbox: PageInboxDep,
+    params: Annotated[NotificationParams, Query()],
+) -> CursorPage[NotificationResponse]:
+    """The user's notifications in the workspace, the newest first. `unread=true` for the
+    unread ones only. Those about pages the user cannot open any more are left out."""
+    items, cursor = await inbox.list(actor, workspace_id, params, unread_only=params.unread)
+    return CursorPage(data=[_notification(item) for item in items], next_cursor=cursor)
+
+
+@lists_router.get(
+    "/notifications/unread-count", operation_id="countUnreadNotifications", tags=["notifications"]
+)
+async def count_unread_notifications(
+    workspace_id: uuid.UUID, actor: ActorDep, inbox: PageInboxDep
+) -> UnreadCount:
+    return UnreadCount(count=await inbox.count_unread(actor, workspace_id))
+
+
+@lists_router.post(
+    "/notifications/read",
+    operation_id="markAllNotificationsRead",
+    status_code=HTTPStatus.NO_CONTENT,
+    tags=["notifications"],
+)
+async def mark_all_notifications_read(
+    workspace_id: uuid.UUID, actor: ActorDep, inbox: PageInboxDep
+) -> None:
+    await inbox.mark_read(actor, workspace_id, None)
+
+
+@lists_router.post(
+    "/notifications/{notification_id}/read",
+    operation_id="markNotificationRead",
+    status_code=HTTPStatus.NO_CONTENT,
+    tags=["notifications"],
+)
+async def mark_notification_read(
+    workspace_id: uuid.UUID, notification_id: uuid.UUID, actor: ActorDep, inbox: PageInboxDep
+) -> None:
+    await inbox.mark_read(actor, workspace_id, notification_id)
+
+
+def _notification(item: InboxItem) -> NotificationResponse:
+    notification, payload = item.notification, item.notification.payload
+    return NotificationResponse(
+        id=notification.id,
+        type=notification.type,
+        created_at=notification.created_at,
+        read_at=notification.read_at,
+        actor=UserSummary.model_validate(notification.actor) if notification.actor else None,
+        page=PageSummary.model_validate(item.page) if item.page else None,
+        thread_id=payload.get("thread_id"),
+        comment_id=payload.get("comment_id"),
+        excerpt=payload.get("excerpt"),
+        access_level=payload.get("access_level"),
+    )

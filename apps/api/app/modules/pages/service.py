@@ -22,7 +22,7 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.core.ids import new_id
 from app.core.ordering import key_between
 from app.core.pagination import PageParams
-from app.core.realtime import Realtime
+from app.core.realtime import Event, EventType, Realtime
 from app.core.security import Actor
 from app.modules.audit.service import AuditService
 from app.modules.databases.service import CopiedPage, DatabaseService
@@ -42,6 +42,8 @@ TRASH_RETENTION = timedelta(days=30)
 MAX_DUPLICATED_PAGES = 2000
 MAX_RESULTS = 20
 MAX_SUGGESTIONS = 8
+# In the sidebar. More would need a page of their own.
+MAX_SHARED = 100
 MAX_SEARCH_WORDS = 10
 
 
@@ -116,6 +118,17 @@ class PageAccess:
     ) -> dict[uuid.UUID, PageRule]:
         ids = {ancestor for page in pages for ancestor in page.path}
         return await self._pages.load_rules(ids, member)
+
+    async def readers(self, page: Page, user_ids: Iterable[uuid.UUID]) -> set[uuid.UUID]:
+        """Those of the people who can open the page, for example to tell them about it."""
+        found = set()
+        for user_id in set(user_ids):
+            member = await self._workspaces.membership_of(user_id, page.workspace_id)
+            if member is None:
+                continue
+            if page_allows((await self.resolve(member, [page]))[page.id], PageAction.VIEW):
+                found.add(user_id)
+        return found
 
     async def resolve(
         self, member: WorkspaceMember, pages: Sequence[Page]
@@ -237,6 +250,7 @@ class PageService:
         if body.kind == "database":
             await self._databases.create_defaults(page.id, actor.user_id)
         await self._keep_access(page, member, AccessLevel.FULL_ACCESS)
+        self._tree_changed(page.workspace_id)
         return (await self._with_children(member, [page]))[0]
 
     async def add_row(
@@ -279,6 +293,7 @@ class PageService:
         self._pages.add(row)
         await self._session.flush()
         await self._search.add(row.id, title)
+        self._tree_changed(row.workspace_id)
         return row, True
 
     async def update(self, actor: Actor, page_id: uuid.UUID, body: UpdatePageRequest) -> TreeItem:
@@ -310,6 +325,7 @@ class PageService:
             await self._session.flush()
             await self._documents.set_title(self._realtime, page_id, body.title)
             await self._search.set_title(page_id, body.title)
+        self._tree_changed(page.workspace_id)
         return (await self._with_children(grant.member, [page]))[0]
 
     async def move(
@@ -332,6 +348,7 @@ class PageService:
             page.position = await self._end_position(page.workspace_id, parent_id)
         elif after_id != page_id:
             page.position = await self._position_after(page, after_id)
+        self._tree_changed(page.workspace_id)
         return (await self._with_children(grant.member, [page]))[0]
 
     async def list_move_targets(
@@ -483,18 +500,21 @@ class PageService:
         await self._documents.set_title(self._realtime, copy_id, _copy_title(page.title))
         copy = await self._pages.get(copy_id)
         assert copy is not None  # noqa: S101
+        self._tree_changed(copy.workspace_id)
         return (await self._with_children(member, [copy]))[0]
 
     async def set_archived(self, actor: Actor, page_id: uuid.UUID, *, archived: bool) -> None:
         """Archived pages leave the sidebar, with everything below them, but stay usable."""
         grant = await self._access.authorize(actor, page_id, PageAction.EDIT)
         grant.page.archived_at = datetime.now(UTC) if archived else None
+        self._tree_changed(grant.page.workspace_id)
 
     async def trash(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT)
         await self._pages.trash(page_id, datetime.now(UTC))
         self._record("page.trashed", actor, grant.page, client)
         self._realtime.access_changed(self._session, page_id=page_id)
+        self._tree_changed(grant.page.workspace_id)
 
     async def restore(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         grant = await self._authorize_structure(actor, page_id, PageAction.EDIT, in_trash=True)
@@ -511,6 +531,7 @@ class PageService:
         await self._pages.restore(page_id)
         self._record("page.restored", actor, page, client)
         self._realtime.access_changed(self._session, page_id=page_id)
+        self._tree_changed(page.workspace_id)
 
     async def delete(self, actor: Actor, page_id: uuid.UUID, client: ClientInfo) -> None:
         """Delete a page in the trash for good, with everything below it."""
@@ -520,6 +541,13 @@ class PageService:
         await self._pages.delete_subtree(page_id)
         self._record("page.deleted", actor, grant.page, client)
         self._realtime.access_changed(self._session, page_id=page_id)
+        self._tree_changed(grant.page.workspace_id)
+
+    def _tree_changed(self, workspace_id: uuid.UUID) -> None:
+        """Browsers load the sidebar again."""
+        self._realtime.notify_workspace(
+            self._session, Event(type=EventType.PAGES, workspace_id=workspace_id)
+        )
 
     # --- What one person keeps about pages ---
 
@@ -529,6 +557,11 @@ class PageService:
         member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
         favorites, cursor = await self._pages.list_favorites(member, params)
         return await self._with_children(member, [item.page for item in favorites]), cursor
+
+    async def list_shared(self, actor: Actor, workspace_id: uuid.UUID) -> list[TreeItem]:
+        """Pages shared with the user that the page tree does not show."""
+        member = await self._workspaces.authorize(actor, workspace_id, WorkspaceAction.VIEW)
+        return await self._with_children(member, await self._pages.list_shared(member, MAX_SHARED))
 
     async def add_favorite(self, actor: Actor, page_id: uuid.UUID) -> None:
         grant = await self._authorize_structure(actor, page_id, PageAction.VIEW)

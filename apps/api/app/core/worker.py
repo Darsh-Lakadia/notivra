@@ -7,6 +7,8 @@ from typing import Any
 
 from app.core.config import get_settings
 from app.core.db import Database
+from app.core.realtime import Realtime
+from app.core.valkey import create_valkey
 
 
 class AsyncBridge:
@@ -49,7 +51,16 @@ def get_worker_database() -> Database:
     return Database(get_settings())
 
 
+@lru_cache(maxsize=1)
+def get_worker_realtime() -> Realtime:
+    """For tasks whose changes browsers should hear about."""
+    return Realtime(create_valkey(get_settings()))
+
+
 def close_worker() -> None:
+    if get_worker_realtime.cache_info().currsize:
+        bridge.run(get_worker_realtime().close())
+        get_worker_realtime.cache_clear()
     if get_worker_database.cache_info().currsize:
         bridge.run(get_worker_database().dispose())
         get_worker_database.cache_clear()

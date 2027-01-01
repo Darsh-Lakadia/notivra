@@ -1,9 +1,9 @@
 # Project Status
 
-**Last updated:** 2026-12-31
-**Current phase:** Phase 8 IN REVIEW
-**Current milestone:** M8.1 and M8.2 written, waiting for CI. M4.5 waits for a host
-**Branch:** `feat/phase-8-search-files`
+**Last updated:** 2027-01-01
+**Current phase:** Phase 10 IN PROGRESS
+**Current milestone:** M10.1 exports. M4.5 waits for a host
+**Branch:** `feat/phase-10-export-import`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -19,18 +19,26 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 5 | Page management | COMPLETED | [Report](docs/reports/phase-5-report.pdf) |
 | 6 | Editor, realtime documents, core files | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-6-report.pdf) |
 | 7 | Databases | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-7-report.pdf) |
-| 8 | Search and files completion | IN REVIEW | Code complete. Tests run in CI on the pull request |
-| 9 | Collaboration | NOT STARTED | |
-| 10 | Export and import | NOT STARTED | |
+| 8 | Search and files completion | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-8-report.pdf) |
+| 9 | Collaboration | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-9-report.pdf) |
+| 10 | Export and import | IN PROGRESS | |
 | 11 | Performance and security | NOT STARTED | |
 | 12 | Production deployment | NOT STARTED | |
+
+## Phase 9 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M9.1 Sharing and permissions | COMPLETED | Links are read-only and need no account. See the Phase 9 changes in the roadmap |
+| M9.2 Comments, mentions, notifications | COMPLETED | Email notifications (CO-08) are not built yet |
+| M9.3 Presence and live workspace updates | COMPLETED | |
 
 ## Phase 8 milestones
 
 | Milestone | Status | Open point |
 |---|---|---|
-| M8.1 Search | IN REVIEW | Waiting for CI. NFR-PERF-05 on a 1M-chunk seed is not measured yet |
-| M8.2 Files completion | IN REVIEW | Waiting for CI. Video poster frames need ffmpeg, which needs approval |
+| M8.1 Search | COMPLETED | NFR-PERF-05 on a 1M-chunk seed is measured in Phase 11 |
+| M8.2 Files completion | COMPLETED | Video poster frames need ffmpeg, which needs approval |
 
 ## Phase 7 milestones
 
