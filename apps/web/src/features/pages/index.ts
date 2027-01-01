@@ -7,6 +7,8 @@ export { PagesInside } from "./components/pages-inside";
 export { RecentPages } from "./components/recent-pages";
 export { SidebarPages } from "./components/sidebar-pages";
 export { useCreatePage } from "./hooks/use-create-page";
+export { useImportPage } from "./hooks/use-import-page";
+export { downloadJobUrl } from "./hooks/use-job";
 export { usePage } from "./hooks/use-page";
 export { useShowTitle } from "./hooks/use-show-title";
 export { favoritesKey, levelKey } from "./queries";

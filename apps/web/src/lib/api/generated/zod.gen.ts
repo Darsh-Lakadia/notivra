@@ -156,6 +156,20 @@ export const zEmailRequest = z.object({
 });
 
 /**
+ * ExportRequest
+ */
+export const zExportRequest = z.object({
+    format: z.enum([
+        'pdf',
+        'docx',
+        'markdown',
+        'html',
+        'json'
+    ]),
+    include_subpages: z.boolean().optional().default(false)
+});
+
+/**
  * FieldError
  *
  * One invalid input. `pointer` is a JSON pointer such as `/body/email`.
@@ -261,6 +275,15 @@ export const zCursorPageHiddenPage = z.object({
 });
 
 /**
+ * ImportRequest
+ *
+ * A file uploaded to the page. Its content replaces the page's content.
+ */
+export const zImportRequest = z.object({
+    file_id: z.uuid()
+});
+
+/**
  * InheritanceRequest
  */
 export const zInheritanceRequest = z.object({
@@ -286,6 +309,34 @@ export const zInvitedWorkspace = z.object({
     id: z.uuid(),
     name: z.string(),
     icon: z.string().nullable()
+});
+
+/**
+ * JobResponse
+ */
+export const zJobResponse = z.object({
+    id: z.uuid(),
+    kind: z.enum(['export', 'import']),
+    format: z.enum([
+        'pdf',
+        'docx',
+        'markdown',
+        'html',
+        'json'
+    ]),
+    status: z.enum([
+        'queued',
+        'running',
+        'done',
+        'failed'
+    ]),
+    page_id: z.uuid().nullable(),
+    result_name: z.string().nullable(),
+    result_size: z.int().nullable(),
+    error: z.string().nullable(),
+    warnings: z.array(z.string()),
+    created_at: z.iso.datetime(),
+    finished_at: z.iso.datetime().nullable()
 });
 
 /**
@@ -1017,7 +1068,8 @@ export const zNotificationResponse = z.object({
     thread_id: z.uuid().nullable(),
     comment_id: z.uuid().nullable(),
     excerpt: z.string().nullable(),
-    access_level: zAccessLevel.nullable()
+    access_level: zAccessLevel.nullable(),
+    job_id: z.uuid().nullable()
 });
 
 /**
@@ -1828,6 +1880,28 @@ export const zStartThreadPath = z.object({
  */
 export const zStartThreadResponse = zThreadResponse;
 
+export const zExportPageBody = zExportRequest;
+
+export const zExportPagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zExportPageResponse = zJobResponse;
+
+export const zImportIntoPageBody = zImportRequest;
+
+export const zImportIntoPagePath = z.object({
+    page_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zImportIntoPageResponse = zJobResponse;
+
 export const zListPagesPath = z.object({
     workspace_id: z.uuid()
 });
@@ -2276,6 +2350,24 @@ export const zSetValuePath = z.object({
  * Successful Response
  */
 export const zSetValueResponse = zRowResponse;
+
+export const zGetJobPath = z.object({
+    job_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetJobResponse = zJobResponse;
+
+export const zDownloadExportPath = z.object({
+    job_id: z.uuid()
+});
+
+/**
+ * Problem details
+ */
+export const zDownloadExportResponse = zProblemDetails;
 
 export const zSearchContentQuery = z.object({
     q: z.string().min(1).max(200),
