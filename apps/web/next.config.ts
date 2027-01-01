@@ -7,6 +7,8 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Pages opened from here cannot reach back into the app through window.opener.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
 const proxy = (source: string, server: string | undefined) =>

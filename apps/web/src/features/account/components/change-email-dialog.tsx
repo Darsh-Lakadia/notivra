@@ -68,7 +68,11 @@ function ChangeEmailForm() {
         <DialogTitle>Change email</DialogTitle>
         <DialogDescription>We send a link to the new address to confirm it.</DialogDescription>
       </DialogHeader>
-      <form noValidate onSubmit={form.handleSubmit((body) => change.mutate({ body }))}>
+      <form
+        method="post"
+        noValidate
+        onSubmit={form.handleSubmit((body) => change.mutate({ body }))}
+      >
         <FieldGroup>
           <TextField
             label="New email"

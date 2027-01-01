@@ -49,7 +49,11 @@ export function RegisterForm() {
           Log in
         </Link>
       </AuthHeading>
-      <form noValidate onSubmit={form.handleSubmit((body) => signUp.mutate({ body }))}>
+      <form
+        method="post"
+        noValidate
+        onSubmit={form.handleSubmit((body) => signUp.mutate({ body }))}
+      >
         <FieldGroup>
           <TextField
             label="Name"

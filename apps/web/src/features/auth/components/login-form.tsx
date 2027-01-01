@@ -60,7 +60,7 @@ export function LoginForm({ next }: { next: Route }) {
           Create an account
         </Link>
       </AuthHeading>
-      <form noValidate onSubmit={form.handleSubmit((body) => logIn.mutate({ body }))}>
+      <form method="post" noValidate onSubmit={form.handleSubmit((body) => logIn.mutate({ body }))}>
         <FieldGroup>
           <TextField
             label="Email"

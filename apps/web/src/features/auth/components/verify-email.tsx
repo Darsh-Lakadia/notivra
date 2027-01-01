@@ -83,7 +83,11 @@ function LinkExpired() {
         </Link>
         . Otherwise, get a new link.
       </AuthHeading>
-      <form noValidate onSubmit={form.handleSubmit((body) => resend.mutate({ body }))}>
+      <form
+        method="post"
+        noValidate
+        onSubmit={form.handleSubmit((body) => resend.mutate({ body }))}
+      >
         <FieldGroup>
           <TextField
             label="Email"
