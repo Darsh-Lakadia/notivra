@@ -68,7 +68,10 @@ export async function openSettings(page: Page, section: string) {
   const dialog = page.getByRole("dialog");
   // Right after a page load, React may not listen to clicks yet.
   await expect(async () => {
-    await page.getByRole("button", { name: "Settings", exact: true }).click({ timeout: 1000 });
+    // A click that opened the dialog slowly must not be repeated: the dialog hides the button.
+    if (!(await dialog.isVisible())) {
+      await page.getByRole("button", { name: "Settings", exact: true }).click({ timeout: 1000 });
+    }
     await expect(dialog).toBeVisible({ timeout: 1000 });
   }).toPass();
   await dialog.getByRole("button", { name: section, exact: true }).click();
