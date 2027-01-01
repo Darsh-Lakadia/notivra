@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Export a page as PDF, Word, Markdown, HTML or JSON from its menu, with the pages inside it if wanted. PDFs have a cover and contents when there are several pages. Markdown and HTML with files or pages inside come as a ZIP file. The inbox says when an export is ready, and it can be downloaded for 7 days.
+- Import Markdown, HTML, Word and PDF files: from the sidebar as a new page, or into a page from its menu. Pictures in the file come along. What the page said before stays in its history.
 - Comments: select text and choose Comment, or comment on the whole page. Threads have replies, can be edited, deleted, resolved and opened again, and their text is highlighted while they are open.
 - Mentions: @ a person in a comment or a page, and they are told, if they can open the page.
 - An inbox in the sidebar, with the number of unread notifications: mentions, replies to your threads and pages shared with you. Opening one goes to the page and the thread.

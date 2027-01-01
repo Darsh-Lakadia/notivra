@@ -16,5 +16,7 @@ The project is open source and hasn't picked a license yet ([ADR-0018](0018-proj
 
 CI runs `pip-licenses` and `license-checker` with an allowlist: MIT, BSD, Apache-2.0, ISC, PSF, MPL-2.0 (weak copyleft, file-level).
 
+Added in Phase 10: MPL-1.1, for Pyphen, which WeasyPrint uses for hyphenation. Pyphen is offered under GPL-2.0+, LGPL-2.1+ or MPL-1.1, and the project uses it under MPL-1.1, which, like MPL-2.0, applies to Pyphen's own files only.
+
 ## Consequences
 Every project license remains possible. A few features (comments, history) are built in-house.
