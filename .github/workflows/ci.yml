@@ -33,7 +33,7 @@ jobs:
 
   api:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/api
@@ -52,6 +52,24 @@ jobs:
       - run: uv run lint-imports
       # Starts PostgreSQL and Valkey itself. Includes the migration checks.
       - run: uv run pytest --cov
+
+  # Response times with large data: 10,000 pages, 1,000,000 search chunks, 100,000 rows.
+  # The measurements go to the job's summary.
+  scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.17
+          enable-cache: true
+      - run: uv sync --locked
+      # -s shows the measured times in the log as well.
+      - run: uv run pytest -m scale -s --durations=0 tests/integration/test_scale.py
 
   # The committed OpenAPI document and the client generated from it match the backend.
   api-client:
