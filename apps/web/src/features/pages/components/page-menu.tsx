@@ -5,6 +5,8 @@ import {
   Copy,
   CornerUpRight,
   Ellipsis,
+  FileDown,
+  FileUp,
   Link,
   Lock,
   MoveHorizontal,
@@ -29,6 +31,8 @@ import { usePageActions } from "../hooks/use-page-actions";
 import { useUpdatePage } from "../hooks/use-update-page";
 import { canEdit, titleOf } from "../utils/page";
 
+import { ExportDialog } from "./export-dialog";
+import { ImportDialog } from "./import-dialog";
 import { MoveDialog } from "./move-dialog";
 
 interface MenuPage {
@@ -36,6 +40,8 @@ interface MenuPage {
   title: string;
   parent_id: string | null;
   access: AccessLevel;
+  /** Databases cannot take imported files. */
+  kind?: string;
   /** Only known on the page itself, which then also offers these settings. */
   full_width?: boolean;
   is_locked?: boolean;
@@ -51,7 +57,8 @@ interface PageMenuProps {
 }
 
 export function PageMenu({ page, className, tabIndex, ...openState }: PageMenuProps) {
-  const [moving, setMoving] = useState(false);
+  const [dialog, setDialog] = useState<"move" | "export" | "import" | null>(null);
+  const close = () => setDialog(null);
 
   return (
     <>
@@ -68,15 +75,22 @@ export function PageMenu({ page, className, tabIndex, ...openState }: PageMenuPr
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-56">
-          <PageMenuItems page={page} onMove={() => setMoving(true)} />
+          <PageMenuItems page={page} onOpen={setDialog} />
         </DropdownMenuContent>
       </DropdownMenu>
-      {moving && <MoveDialog page={page} onClose={() => setMoving(false)} />}
+      {dialog === "move" && <MoveDialog page={page} onClose={close} />}
+      {dialog === "export" && <ExportDialog page={page} onClose={close} />}
+      {dialog === "import" && <ImportDialog page={page} onClose={close} />}
     </>
   );
 }
 
-function PageMenuItems({ page, onMove }: { page: MenuPage; onMove: () => void }) {
+interface PageMenuItemsProps {
+  page: MenuPage;
+  onOpen: (dialog: "move" | "export" | "import") => void;
+}
+
+function PageMenuItems({ page, onOpen }: PageMenuItemsProps) {
   const actions = usePageActions(page.id);
   const { mutate } = useUpdatePage(page.id);
   const set = (body: { full_width?: boolean; is_locked?: boolean }) =>
@@ -116,10 +130,20 @@ function PageMenuItems({ page, onMove }: { page: MenuPage; onMove: () => void })
         <Copy />
         Duplicate
       </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => onOpen("export")}>
+        <FileDown />
+        Export…
+      </DropdownMenuItem>
       {canEdit(page.access) && (
         <>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={onMove}>
+          {page.kind !== "database" && (
+            <DropdownMenuItem onSelect={() => onOpen("import")}>
+              <FileUp />
+              Import…
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onSelect={() => onOpen("move")}>
             <CornerUpRight />
             Move to…
           </DropdownMenuItem>

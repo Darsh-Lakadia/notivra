@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  FileUp,
   House,
   Inbox,
   type LucideIcon,
@@ -18,7 +19,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { InboxPopover, useUnreadCount } from "@/features/inbox";
-import { HiddenPages, SidebarPages, useCreatePage } from "@/features/pages";
+import { HiddenPages, SidebarPages, useCreatePage, useImportPage } from "@/features/pages";
 import { useSearchDialog } from "@/features/search";
 import { useSettings } from "@/features/settings";
 import { canCreatePages, canInvite, useWorkspace, WorkspaceSwitcher } from "@/features/workspaces";
@@ -37,6 +38,7 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
   const { createPage, isPending } = useCreatePage();
   const openSearch = useSearchDialog((state) => state.open);
   const unread = useUnreadCount(workspace.id);
+  const importPage = useImportPage();
 
   return (
     <div className="flex h-full flex-col text-sidebar-foreground">
@@ -108,6 +110,17 @@ export function Sidebar({ closeButton, onNavigate }: SidebarProps) {
       </nav>
       <SidebarPages onNavigate={onNavigate} />
       <div className="flex flex-col gap-px border-t border-sidebar-border p-2">
+        {canCreatePages(workspace.role) && (
+          <SidebarButton
+            icon={FileUp}
+            onClick={() => {
+              onNavigate?.();
+              void importPage();
+            }}
+          >
+            Import
+          </SidebarButton>
+        )}
         <HiddenPages kind="archive" onNavigate={onNavigate}>
           <SidebarButton icon={Archive}>Archive</SidebarButton>
         </HiddenPages>

@@ -25,6 +25,7 @@ from app.modules.pages.router import (
     comments_router,
     databases_router,
     files_router,
+    jobs_router,
     links_router,
     properties_router,
     public_router,
@@ -108,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         threads_router,
         comments_router,
         rows_router,
+        jobs_router,
         search_router,
         revisions_router,
     ):

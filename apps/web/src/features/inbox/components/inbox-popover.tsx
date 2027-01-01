@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, FileDown, FileUp } from "lucide-react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -8,7 +8,7 @@ import { type ReactNode, useState } from "react";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { PageIcon, pageHref, timeAgo, titleOf } from "@/features/pages";
+import { downloadJobUrl, PageIcon, pageHref, timeAgo, titleOf } from "@/features/pages";
 import { useWorkspace } from "@/features/workspaces";
 import type { AccessLevel, NotificationResponse } from "@/lib/api/generated/types.gen";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,8 @@ interface InboxPopoverProps {
   onNavigate: (() => void) | undefined;
 }
 
-/** What happened that concerns the user in this workspace: mentions, replies and shared pages. */
+/** What happened that concerns the user in this workspace: mentions, replies, shared pages, and
+ * their exports and imports. */
 export function InboxPopover({ children, onNavigate }: InboxPopoverProps) {
   const [open, setOpen] = useState(false);
 
@@ -63,6 +64,11 @@ function InboxContent({ onOpen }: { onOpen: () => void }) {
 
   const open = (notification: NotificationResponse) => {
     if (!notification.read_at) markRead(notification.id);
+    if (notification.type === "export_ready" && notification.job_id) {
+      // The file downloads; the app stays where it is.
+      window.location.assign(downloadJobUrl(notification.job_id));
+      return onOpen();
+    }
     if (!notification.page) return;
     const href = pageHref(workspaceId, notification.page.id);
     const thread = notification.thread_id ? `?thread=${notification.thread_id}` : "";
@@ -153,6 +159,9 @@ interface NotificationRowProps {
 function NotificationRow({ notification, now, onOpen }: NotificationRowProps) {
   const { actor, page, excerpt, read_at: readAt } = notification;
   const name = actor?.display_name ?? "Someone";
+  // About the user's own exports and imports, from nobody.
+  const isOwnJob = notification.type === "export_ready" || notification.type === "import_done";
+  const JobIcon = notification.type === "export_ready" ? FileDown : FileUp;
 
   return (
     <button
@@ -160,14 +169,22 @@ function NotificationRow({ notification, now, onOpen }: NotificationRowProps) {
       className="flex w-full gap-2.5 rounded-md px-2.5 py-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       onClick={onOpen}
     >
-      {actor ? (
+      {isOwnJob ? (
+        <span
+          aria-hidden
+          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        >
+          <JobIcon className="size-3.5" />
+        </span>
+      ) : actor ? (
         <PersonAvatar person={actor} className="mt-0.5 size-6" />
       ) : (
         <span aria-hidden className="mt-0.5 size-6 shrink-0 rounded-full bg-muted" />
       )}
       <span className="min-w-0 flex-1">
         <span className={cn("block text-sm", readAt && "text-muted-foreground")}>
-          <span className="font-medium text-foreground">{name}</span> {describe(notification)}{" "}
+          {!isOwnJob && <span className="font-medium text-foreground">{name} </span>}
+          {describe(notification)}{" "}
           {page && (
             <span className="inline-flex max-w-full items-center gap-0.5 align-bottom font-medium text-foreground">
               <PageIcon
@@ -209,8 +226,8 @@ function describe({ type, thread_id: threadId, access_level: level }: Notificati
     case "invite":
       return "invited you to";
     case "export_ready":
-      return "finished exporting";
+      return "Your export is ready to download:";
     case "import_done":
-      return "finished importing";
+      return "Your import is finished:";
   }
 }

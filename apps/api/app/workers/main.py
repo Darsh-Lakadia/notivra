@@ -19,6 +19,7 @@ celery.autodiscover_tasks(
         "app.modules.databases",
         "app.modules.documents",
         "app.modules.files",
+        "app.modules.jobs",
         "app.modules.pages",
         "app.modules.sessions",
         "app.modules.users",
@@ -36,6 +37,7 @@ celery.conf.beat_schedule = {
         "documents.compact_all": crontab(minute="50", hour="2"),
         "workspaces.delete_trashed": crontab(minute="30", hour="3"),
         "pages.delete_trashed": crontab(minute="40", hour="3"),
+        "jobs.delete_finished": crontab(minute="45", hour="4"),
     }.items()
 }
 

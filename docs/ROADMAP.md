@@ -461,6 +461,18 @@ Files are not copied when a page moves to another workspace; they stay readable 
 
 **Phase 10 report.**
 
+### Changes made during Phase 10
+
+| Planned | Now | Why |
+|---|---|---|
+| `result_file_id` → `files`, `progress`, a `cancelled` status, `error` as problem details | The result is stored by key (`exports/{id}/result`) with its name, type and size; statuses `queued`, `running`, `done`, `failed`; `error` is a message; `warnings` for imports | Results are not files of a page, so the file rules (usage, previews, cleanup) should not apply. Jobs take seconds, so progress and cancelling would add little |
+| nh3 to clean imported HTML | A whitelist reader on the standard library's HTML parser | It builds the editor's nodes directly and keeps nothing else, so there is no HTML left to clean. One dependency fewer |
+| pdfplumber for PDF imports | pypdfium2, already used for previews | Same text quality for this use; no new dependency |
+| Pygments highlighting in PDFs | Code in a monospace block, without colors | The editor does not color code either |
+| Databases in exports | Rows are exported as pages inside the database page, which links to them | A table of values needs the query engine in the worker. Rows as pages keep their content |
+| An import creates a page | An import fills a page: the sidebar's Import makes a new page, the page menu's Import uses the open one | One path for both, with the usual upload and access rules. The previous content stays in the page history |
+| Golden-file tests on a fixture corpus; a 20k-block export test | A contract test that every renderer handles every node and mark of the editor (checked against the editor's schema), round trips, sanitizing tests and integration tests through the worker code | Catches a new node type in either place. A load test belongs to Phase 11 |
+
 ---
 
 ## Phase 11: Performance and security hardening

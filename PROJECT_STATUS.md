@@ -1,9 +1,9 @@
 # Project Status
 
 **Last updated:** 2027-01-01
-**Current phase:** Phase 10 IN PROGRESS
-**Current milestone:** M10.1 exports. M4.5 waits for a host
-**Branch:** `feat/phase-10-export-import`
+**Current phase:** Phase 11 IN PROGRESS
+**Current milestone:** M11.2 security. M4.5 waits for a host
+**Branch:** `feat/phase-11-hardening`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -21,9 +21,17 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 7 | Databases | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-7-report.pdf) |
 | 8 | Search and files completion | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-8-report.pdf) |
 | 9 | Collaboration | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-9-report.pdf) |
-| 10 | Export and import | IN PROGRESS | |
-| 11 | Performance and security | NOT STARTED | |
+| 10 | Export and import | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-10-report.pdf) |
+| 11 | Performance and security | IN PROGRESS | |
 | 12 | Production deployment | NOT STARTED | |
+
+## Phase 10 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M10.1 Markdown, HTML, JSON and PDF export | COMPLETED | See the Phase 10 changes in the roadmap |
+| M10.2 DOCX export | COMPLETED | |
+| M10.3 Imports | COMPLETED | PDFs come over as text only |
 
 ## Phase 9 milestones
 

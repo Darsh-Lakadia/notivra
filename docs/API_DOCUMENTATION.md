@@ -77,6 +77,10 @@ The reference is generated from the code: http://localhost:8000/api/docs while t
 | `GET /api/v1/workspaces/{id}/notifications` | The user's notifications in the workspace, the latest first, 50 at a time with `next_cursor`. `unread=true` for unread ones only. Notifications about pages the user can no longer open are left out |
 | `GET /api/v1/workspaces/{id}/notifications/unread-count` | `{"count": n}` |
 | `POST /api/v1/workspaces/{id}/notifications/read`, `POST …/notifications/{nid}/read` | Mark all, or one, as read. `204` |
+| `POST /api/v1/pages/{id}/exports` | `202` with a job. `format` is `pdf`, `docx`, `markdown`, `html` or `json`; `include_subpages` adds the pages inside, as far as the user can open them. Markdown and HTML with files or subpages come as a ZIP. At most 500 pages and 500 MB of files. Anyone who can open the page |
+| `POST /api/v1/pages/{id}/imports` | `202` with a job. `file_id`: a Markdown, HTML, Word (`.docx`) or PDF file uploaded to the page, at most 50 MB. It replaces the title and content; the previous content is kept as a version. Pictures inside the file become files of the page. `422 unsupported_format`, `409 not_a_document` for databases. Can edit |
+| `GET /api/v1/jobs/{id}` | The export or import: `status` (`queued`, `running`, `done`, `failed`), `error`, `warnings`, and for exports `result_name` and `result_size`. Only for whoever started it. At most 3 unfinished jobs a person (`429 too_many_jobs`) |
+| `GET /api/v1/jobs/{id}/download` | A `302` to the exported file. Exports are deleted after 7 days. A notification (`export_ready`, `import_done`, with `job_id`) tells the user when a job is done |
 | `WS /ws/events` | What changed for the signed-in user, by ID only. See below |
 | `WS /ws/doc/{page_id}` | The realtime connection for one page (served by the `realtime` process, port 8001 locally). See below |
 

@@ -44,6 +44,7 @@ from app.modules.pages.dependencies import (
     PageRevisionsDep,
     PageServiceDep,
     PageSharingDep,
+    PageTransferDep,
 )
 from app.modules.pages.inbox import InboxItem
 from app.modules.pages.models import Page
@@ -53,9 +54,12 @@ from app.modules.pages.schemas import (
     CreatePageRequest,
     CreateShareLinkRequest,
     DuplicatePageRequest,
+    ExportRequest,
     FoundPage,
     HiddenPage,
+    ImportRequest,
     InheritanceRequest,
+    JobResponse,
     MoveFavoriteRequest,
     MovePageRequest,
     NewShareLink,
@@ -102,6 +106,7 @@ views_router = APIRouter(prefix="/views", tags=["databases"])
 rows_router = APIRouter(prefix="/rows", tags=["databases"])
 threads_router = APIRouter(prefix="/comment-threads", tags=["comments"])
 comments_router = APIRouter(prefix="/comments", tags=["comments"])
+jobs_router = APIRouter(prefix="/jobs", tags=["exports"])
 
 
 class ChildrenParams(PageParams):
@@ -957,4 +962,61 @@ def _notification(item: InboxItem) -> NotificationResponse:
         comment_id=payload.get("comment_id"),
         excerpt=payload.get("excerpt"),
         access_level=payload.get("access_level"),
+        job_id=payload.get("job_id"),
     )
+
+
+# --- Exports and imports ---
+
+
+@router.post(
+    "/{page_id}/exports",
+    operation_id="exportPage",
+    status_code=HTTPStatus.ACCEPTED,
+    tags=["exports"],
+)
+async def export_page(
+    page_id: uuid.UUID, body: ExportRequest, actor: ActorDep, transfer: PageTransferDep
+) -> JobResponse:
+    """Start an export, which runs in the background. Ask for the job until it is `done`, then
+    download it. A notification tells the user when it is ready, too. Anyone who can see the
+    page can export it; pages inside it that they cannot see are left out."""
+    return JobResponse.model_validate(
+        await transfer.start_export(actor, page_id, body), from_attributes=True
+    )
+
+
+@router.post(
+    "/{page_id}/imports",
+    operation_id="importIntoPage",
+    status_code=HTTPStatus.ACCEPTED,
+    tags=["exports"],
+)
+async def import_into_page(
+    page_id: uuid.UUID, body: ImportRequest, actor: ActorDep, transfer: PageTransferDep
+) -> JobResponse:
+    """Replace the page's title and content with those of a Markdown, HTML, Word or PDF file
+    that was uploaded to the page. What was there before is kept as a version."""
+    return JobResponse.model_validate(
+        await transfer.start_import(actor, page_id, body), from_attributes=True
+    )
+
+
+@jobs_router.get("/{job_id}", operation_id="getJob")
+async def get_job(job_id: uuid.UUID, actor: ActorDep, transfer: PageTransferDep) -> JobResponse:
+    """Only the person who started it can see it."""
+    return JobResponse.model_validate(await transfer.get(actor, job_id), from_attributes=True)
+
+
+@jobs_router.get(
+    "/{job_id}/download",
+    operation_id="downloadExport",
+    status_code=HTTPStatus.FOUND,
+    response_class=RedirectResponse,
+)
+async def download_export(
+    job_id: uuid.UUID, actor: ActorDep, transfer: PageTransferDep
+) -> RedirectResponse:
+    """Go to the exported file. Exports can be downloaded for 7 days."""
+    url = await transfer.sign_download(actor, job_id)
+    return RedirectResponse(url, HTTPStatus.FOUND, {"Cache-Control": "no-store"})

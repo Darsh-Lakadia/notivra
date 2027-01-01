@@ -435,21 +435,23 @@ Index `(user_id, created_at DESC)` and a partial index `(user_id) WHERE read_at 
 
 Rows outlive their workspace, page and uploader, so that the objects can still be found and removed. Indexes `(workspace_id, created_at)`, `(page_id)`, `(uploaded_by)` and `(created_at) WHERE completed_at IS NULL`; the last serves the nightly job that deletes uploads not completed within two days. Previews, usage per workspace and removing files nobody refers to come in Phase 8.
 
-**`jobs`** (export and import, visible to users)
+**`jobs`** (export and import, visible to whoever started them; as built in Phase 10)
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
-| workspace_id, user_id | uuid | |
-| type | text CHECK IN ('export','import') | |
-| format | text CHECK IN ('pdf','docx','markdown','html','json') | |
-| status | text CHECK IN ('queued','running','succeeded','failed','cancelled') | |
-| params | jsonb | Page ID, include subpages, options |
-| progress | smallint | 0–100 |
-| result_file_id | uuid FK → files | |
-| error | jsonb | Problem-details shape |
+| workspace_id | uuid FK → workspaces ON DELETE CASCADE | |
+| user_id | uuid FK → users ON DELETE CASCADE | Who started it |
+| page_id | uuid FK → pages ON DELETE SET NULL | The page exported, or the page an import fills |
+| kind | text CHECK IN ('export','import') | |
+| format | text CHECK IN ('pdf','docx','markdown','html','json') | For imports, the format of the file |
+| status | text CHECK IN ('queued','running','done','failed') DEFAULT 'queued' | |
+| params | jsonb | `include_subpages` for exports, `file_id` for imports |
+| result_name, result_type, result_size | text, text, bigint | The exported file, stored at `exports/{id}/result` |
+| error | text | Why it failed, for the user |
+| warnings | jsonb | What an import could not bring over |
 | created_at, started_at, finished_at | timestamptz | |
 
-Index `(user_id, created_at DESC)`.
+Indexes `(user_id, created_at)` and `(finished_at)`; the second serves the nightly job that deletes jobs and their files after 7 days.
 
 ### 3.9 Audit
 

@@ -496,6 +496,20 @@ export type EmailRequest = {
 };
 
 /**
+ * ExportRequest
+ */
+export type ExportRequest = {
+    /**
+     * Format
+     */
+    format: 'pdf' | 'docx' | 'markdown' | 'html' | 'json';
+    /**
+     * Include Subpages
+     */
+    include_subpages?: boolean;
+};
+
+/**
  * FieldError
  *
  * One invalid input. `pointer` is a JSON pointer such as `/body/email`.
@@ -703,6 +717,18 @@ export type HiddenPage = {
 };
 
 /**
+ * ImportRequest
+ *
+ * A file uploaded to the page. Its content replaces the page's content.
+ */
+export type ImportRequest = {
+    /**
+     * File Id
+     */
+    file_id: string;
+};
+
+/**
  * InheritanceRequest
  */
 export type InheritanceRequest = {
@@ -763,6 +789,56 @@ export type InvitedWorkspace = {
      * Icon
      */
     icon: string | null;
+};
+
+/**
+ * JobResponse
+ */
+export type JobResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'export' | 'import';
+    /**
+     * Format
+     */
+    format: 'pdf' | 'docx' | 'markdown' | 'html' | 'json';
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'done' | 'failed';
+    /**
+     * Page Id
+     */
+    page_id: string | null;
+    /**
+     * Result Name
+     */
+    result_name: string | null;
+    /**
+     * Result Size
+     */
+    result_size: number | null;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Warnings
+     */
+    warnings: Array<string>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Finished At
+     */
+    finished_at: string | null;
 };
 
 /**
@@ -916,6 +992,10 @@ export type NotificationResponse = {
      */
     excerpt: string | null;
     access_level: AccessLevel | null;
+    /**
+     * Job Id
+     */
+    job_id: string | null;
 };
 
 /**
@@ -4020,6 +4100,66 @@ export type StartThreadResponses = {
 
 export type StartThreadResponse = StartThreadResponses[keyof StartThreadResponses];
 
+export type ExportPageData = {
+    body: ExportRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/exports';
+};
+
+export type ExportPageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ExportPageError = ExportPageErrors[keyof ExportPageErrors];
+
+export type ExportPageResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobResponse;
+};
+
+export type ExportPageResponse = ExportPageResponses[keyof ExportPageResponses];
+
+export type ImportIntoPageData = {
+    body: ImportRequest;
+    path: {
+        /**
+         * Page Id
+         */
+        page_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pages/{page_id}/imports';
+};
+
+export type ImportIntoPageErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type ImportIntoPageError = ImportIntoPageErrors[keyof ImportIntoPageErrors];
+
+export type ImportIntoPageResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobResponse;
+};
+
+export type ImportIntoPageResponse = ImportIntoPageResponses[keyof ImportIntoPageResponses];
+
 export type ListPagesData = {
     body?: never;
     path: {
@@ -5356,6 +5496,66 @@ export type SetValueResponses = {
 };
 
 export type SetValueResponse = SetValueResponses[keyof SetValueResponses];
+
+export type GetJobData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/v1/jobs/{job_id}';
+};
+
+export type GetJobErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type GetJobError = GetJobErrors[keyof GetJobErrors];
+
+export type GetJobResponses = {
+    /**
+     * Successful Response
+     */
+    200: JobResponse;
+};
+
+export type GetJobResponse = GetJobResponses[keyof GetJobResponses];
+
+export type DownloadExportData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/v1/jobs/{job_id}/download';
+};
+
+export type DownloadExportErrors = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DownloadExportError = DownloadExportErrors[keyof DownloadExportErrors];
+
+export type DownloadExportResponses = {
+    /**
+     * Problem details
+     */
+    default: ProblemDetails;
+};
+
+export type DownloadExportResponse = DownloadExportResponses[keyof DownloadExportResponses];
 
 export type SearchContentData = {
     body?: never;
