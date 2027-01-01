@@ -83,6 +83,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, so that a secret committed and removed again is found too.
+          fetch-depth: 0
+      - name: Secrets
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: 0.13.17
@@ -132,7 +140,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       COMPOSE_FILE: infra/compose/compose.dev.yaml
     steps:
@@ -146,6 +154,20 @@ jobs:
       - run: pnpm web exec playwright install --with-deps chromium
       - run: docker compose up --build --detach --wait --wait-timeout 300
       - run: pnpm web test:e2e
+      # Passive checks of the pages' headers and cookies. Rules in infra/zap/rules.tsv.
+      - name: ZAP baseline scan
+        run: |
+          mkdir -p zap && cp infra/zap/rules.tsv zap/ && chmod 777 zap
+          docker run --rm --network host --volume "$PWD/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:2.17.1@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8 \
+            zap-baseline.py -t http://localhost:3000 -m 2 -c rules.tsv -r report.html -I
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: zap-report
+          path: zap/report.html
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Show container logs
         if: failure()
         run: docker compose logs --no-color
