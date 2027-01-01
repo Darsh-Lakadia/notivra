@@ -182,6 +182,41 @@ test("two windows write at the same time", async ({ page, context, request }) =>
   await other.context().close();
 });
 
+// NFR-PERF-04: an edit is visible to others in under 300 ms. The second window has a browser of
+// its own, so every edit goes through the server. Fails at four times the target, as CI machines
+// are shared; the median is attached to the report.
+test("an edit reaches another window quickly", async ({ page, context, request }) => {
+  await signUp(page, request);
+  await openNewPage(page, "Quick");
+  await page.keyboard.type("Start");
+  await expectSaved(page);
+  const other = await openSecondWindow(page, context);
+  await expect(contentOf(other)).toContainText("Start");
+
+  const delays: number[] = [];
+  for (let index = 0; index < 15; index += 1) {
+    const word = ` w${index}`;
+    const seen = other.waitForFunction(
+      (text) => document.querySelector('[aria-label="Page content"]')?.textContent?.includes(text),
+      word,
+      { polling: "raf" },
+    );
+    const start = Date.now();
+    await page.keyboard.type(word);
+    await seen;
+    // The first edits also open the connection's buffers and compile code.
+    if (index >= 5) delays.push(Date.now() - start);
+  }
+  delays.sort((a, b) => a - b);
+  const median = delays[Math.floor(delays.length / 2)]!;
+  test.info().annotations.push({
+    type: "median time until another window shows an edit",
+    description: `${median} ms (target 300 ms)`,
+  });
+  expect(median).toBeLessThan(4 * 300);
+  await other.context().close();
+});
+
 test("keep writing without a connection", async ({ page, context, request }) => {
   await signUp(page, request);
   await openNewPage(page, "Train");
