@@ -13,6 +13,7 @@ from app.core.pagination import PageParams
 from app.core.realtime import Realtime
 from app.modules.documents.content import (
     find_references,
+    from_prosemirror,
     load_document,
     new_state,
     read_title,
@@ -94,6 +95,30 @@ class DocumentService:
         return (
             None if stored is None else to_prosemirror(load_document(stored.state, stored.updates))
         )
+
+    async def write(
+        self,
+        realtime: Realtime,
+        page_id: uuid.UUID,
+        *,
+        title: str,
+        content: dict[str, Any],
+        written_by: uuid.UUID,
+    ) -> None:
+        """Replace the title and content, as an import does. What was there before is kept as a
+        revision, so that it can be brought back."""
+        source = from_prosemirror(title, content)
+        await self._documents.lock(page_id)
+        stored = await self._documents.load(page_id)
+        if stored is None:
+            await self._documents.create(page_id, source.get_update())
+            return
+        current = load_document(stored.state, stored.updates)
+        self._add_revision(page_id, current, name=None, created_by=written_by)
+        update = replace_content(load_document(stored.state, stored.updates), source)
+        if update is not None:
+            await self._documents.append({page_id: update})
+            realtime.document_changed(self._session, page_id, update)
 
     # --- Revisions ---
 

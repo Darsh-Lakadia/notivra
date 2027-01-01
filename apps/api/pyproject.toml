@@ -11,16 +11,21 @@ dependencies = [
   "celery[redis]>=5.7",
   "fastapi>=0.168",
   "jinja2>=3.1",
+  "mammoth>=1.11",
+  "markdown-it-py>=4",
+  "mdit-py-plugins>=0.5",
   "pillow>=12",
   "pycrdt>=0.14",
   "pydantic-settings>=2.16",
   "pydantic[email]>=2.12",
   "pypdfium2>=5",
+  "python-docx>=1.2",
   "redis>=6",
   "sqlalchemy[asyncio]>=2.1",
   "structlog>=26.1",
   "tzdata>=2026.6",
   "uvicorn[standard]>=0.58",
+  "weasyprint>=66",
 ]
 
 [dependency-groups]
@@ -69,7 +74,7 @@ files = ["app", "migrations", "scripts", "tests"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 
 [[tool.mypy.overrides]]
-module = ["testcontainers.*", "pypdfium2.*"]
+module = ["testcontainers.*", "pypdfium2.*", "weasyprint.*", "mammoth.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -105,7 +110,7 @@ layers = [
 ]
 containers = [
   "app.modules.audit", "app.modules.auth", "app.modules.comments", "app.modules.databases",
-  "app.modules.documents", "app.modules.files", "app.modules.health",
+  "app.modules.documents", "app.modules.files", "app.modules.health", "app.modules.jobs",
   "app.modules.notifications", "app.modules.pages", "app.modules.search",
   "app.modules.sessions", "app.modules.users",
   "app.modules.workspaces",
@@ -119,4 +124,5 @@ ancestors = ["app.modules"]
 # Allowlist from ADR-0014.
 [tool.pip-licenses]
 partial-match = true
-allow-only = "MIT;BSD;Apache;ISC;Python Software Foundation;PSF;Mozilla Public License 2.0;MPL-2.0;Unlicense;0BSD"
+# Pyphen, which WeasyPrint uses for hyphens, is offered under GPL, LGPL or MPL-1.1: we use MPL-1.1.
+allow-only = "MIT;BSD;Apache;ISC;Python Software Foundation;PSF;Mozilla Public License 2.0;MPL-2.0;MPL-1.1;Unlicense;0BSD"

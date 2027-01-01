@@ -99,6 +99,9 @@ MATRIX = [
     Rule("POST", f"{F}/parts", ("owner",), {"numbers": [1]}, accepted=(409,), page=True),
     Rule("POST", f"{F}/complete", ("owner",), {}, page=True),
     Rule("GET", f"{P}/backlinks", MEMBERS, page=True),
+    Rule("POST", f"{P}/exports", MEMBERS, {"format": "json"}, page=True),
+    # Past the access checks, the picture is refused as something to import.
+    Rule("POST", f"{P}/imports", MEMBERS, {"file_id": "{file}"}, accepted=(422,), page=True),
     Rule("GET", f"{P}/sharing", MEMBERS, page=True),
     Rule("GET", f"{P}/comments", MEMBERS, page=True),
     Rule("POST", f"{P}/comments", MEMBERS, {"id": "{new}", "body": COMMENT}, page=True),
@@ -164,6 +167,9 @@ PERSONAL = {
     ("POST", "/invitations/{invitation_id}/decline"),
     # Also possible after losing access to the page.
     ("DELETE", "/pages/{page_id}/favorite"),
+    # Only for the person who started the export or import: covered in test_exports.py.
+    ("GET", "/jobs/{job_id}"),
+    ("GET", "/jobs/{job_id}/download"),
 }
 
 PUBLIC = {

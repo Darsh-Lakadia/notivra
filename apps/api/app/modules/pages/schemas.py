@@ -326,6 +326,8 @@ class NotificationResponse(BaseModel):
     excerpt: str | None
     # For `share`: the access that was given.
     access_level: AccessLevel | None
+    # For `export_ready` and `import_done`: the export or import.
+    job_id: uuid.UUID | None
 
 
 class NotificationParams(PageParams):
@@ -334,3 +336,39 @@ class NotificationParams(PageParams):
 
 class UnreadCount(BaseModel):
     count: int
+
+
+# --- Exports and imports ---
+
+ExportFormatName = Literal["pdf", "docx", "markdown", "html", "json"]
+JobStatus = Literal["queued", "running", "done", "failed"]
+
+
+class ExportRequest(BaseModel):
+    format: ExportFormatName
+    # With the pages inside it, and inside those. Markdown and HTML then come as a ZIP file.
+    include_subpages: bool = False
+
+
+class ImportRequest(BaseModel):
+    """A file uploaded to the page. Its content replaces the page's content."""
+
+    file_id: uuid.UUID
+
+
+class JobResponse(BaseModel):
+    id: uuid.UUID
+    kind: Literal["export", "import"]
+    # What was exported to, or imported from.
+    format: ExportFormatName
+    status: JobStatus
+    page_id: uuid.UUID | None
+    # For a finished export: the file to download.
+    result_name: str | None
+    result_size: int | None
+    # Why it failed.
+    error: str | None
+    # What an import could not bring over.
+    warnings: list[str]
+    created_at: datetime
+    finished_at: datetime | None

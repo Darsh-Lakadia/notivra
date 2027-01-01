@@ -94,6 +94,35 @@ def to_prosemirror(document: Doc[Any]) -> dict[str, Any]:
     return {"type": "doc", "content": list(_convert_children(fragment))}
 
 
+def from_prosemirror(title: str, content: dict[str, Any]) -> Doc[Any]:
+    """A document with this title and content, as the editor would store it."""
+    document: Doc[Any] = Doc()
+    fragment = document.get(CONTENT, type=XmlFragment)
+    text = document.get(TITLE, type=Text)
+    with document.transaction():
+        _append_nodes(fragment, content.get("content", []))
+        text.insert(0, title)
+    return document
+
+
+def _append_nodes(parent: XmlFragment | XmlElement, nodes: Iterable[dict[str, Any]]) -> None:
+    text: XmlText | None = None
+    for node in nodes:
+        if node["type"] == "text":
+            if text is None:
+                text = parent.children.append(XmlText())
+            # Marks without attributes are stored with empty ones, as the editor does.
+            marks = {mark["type"]: mark.get("attrs") or {} for mark in node.get("marks", [])}
+            text.insert(len(text), node.get("text", ""), marks or None)
+            continue
+        text = None
+        attributes = {
+            name: value for name, value in node.get("attrs", {}).items() if value is not None
+        }
+        element = parent.children.append(XmlElement(node["type"], attributes))
+        _append_nodes(element, node.get("content", []))
+
+
 def find_references(snapshot: dict[str, Any]) -> set[Reference]:
     """IDs come from the browser, so anything that is not a valid one is left out."""
     found: set[Reference] = set()

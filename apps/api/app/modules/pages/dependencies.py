@@ -12,6 +12,7 @@ from app.modules.pages.inbox import PageInbox
 from app.modules.pages.revisions import PageRevisions
 from app.modules.pages.service import PageService
 from app.modules.pages.sharing import PageSharing
+from app.modules.pages.transfer import PageTransfer
 
 
 def get_page_service(request: Request, session: SessionDep, audit: AuditDep) -> PageService:
@@ -74,3 +75,11 @@ def get_page_inbox(request: Request, session: SessionDep) -> PageInbox:
 
 
 PageInboxDep = Annotated[PageInbox, Depends(get_page_inbox)]
+
+
+def get_page_transfer(request: Request, session: SessionDep) -> PageTransfer:
+    state = request.app.state
+    return PageTransfer(session, jobs=state.jobs, storage=state.storage)
+
+
+PageTransferDep = Annotated[PageTransfer, Depends(get_page_transfer)]
