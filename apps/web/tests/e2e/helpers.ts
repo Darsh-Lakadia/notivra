@@ -1,7 +1,17 @@
-import { type APIRequestContext, type Browser, expect, type Page } from "@playwright/test";
+import { appendFileSync } from "node:fs";
+
+import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:18025";
 export const PASSWORD = "correct horse battery";
+
+/** A measured time: in the test's report, and in the CI job's summary. */
+export function recordTime(name: string, milliseconds: number, targetMs: number) {
+  const description = `${milliseconds.toFixed(1)} ms (target ${targetMs} ms)`;
+  test.info().annotations.push({ type: name, description });
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) appendFileSync(summary, `- ${name}: ${description}\n`);
+}
 
 export const uniqueEmail = () => `e2e-${crypto.randomUUID()}@example.com`;
 

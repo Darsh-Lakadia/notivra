@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
-import { signUp } from "./helpers";
+import { recordTime, signUp } from "./helpers";
 
 const titleOf = (page: Page) => page.getByRole("textbox", { name: "Title" });
 const contentOf = (page: Page) => page.getByRole("textbox", { name: "Page content" });
@@ -209,10 +209,7 @@ test("an edit reaches another window quickly", async ({ page, context, request }
   }
   delays.sort((a, b) => a - b);
   const median = delays[Math.floor(delays.length / 2)]!;
-  test.info().annotations.push({
-    type: "median time until another window shows an edit",
-    description: `${median} ms (target 300 ms)`,
-  });
+  recordTime("Median time until another window shows an edit", median, 300);
   expect(median).toBeLessThan(4 * 300);
   await other.context().close();
 });
