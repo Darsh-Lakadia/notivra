@@ -53,7 +53,7 @@ function DeleteAccountForm() {
   const { errors } = form.formState;
 
   return (
-    <form noValidate onSubmit={form.handleSubmit((body) => remove.mutate({ body }))}>
+    <form method="post" noValidate onSubmit={form.handleSubmit((body) => remove.mutate({ body }))}>
       <FieldGroup>
         <PasswordField
           autoComplete="current-password"

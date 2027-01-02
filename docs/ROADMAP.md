@@ -483,7 +483,18 @@ Files are not copied when a page moves to another workspace; they stay readable 
 | M11.2 Security (M) | Review against OWASP ASVS L2; ZAP baseline scan; dependency audit; CSP tightening; secrets scan; permission-matrix completeness | No high or critical findings open |
 | M11.3 Accessibility and devices (M) | axe-core in Playwright; screen-reader passes; Playwright on Chromium, Firefox and WebKit; mobile viewports | WCAG 2.2 AA checks pass; works on iOS Safari and Android Chrome |
 
-**Phase 11 report.**
+### Changes made during Phase 11
+
+| Planned | Now | Why |
+|---|---|---|
+| `EXPLAIN ANALYZE` review of every key query | A test that explains every query of the main screens with sequential scans off, plus scale tests at 10k pages, 1M search chunks and 100k rows in their own CI job | Runs on every pull request, so a missing index is caught when it is introduced, not in a later review |
+| Locust load test (API + WebSocket), Lighthouse CI, py-spy, bundle analysis | A Locust script for the API; results, the WebSocket script, Lighthouse and bundle sizes move to Phase 12 | They need the production build on a real server; CI's numbers would mislead ([PERFORMANCE](PERFORMANCE.md)) |
+| Screen-reader passes | axe-core (WCAG 2.2 AA) on every main screen and dialog, in both themes; a pass with NVDA and VoiceOver is part of the go-live checks (M12.3) | Needs a person; automated checks catch most structural problems |
+| Playwright on Chromium, Firefox and WebKit | Chromium and a phone on every pull request; Firefox, WebKit and an iPhone every night | The other engines double the e2e time of each pull request |
+| Malware scanning of uploads (SECURITY_GUIDE) | Moved to Phase 12 as an optional ClamAV service | ClamAV needs about 1 GB of memory. Files are never run or shown as HTML |
+| — | Leaked passwords are refused (Pwned Passwords) | Listed as optional in the architecture; cheap, and ASVS Level 2 asks for it |
+
+**Phase 11 report:** `docs/reports/phase-11-report.pdf`.
 
 ---
 
@@ -508,5 +519,6 @@ Files are not copied when a page moves to another workspace; they stay readable 
 | DEVELOPMENT_GUIDE, TESTING_GUIDE | Phase 3 | Every phase |
 | API_DOCUMENTATION (generated + narrative) | Phase 3 | Every API change |
 | SECURITY_GUIDE | Phase 4 | Phases 4, 9, 11 |
+| SECURITY_REVIEW, PERFORMANCE | Phase 11 | Phase 12 |
 | DEPLOYMENT_GUIDE | Phase 4 (staging) | Phase 12 |
 | BRAND_IDENTITY | After the name is approved | — |

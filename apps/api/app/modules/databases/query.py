@@ -66,8 +66,11 @@ class PropertyInfo:
     result_type: str | None = None
 
 
-def rows_of(database_id: uuid.UUID) -> ColumnElement[bool]:
+def rows_of(workspace_id: uuid.UUID, database_id: uuid.UUID) -> ColumnElement[bool]:
+    # With the workspace, the index of children gives the rows in their order, so a page of
+    # results reads only its rows instead of all of them.
     return and_(
+        pages.c.workspace_id == workspace_id,
         pages.c.parent_id == database_id,
         pages.c.kind == "row",
         pages.c.deleted_at.is_(None),

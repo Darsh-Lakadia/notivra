@@ -156,7 +156,7 @@ function ToolbarButton({
     <Button
       variant="ghost"
       size="sm"
-      className={cn("h-7 px-2", active ? "text-primary" : "text-muted-foreground")}
+      className={cn("h-7 px-2", active ? "text-link" : "text-muted-foreground")}
       {...props}
     >
       {children}

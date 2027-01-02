@@ -653,10 +653,10 @@ class DatabaseService:
         }
 
     async def query(
-        self, database_id: uuid.UUID, request: QueryRequest
+        self, workspace_id: uuid.UUID, database_id: uuid.UUID, request: QueryRequest
     ) -> tuple[list[RowResponse], str | None]:
         infos = await self._infos(database_id)
-        conditions = [rows_of(database_id), search(request.search)]
+        conditions = [rows_of(workspace_id, database_id), search(request.search)]
         if request.filter is not None:
             conditions.append(compile_filter(request.filter, infos))
         if request.group is not None:
@@ -678,12 +678,14 @@ class DatabaseService:
             cursor = cursor_after(keys, rows[-1])
         return await self._responses(database_id, rows), cursor
 
-    async def groups(self, database_id: uuid.UUID, request: GroupsRequest) -> list[Group]:
+    async def groups(
+        self, workspace_id: uuid.UUID, database_id: uuid.UUID, request: GroupsRequest
+    ) -> list[Group]:
         infos = await self._infos(database_id)
         info = infos.get(request.property_id)
         if info is None or not can_group(info):
             raise ValidationFailed("Rows cannot be grouped by this property.", code="invalid_group")
-        conditions = [rows_of(database_id), search(request.search)]
+        conditions = [rows_of(workspace_id, database_id), search(request.search)]
         if request.filter is not None:
             conditions.append(compile_filter(request.filter, infos))
         base = and_(*conditions)

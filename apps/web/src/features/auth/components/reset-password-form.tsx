@@ -58,6 +58,7 @@ export function ResetPasswordForm() {
     <>
       <AuthHeading title="Choose a new password" />
       <form
+        method="post"
         noValidate
         onSubmit={form.handleSubmit(({ password }) =>
           reset.mutate({ body: { password, token: token ?? "" } }),

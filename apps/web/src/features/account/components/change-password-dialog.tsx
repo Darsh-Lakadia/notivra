@@ -61,7 +61,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const { errors } = form.formState;
 
   return (
-    <form noValidate onSubmit={form.handleSubmit((body) => change.mutate({ body }))}>
+    <form method="post" noValidate onSubmit={form.handleSubmit((body) => change.mutate({ body }))}>
       <FieldGroup>
         <PasswordField
           label="Current password"

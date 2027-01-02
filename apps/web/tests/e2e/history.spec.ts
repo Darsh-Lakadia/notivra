@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { signUp } from "./helpers";
+import { recordTime, signUp } from "./helpers";
 
 const contentOf = (page: Page) => page.getByRole("textbox", { name: "Page content" });
 
@@ -97,10 +97,7 @@ for (const [blocks, target] of [
       [...(window as unknown as { keyDelays: number[] }).keyDelays].sort((a, b) => a - b),
     );
     const median = delays[Math.floor(delays.length / 2)]!;
-    test.info().annotations.push({
-      type: `median key delay at ${blocks} blocks`,
-      description: `${median.toFixed(1)} ms (target ${target} ms)`,
-    });
+    recordTime(`Median key delay at ${blocks} blocks`, median, target);
     // Shared CI machines take 60 to 75 ms for a frame however small the page is, so the check
     // only catches pages that get much slower. The target is in the report above.
     expect(median).toBeLessThan(Math.max(target * 4, 100));

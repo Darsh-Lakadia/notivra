@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.client_info import ClientInfo
+from app.core.errors import FieldError, ValidationFailed
 from app.core.jobs import Jobs
 from app.core.rate_limit import Limit, RateLimiter
 from app.core.security import (
@@ -16,6 +17,7 @@ from app.core.security import (
     new_token,
     verify_password,
 )
+from app.integrations.leaked_passwords import is_leaked
 from app.modules.audit.service import AuditService
 from app.modules.auth.exceptions import (
     EmailNotVerified,
@@ -69,8 +71,10 @@ class AuthService:
         audit: AuditService,
         limiter: RateLimiter,
         jobs: Jobs,
+        check_leaked_passwords: bool = False,
     ) -> None:
         self._session = session
+        self._check_leaked = check_leaked_passwords
         self._tokens = TokenRepository(session)
         self._users = users
         self._sessions = sessions
@@ -88,6 +92,7 @@ class AuthService:
         """
         await self._limiter.hit(REGISTER_PER_IP, client.ip or "")
         await self._limiter.hit(EMAILS_PER_ADDRESS, email.casefold())
+        await self._refuse_leaked(password)
         user_id = await self._users.register(
             email=email, password_hash=await hash_password(password), display_name=display_name
         )
@@ -118,6 +123,8 @@ class AuthService:
         self._audit.record("auth.email_verified", actor_id=user.id, client=client)
 
     async def reset_password(self, *, token: str, password: str, client: ClientInfo) -> None:
+        # Before the link is used up, so that it still works with another password.
+        await self._refuse_leaked(password)
         _, user = await self._consume(token, TokenPurpose.RESET_PASSWORD, client)
         # The link arrived at the address, which is all that verification proves.
         await self._activate(user)
@@ -172,6 +179,7 @@ class AuthService:
         self, actor: Actor, *, current: str, new: str, client: ClientInfo
     ) -> None:
         user = await self.confirm_password(actor, current, client)
+        await self._refuse_leaked(new, "new_password")
         await self._set_password(user, new, keep_session=actor.session_id)
         self._audit.record("auth.password_changed", actor_id=user.id, client=client)
 
@@ -219,6 +227,19 @@ class AuthService:
     async def _activate(self, user: User) -> None:
         if self._users.mark_email_verified(user):
             await create_personal_workspace(self._session, user)
+
+    async def _refuse_leaked(self, password: str, field: str = "password") -> None:
+        if self._check_leaked and await is_leaked(password):
+            message = (
+                "This password appeared in a data breach, so others may try it. Choose another."
+            )
+            raise ValidationFailed(
+                message,
+                code="password_leaked",
+                errors=[
+                    FieldError(pointer=f"/body/{field}", code="password_leaked", message=message)
+                ],
+            )
 
     async def _set_password(
         self, user: User, password: str, *, keep_session: uuid.UUID | None

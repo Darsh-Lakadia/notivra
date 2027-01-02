@@ -8,10 +8,16 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getQueryClient } from "@/lib/query-client";
 
-export function Providers({ children }: { children: ReactNode }) {
+/** `nonce` lets the theme's inline script run under the Content-Security-Policy. */
+export function Providers({ children, nonce }: { children: ReactNode; nonce: string | undefined }) {
   return (
     <QueryClientProvider client={getQueryClient()}>
-      <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        disableTransitionOnChange
+        nonce={nonce}
+      >
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
       </ThemeProvider>

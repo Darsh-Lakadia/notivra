@@ -1,7 +1,18 @@
-import { type APIRequestContext, type Browser, expect, type Page } from "@playwright/test";
+import { appendFileSync } from "node:fs";
+
+import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:18025";
 export const PASSWORD = "correct horse battery";
+
+/** A measured time: in the test's report, and in the CI job's summary. */
+export function recordTime(name: string, milliseconds: number, targetMs: number) {
+  const description = `${milliseconds.toFixed(1)} ms (target ${targetMs} ms)`;
+  test.info().annotations.push({ type: name, description });
+  process.stdout.write(`${name}: ${description}\n`);
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) appendFileSync(summary, `- ${name}: ${description}\n`);
+}
 
 export const uniqueEmail = () => `e2e-${crypto.randomUUID()}@example.com`;
 
@@ -58,7 +69,10 @@ export async function openSettings(page: Page, section: string) {
   const dialog = page.getByRole("dialog");
   // Right after a page load, React may not listen to clicks yet.
   await expect(async () => {
-    await page.getByRole("button", { name: "Settings", exact: true }).click({ timeout: 1000 });
+    // A click that opened the dialog slowly must not be repeated: the dialog hides the button.
+    if (!(await dialog.isVisible())) {
+      await page.getByRole("button", { name: "Settings", exact: true }).click({ timeout: 1000 });
+    }
     await expect(dialog).toBeVisible({ timeout: 1000 });
   }).toPass();
   await dialog.getByRole("button", { name: section, exact: true }).click();

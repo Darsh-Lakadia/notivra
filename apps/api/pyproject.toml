@@ -5,6 +5,8 @@ description = "Backend API, realtime gateway and background workers"
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "aiobotocore>=3.10.0",
+  # Also what aiobotocore uses. Asks Pwned Passwords about new passwords.
+  "aiohttp>=3.12",
   "alembic>=1.20",
   "argon2-cffi>=25.1",
   "asyncpg>=0.32",
@@ -44,6 +46,8 @@ dev = [
   "testcontainers>=4.15",
   "types-aiobotocore[s3]>=3.10.0",
 ]
+# Only for load tests against a staging stack: `uv run --group load locust`.
+load = ["locust>=2.40"]
 
 [tool.uv]
 package = false
@@ -65,6 +69,8 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+# Simulated people choose at random; nothing here is a secret.
+"loadtests/**" = ["S311"]
 
 [tool.mypy]
 strict = true
@@ -82,7 +88,8 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
-addopts = ["--strict-markers", "--strict-config", "-ra"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not scale"]
+markers = ["scale: minutes-long measurements with large data, run by CI's scale job"]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

@@ -1,8 +1,8 @@
 # Project Status
 
-**Last updated:** 2027-01-01
-**Current phase:** Phase 11 IN PROGRESS
-**Current milestone:** M11.2 security. M4.5 waits for a host
+**Last updated:** 2027-01-02
+**Current phase:** Phase 11 COMPLETED
+**Current milestone:** Phase 12 next. M4.5 waits for a host
 **Branch:** `feat/phase-11-hardening`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
@@ -22,8 +22,16 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 8 | Search and files completion | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-8-report.pdf) |
 | 9 | Collaboration | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-9-report.pdf) |
 | 10 | Export and import | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-10-report.pdf) |
-| 11 | Performance and security | IN PROGRESS | |
+| 11 | Performance and security | COMPLETED | Merged 2027-01-02. [Report](docs/reports/phase-11-report.pdf), [SECURITY_REVIEW](docs/SECURITY_REVIEW.md), [PERFORMANCE](docs/PERFORMANCE.md) |
 | 12 | Production deployment | NOT STARTED | |
+
+## Phase 11 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M11.1 Performance | COMPLETED | Measured on CI; load tests, Lighthouse and the WebSocket load test need staging (Phase 12) |
+| M11.2 Security | COMPLETED | No high or critical findings. No two-factor authentication (a later feature); malware scanning moves to Phase 12 |
+| M11.3 Accessibility and devices | COMPLETED | axe-core passes on every main screen. A screen-reader pass and real devices are part of the go-live checks (M12.3) |
 
 ## Phase 10 milestones
 
@@ -64,7 +72,7 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | M6.1 Collaborative document core | COMPLETED | `/ws/events` moves to Phase 9 |
 | M6.2 Blocks and formatting | COMPLETED | |
 | M6.3 Editor interaction | COMPLETED | Undo limit with very long histories, see the roadmap |
-| M6.4 Autosave states, offline and recovery | COMPLETED | Reloading while offline needs the PWA (Phase 11) |
+| M6.4 Autosave states, offline and recovery | COMPLETED | Reloading while offline needs the PWA offline shell, a later feature (REQUIREMENTS, scope) |
 | M6.5 Core files | COMPLETED | Previews and the remaining file features come in Phase 8 |
 | M6.6 Page history | COMPLETED | |
 | M6.7 Long-document performance | COMPLETED | Measured in CI on the development build. A laptop measurement of the production build is still to be done |

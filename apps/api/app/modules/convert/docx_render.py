@@ -71,6 +71,16 @@ class _Writer:
     def __init__(self, document: WordDocument, context: ExportContext) -> None:
         self._document = document
         self._context = context
+        self._style_ids: dict[str, str] = {}
+
+    def paragraph(self, target: Container, style: str) -> Paragraph:
+        """A paragraph with a style. python-docx looks a style up by name through all styles on
+        every assignment, which made long documents take minutes, so the ID is looked up once."""
+        if style not in self._style_ids:
+            self._style_ids[style] = self._document.styles[style].style_id
+        paragraph = target.add_paragraph()
+        paragraph._p.get_or_add_pPr().style = self._style_ids[style]
+        return paragraph
 
     def blocks(self, target: Container, nodes: list[Node], *, depth: int = 0) -> None:
         for node in nodes:
@@ -83,16 +93,16 @@ class _Writer:
                 self.inline(target.add_paragraph(), children(node))
             case "heading":
                 level = heading_level(node)
-                self.inline(target.add_paragraph(style=f"Heading {level}"), children(node))
+                self.inline(self.paragraph(target, f"Heading {level}"), children(node))
             case "bulletList" | "orderedList" | "taskList" as kind:
                 self.list_block(target, node, kind, depth)
             case "blockquote":
                 for child in children(node):
-                    self.inline(target.add_paragraph(style="Quote"), children(child))
+                    self.inline(self.paragraph(target, "Quote"), children(child))
             case "callout":
                 icon = str(values.get("icon") or DEFAULT_CALLOUT_ICON)
                 for index, child in enumerate(children(node)):
-                    paragraph = target.add_paragraph(style="Intense Quote")
+                    paragraph = self.paragraph(target, "Intense Quote")
                     if index == 0:
                         paragraph.add_run(f"{icon} ")
                     self.inline(paragraph, children(child))
@@ -109,7 +119,7 @@ class _Writer:
                 _bottom_border(target.add_paragraph())
             case "details":
                 summary, *rest = children(node) or [{}]
-                self.inline(target.add_paragraph(style="Heading 4"), children(summary))
+                self.inline(self.paragraph(target, "Heading 4"), children(summary))
                 self.blocks(target, rest, depth=depth)
             case "detailsContent" | "doc":
                 self.blocks(target, children(node), depth=depth)
@@ -134,7 +144,7 @@ class _Writer:
         style = style if level == 0 else f"{style} {level + 1}"
         for item in children(node):
             first, *rest = children(item) or [{"type": "paragraph"}]
-            paragraph = target.add_paragraph(style=style)
+            paragraph = self.paragraph(target, style)
             if item.get("type") == "taskItem":
                 paragraph.add_run("☑ " if attrs(item).get("checked") is True else "☐ ")
             self.inline(paragraph, children(first) if first.get("type") == "paragraph" else [])
@@ -178,7 +188,7 @@ class _Writer:
         inches = _FULL_WIDTH * (width / 100 if isinstance(width, int | float) and width else 1)
         target.add_paragraph().add_run().add_picture(io.BytesIO(picture), width=Inches(inches))
         if caption:
-            target.add_paragraph(caption, style="Caption")
+            self.paragraph(target, "Caption").add_run(caption)
 
     def inline(self, paragraph: Paragraph, nodes: list[Node]) -> None:
         for node in nodes:
@@ -202,10 +212,15 @@ class _Writer:
         names = {str(mark.get("type")): attrs(mark) for mark in applied}
         href = safe_link(names["link"].get("href")) if "link" in names else None
         run = _hyperlink_run(paragraph, href, text) if href else paragraph.add_run(text)
-        run.bold = "bold" in names or None
-        run.italic = "italic" in names or None
-        run.underline = "underline" in names or href is not None or None
-        run.font.strike = "strike" in names or None
+        # Only what applies: each property set, even to None, adds XML to the run.
+        if "bold" in names:
+            run.bold = True
+        if "italic" in names:
+            run.italic = True
+        if "underline" in names or href is not None:
+            run.underline = True
+        if "strike" in names:
+            run.font.strike = True
         if "code" in names:
             run.font.name = _MONOSPACE
         if name := color(names.get("textColor", {}).get("color")):

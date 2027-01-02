@@ -7,6 +7,7 @@ What protects accounts today, where it lives in the code, and what is still miss
 - Argon2id with 19 MiB of memory, 2 iterations and 1 lane (`app/core/security.py`). A hash with older parameters is replaced at the next login.
 - 12 to 128 characters. No composition rules.
 - Changing the password or the email address and deleting the account ask for the password again. A wrong one gives `403 wrong_password`, not `401`, because the session is still valid.
+- Passwords known from data breaches are refused with `422 password_leaked`, when registering, resetting or changing the password (`app/integrations/leaked_passwords.py`). Only the first 5 characters of the password's SHA-1 hash go to Pwned Passwords, and the answer is padded. On by default in staging and production (`CHECK_LEAKED_PASSWORDS`). When the service cannot be reached the password is accepted, so an outage locks nobody out. The API needs outbound HTTPS to `api.pwnedpasswords.com`.
 
 ## Sessions
 
@@ -24,6 +25,14 @@ Every request that changes something must pass both checks (`app/core/csrf.py`):
 
 1. `Origin`, or `Referer` if there is no `Origin`, is the web app's own address.
 2. With a session cookie, `X-CSRF-Token` matches a value derived from the session token. The web client adds it from the `csrf` cookie.
+
+## Headers and Content-Security-Policy
+
+- Every page gets a Content-Security-Policy with a new nonce (`apps/web/src/proxy.ts`). Scripts run only with the nonce or when loaded by such a script (`'strict-dynamic'`). There is no `eval` in production, no plugins, no frames, and forms post only to the app. Images and video may come from the storage (`STORAGE_PUBLIC_URL`); the browser connects only to the app and the storage.
+- Styles allow `'unsafe-inline'`, because the editor and Radix set `style` attributes. That cannot run scripts.
+- `next.config.ts` adds `X-Frame-Options: DENY`, `nosniff`, a referrer policy and a `Permissions-Policy` to every answer of the web app.
+- Every API answer has `Cache-Control: no-store`, `nosniff`, `Referrer-Policy: no-referrer`, frame denial and `Content-Security-Policy: default-src 'none'` (`app/core/middleware.py`), except the interactive API docs.
+- `e2e/security.spec.ts` fails when the policy blocks anything during sign-up, editing and an upload. CI also runs a ZAP baseline scan; its rules are in `infra/zap/rules.tsv`.
 
 ## Accounts cannot be discovered
 
@@ -85,10 +94,11 @@ Limits are off in the local Compose stack (`RATE_LIMITS_ENABLED=false`). Staging
 
 ## Known gaps
 
+The review against OWASP ASVS Level 2 is in [SECURITY_REVIEW](SECURITY_REVIEW.md).
+
 | Gap | Planned |
 |---|---|
-| Common or leaked passwords are accepted. The architecture lists a check as optional | Phase 11 |
+| No two-factor authentication (AUTH-09, a later feature) | Later: TOTP and passkeys |
 | The database does not yet stop the app from changing `audit_logs`. This needs a separate database role | M4.5 |
-| No Content Security Policy yet. It must allow the storage's origin for images and video | Phase 11 |
-| Uploaded files are not scanned for malware | Phase 11 |
+| Uploaded files are not scanned for malware. ClamAV needs about 1 GB of memory; files are never run or shown as HTML | Phase 12, as an optional service |
 | CVE-2026-137940 in Pillow (ImageMath with crafted TIFF files) has no fix yet. CI ignores it: previews never use ImageMath, and Pillow is limited to PNG, JPEG, GIF, WebP and AVIF | Remove the exception when a fixed Pillow is released |

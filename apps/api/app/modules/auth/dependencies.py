@@ -27,6 +27,7 @@ def get_auth_service(
         audit=audit,
         limiter=limiter,
         jobs=request.app.state.jobs,
+        check_leaked_passwords=request.app.state.settings.checks_leaked_passwords,
     )
 
 

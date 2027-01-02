@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Security
+- Passwords that appeared in data breaches are refused when deployed. Only the first characters of the password's hash leave the server.
+- A Content-Security-Policy with a new nonce for every page, and strict security headers on every answer of the API.
+- The sign-in and account forms always post, so a password never ends up in the address, even when the form is sent before the page has loaded.
+- CI scans the whole history for secrets and runs an OWASP ZAP baseline scan. The review against OWASP ASVS Level 2 is in `docs/SECURITY_REVIEW.md`.
+
 ### Added
 - Export a page as PDF, Word, Markdown, HTML or JSON from its menu, with the pages inside it if wanted. PDFs have a cover and contents when there are several pages. Markdown and HTML with files or pages inside come as a ZIP file. The inbox says when an export is ready, and it can be downloaded for 7 days.
 - Import Markdown, HTML, Word and PDF files: from the sidebar as a new page, or into a page from its menu. Pictures in the file come along. What the page said before stays in its history.
@@ -72,6 +78,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - Changing a workspace's icon and name quickly after each other no longer shows the old icon.
+- Grey text is readable on hover and selection backgrounds, and white text on blue buttons in the dark theme (WCAG AA contrast). To-do checkboxes are easier to hit.
+- Large databases answer faster: an unsorted page of rows no longer reads every row first.
+- Exporting long pages as Word is about 40% faster.
 
 ### Changed
 - README now describes the approved repository structure and links to the planning documents.

@@ -440,3 +440,24 @@ async def test_one_address_cannot_be_flooded_with_email(
 
     assert statuses == [202, 202, 429]
     assert len(jobs.sent) == 3
+
+
+@pytest.mark.usefixtures("clean_state")
+async def test_a_password_from_a_data_breach_is_refused(
+    settings: Settings, jobs: RecordingCelery, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def leaked(password: str) -> bool:
+        return password == PASSWORD
+
+    monkeypatch.setattr("app.modules.auth.service.is_leaked", leaked)
+    app = create_app(settings.model_copy(update={"check_leaked_passwords": True}))
+    app.state.jobs._celery = jobs
+    async with running_client(app) as client:
+        response = await client.post("/api/v1/auth/register", json=REGISTRATION)
+        assert response.status_code == 422
+        assert response.json()["code"] == "password_leaked"
+        assert [error["pointer"] for error in response.json()["errors"]] == ["/body/password"]
+        assert jobs.sent == []
+
+        other = REGISTRATION | {"password": OTHER_PASSWORD}
+        assert (await client.post("/api/v1/auth/register", json=other)).status_code == 202

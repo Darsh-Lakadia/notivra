@@ -175,14 +175,14 @@ class PageDatabases:
     async def query(
         self, actor: Actor, database_id: uuid.UUID, body: QueryRequest
     ) -> tuple[list[RowResponse], str | None]:
-        await self._database(actor, database_id, PageAction.VIEW)
-        return await self._databases.query(database_id, body)
+        grant = await self._database(actor, database_id, PageAction.VIEW)
+        return await self._databases.query(grant.page.workspace_id, database_id, body)
 
     async def groups(
         self, actor: Actor, database_id: uuid.UUID, body: GroupsRequest
     ) -> list[Group]:
-        await self._database(actor, database_id, PageAction.VIEW)
-        return await self._databases.groups(database_id, body)
+        grant = await self._database(actor, database_id, PageAction.VIEW)
+        return await self._databases.groups(grant.page.workspace_id, database_id, body)
 
     async def add_row(
         self, actor: Actor, database_id: uuid.UUID, body: CreateRowRequest

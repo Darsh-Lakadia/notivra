@@ -143,6 +143,20 @@ describe("LoginForm", () => {
   });
 });
 
+// Submitted before the page's script runs, a form without a method would put the password in
+// the address, and so in the history and in server logs.
+it.each([
+  ["RegisterForm", () => <RegisterForm />, "Create account"],
+  ["LoginForm", () => <LoginForm next="/home" />, "Log in"],
+])("%s never sends the password in the address", (_name, form, button) => {
+  renderWithQuery(form());
+
+  expect(screen.getByRole("button", { name: button }).closest("form")).toHaveAttribute(
+    "method",
+    "post",
+  );
+});
+
 describe("VerifyEmail", () => {
   it("uses the token only after a click", async () => {
     const tokens: unknown[] = [];
