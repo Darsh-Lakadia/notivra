@@ -1,0 +1,27 @@
+name: Uptime
+
+# Every 15 minutes, once the app is deployed (APP_DOMAIN set): is it reachable and ready? A
+# failed run sends GitHub's usual failure email. Scheduled runs can start late, so this is a
+# second line behind an external monitor (docs/DEPLOYMENT_GUIDE.md, "Monitoring").
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: vars.APP_DOMAIN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ready
+        run: >-
+          curl --fail --silent --show-error --max-time 15 --retry 3 --retry-delay 20
+          --retry-all-errors "https://${{ vars.APP_DOMAIN }}/api/readyz"
+      - name: The web app answers
+        run: >-
+          curl --fail --silent --show-error --max-time 15 --retry 3 --retry-delay 20
+          --retry-all-errors --output /dev/null "https://${{ vars.APP_DOMAIN }}/login"

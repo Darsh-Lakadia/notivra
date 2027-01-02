@@ -1,0 +1,72 @@
+name: Restore drill
+
+# Every week: restore the latest production backup into a throwaway database on a CI machine,
+# replay the archived WAL, and check that the data is there and recent. A backup that was never
+# restored is only a hope. Runs once backups are set up (RESTORE_DRILL = true, see
+# docs/DEPLOYMENT_GUIDE.md); use a read-only key for the backup storage.
+on:
+  schedule:
+    - cron: "15 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    if: vars.RESTORE_DRILL == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: restore-drill
+    env:
+      WALG_S3_PREFIX: ${{ secrets.WALG_S3_PREFIX }}
+      AWS_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+      AWS_REGION: auto
+      AWS_S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+      WALG_LIBSODIUM_KEY: ${{ secrets.WALG_LIBSODIUM_KEY }}
+      WALG_LIBSODIUM_KEY_TRANSFORM: hex
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the database image
+        run: docker build --tag restore-postgres infra/postgres
+      - name: Fetch the latest base backup
+        run: |
+          mkdir -p restore && chmod 777 restore
+          docker run --rm --user postgres --env-file <(env | grep -E '^(WALG_|AWS_)') \
+            --volume "$PWD/restore:/restore" restore-postgres \
+            wal-g backup-fetch /restore/data LATEST
+      - name: Replay the WAL up to the newest segment
+        run: |
+          # The data belongs to the image's postgres user.
+          sudo touch restore/data/recovery.signal && sudo chown 999:999 restore/data/recovery.signal
+          # PGDATA tells the image's entrypoint that the data is there, so it does not initialize.
+          docker run --detach --name restored --user postgres --env PGDATA=/restore/data \
+            --env-file <(env | grep -E '^(WALG_|AWS_)') \
+            --volume "$PWD/restore:/restore" restore-postgres \
+            postgres -D /restore/data -c archive_mode=off \
+            -c "restore_command=wal-g wal-fetch %f %p" -c recovery_target_action=promote
+          for attempt in $(seq 1 240); do
+            if docker exec restored psql --username=app_owner --dbname=app --tuples-only \
+              --command="SELECT NOT pg_is_in_recovery()" 2>/dev/null | grep -q t; then
+              exit 0
+            fi
+            sleep 10
+          done
+          docker logs --tail 100 restored
+          exit 1
+      - name: Check the data
+        run: |
+          query() { docker exec restored psql --username=app_owner --dbname=app --tuples-only --no-align --command="$1"; }
+          users=$(query "SELECT count(*) FROM users")
+          pages=$(query "SELECT count(*) FROM pages")
+          newest=$(query "SELECT coalesce(extract(epoch FROM now() - max(created_at))::int, 0) FROM audit_logs")
+          echo "Restored: $users accounts, $pages pages; the newest audit entry is $newest s old." \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$users" -gt 0
+          # The WAL is archived at least every 5 minutes; nights without activity are fine.
+          test "$newest" -lt $((8 * 24 * 3600))
+      - name: Clean up
+        if: always()
+        run: docker rm --force restored || true
