@@ -29,6 +29,10 @@ ARG NEXT_PUBLIC_APP_NAME=App
 RUN node_modules/.bin/next build
 
 FROM base AS prod
+# The server needs only node. npm, yarn and corepack come with the base image and carry their own
+# dependencies (and their vulnerabilities, such as npm's tar), so they are removed.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+    /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 WORKDIR /srv
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /srv/apps/web/.next/standalone ./

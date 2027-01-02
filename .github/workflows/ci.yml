@@ -153,8 +153,24 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           target: prod
+          load: true
+          tags: ${{ matrix.name }}-check
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,scope=${{ matrix.name }},mode=max
+      # The same scan as a release: high and critical vulnerabilities that have a fix.
+      - name: Scan
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          --volume "$PWD/.trivyignore:/.trivyignore:ro"
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1 --no-progress ${{ matrix.name }}-check
+      - name: Where the findings are
+        if: failure()
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --severity HIGH,CRITICAL --ignore-unfixed --format json --quiet ${{ matrix.name }}-check
+          | jq -r '.Results[] | .Target as $t | .Vulnerabilities[]? | "\($t) \(.PkgName) \(.InstalledVersion) \(.PkgPath // "") \(.VulnerabilityID)"'
 
   # The production database: PostgreSQL with WAL-G for backups (infra/postgres).
   postgres-image:
@@ -170,6 +186,13 @@ jobs:
           tags: postgres-check
           cache-from: type=gha,scope=postgres
           cache-to: type=gha,scope=postgres,mode=max
+      # The same scan as a release: high and critical vulnerabilities that have a fix.
+      - name: Scan
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          --volume "$PWD/.trivyignore:/.trivyignore:ro"
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1 --no-progress postgres-check
       - name: WAL-G runs, and the runtime role is created
         run: |
           docker run --rm --entrypoint wal-g postgres-check --version

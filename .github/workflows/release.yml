@@ -76,8 +76,9 @@ jobs:
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           docker run --rm --env TRIVY_USERNAME --env TRIVY_PASSWORD
+          --volume "$PWD/.trivyignore:/.trivyignore:ro"
           aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress
+          image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1 --no-progress
           ${{ steps.registry.outputs.name }}/${{ matrix.name }}:${{ env.TAG }}
 
   deploy:

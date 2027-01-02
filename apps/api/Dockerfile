@@ -33,6 +33,10 @@ RUN chown -R app:app /srv/app /srv/migrations
 USER app
 
 FROM runtime AS prod
+# The app runs from its own environment; the base image's pip, with the packages it vendors, is
+# not needed and only adds findings to the image scan.
+RUN rm -rf /usr/local/lib/python3.14/site-packages/pip /usr/local/lib/python3.14/site-packages/pip-* \
+    /usr/local/bin/pip /usr/local/bin/pip3*
 # The commit the image was built from, for error reports.
 ARG RELEASE
 ENV RELEASE=${RELEASE}
