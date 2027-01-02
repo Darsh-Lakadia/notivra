@@ -15,7 +15,8 @@ export default defineConfig({
   workers: 3,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
+  // "list" shows the measured times in the log.
+  reporter: isCI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     trace: "retain-on-failure",
