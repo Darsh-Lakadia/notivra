@@ -9,6 +9,7 @@ machines are shared and slower than a server, so a test fails at four times its 
 measured times go to the job's summary.
 """
 
+import asyncio
 import os
 import time
 from collections.abc import Awaitable, Callable
@@ -17,12 +18,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 
 from app.core.db import Database
 from tests.integration.test_databases import create_database, prop, row
 from tests.integration.test_pages import create
+from tests.integration.test_query_plans import Statement, captured
 
 pytestmark = pytest.mark.scale
 
@@ -31,6 +34,7 @@ PAGES = 10_000
 SEARCHED_PAGES = 50_000
 CHUNKS_PER_PAGE = 20
 RUNS = 20
+TIMEOUT_S = 30
 
 
 async def columns(database: Database, table: str) -> list[str]:
@@ -97,19 +101,57 @@ def p95(milliseconds: list[float]) -> float:
     return ordered[max(0, round(0.95 * len(ordered)) - 1)]
 
 
-async def measure(request: Callable[[], Awaitable[Response]]) -> float:
-    """The p95 of RUNS requests, after two that warm the caches."""
+async def measure(
+    name: str, request: Callable[[], Awaitable[Response]], app: FastAPI, database: Database
+) -> float:
+    """The p95 of RUNS requests, after two that warm the caches.
+
+    A request that takes longer than TIMEOUT_S fails the test with the plans of its queries.
+    """
     times = []
     for run in range(RUNS + 2):
-        started = time.perf_counter()
-        response = await request()
+        with captured(app) as statements:
+            started = time.perf_counter()
+            try:
+                response = await asyncio.wait_for(request(), TIMEOUT_S)
+            except TimeoutError:
+                plans = await explain_plans(database, statements)
+                # Printed now: the summary at the end would wait for the query to stop.
+                print(f"{name} took more than {TIMEOUT_S} s:\n{plans}", flush=True)  # noqa: T201
+                await cancel_queries(database)
+                pytest.fail(f"{name} took more than {TIMEOUT_S} s")
         elapsed = (time.perf_counter() - started) * 1000
         assert response.status_code == 200, response.text
         found = response.json()
         assert found["data"] if isinstance(found, dict) else found
         if run >= 2:
             times.append(elapsed)
-    return p95(times)
+    result = p95(times)
+    print(f"{name}: {result:.0f} ms", flush=True)  # noqa: T201
+    return result
+
+
+async def cancel_queries(database: Database) -> None:
+    async with database.engine.connect() as connection:
+        await connection.execute(
+            text(
+                "SELECT pg_cancel_backend(pid) FROM pg_stat_activity"
+                " WHERE state = 'active' AND pid <> pg_backend_pid()"
+                " AND datname = current_database()"
+            )
+        )
+
+
+async def explain_plans(database: Database, statements: list[Statement]) -> str:
+    plans = []
+    async with database.engine.connect() as connection:
+        for statement, parameters in statements:
+            result = await connection.exec_driver_sql(
+                f"EXPLAIN {statement}", tuple(parameters or ())
+            )
+            plan = "\n".join(str(line) for line in result.scalars())
+            plans.append(f"{' '.join(statement.split())[:500]}\n{plan}")
+    return "\n\n".join(plans)
 
 
 def report(title: str, measured: dict[str, float], target_ms: int) -> None:
@@ -122,16 +164,24 @@ def report(title: str, measured: dict[str, float], target_ms: int) -> None:
     assert all(ms < 4 * target_ms for ms in measured.values()), measured
 
 
-async def test_the_sidebar_with_10k_pages(ada: AsyncClient, team: str, database: Database) -> None:
+async def test_the_sidebar_with_10k_pages(
+    app: FastAPI, ada: AsyncClient, team: str, database: Database
+) -> None:
     parent = await create(ada, team, "Archive")
     template = await create(ada, team, "Note", parent)
     await copy_page(database, template, PAGES, None)
     await create(ada, team, "Inbox")
 
+    inside = f"a page with {PAGES:,} pages inside"
     measured = {
-        "top level": await measure(lambda: ada.get(f"/workspaces/{team}/pages")),
-        f"a page with {PAGES:,} pages inside": await measure(
-            lambda: ada.get(f"/workspaces/{team}/pages", params={"parent_id": parent})
+        "top level": await measure(
+            "top level", lambda: ada.get(f"/workspaces/{team}/pages"), app, database
+        ),
+        inside: await measure(
+            inside,
+            lambda: ada.get(f"/workspaces/{team}/pages", params={"parent_id": parent}),
+            app,
+            database,
         ),
     }
     report(f"Sidebar with {PAGES:,} pages", measured, 100)
@@ -194,7 +244,7 @@ async def add_chunks(database: Database, parent: str) -> str:
 
 
 async def test_search_over_a_million_chunks(
-    ada: AsyncClient, team: str, database: Database
+    app: FastAPI, ada: AsyncClient, team: str, database: Database
 ) -> None:
     parent = await create(ada, team, "Library")
     template = await create(ada, team, "Book", parent)
@@ -204,18 +254,23 @@ async def test_search_over_a_million_chunks(
     def search(q: str) -> Callable[[], Awaitable[Response]]:
         return partial(ada.get, "/search", params={"q": q, "workspace_id": team})
 
-    measured = {
-        "a word in one chunk": await measure(search("quartzite")),
-        "a word in about 8,000 chunks": await measure(search(common)),
-        "two words": await measure(search(f"{common} Row")),
-        "titles as one types": await measure(
-            partial(ada.get, "/search/suggest", params={"q": "Row 424", "workspace_id": team})
+    requests: dict[str, Callable[[], Awaitable[Response]]] = {
+        "a word in one chunk": search("quartzite"),
+        "a word in about 8,000 chunks": search(common),
+        "two words": search(f"{common} Row"),
+        "titles as one types": partial(
+            ada.get, "/search/suggest", params={"q": "Row 424", "workspace_id": team}
         ),
+    }
+    measured = {
+        name: await measure(name, request, app, database) for name, request in requests.items()
     }
     report(f"Search over {SEARCHED_PAGES * CHUNKS_PER_PAGE:,} chunks", measured, 300)
 
 
-async def test_filtering_and_sorting_100k_rows(ada: AsyncClient, database: Database) -> None:
+async def test_filtering_and_sorting_100k_rows(
+    app: FastAPI, ada: AsyncClient, database: Database
+) -> None:
     tasks = await create_database(ada)
     points = await prop(ada, tasks, "Points", "number")
     status = await prop(ada, tasks, "Status", "select", options=[{"name": "Open"}])
@@ -242,5 +297,6 @@ async def test_filtering_and_sorting_100k_rows(ada: AsyncClient, database: Datab
     }
     measured = {}
     for name, body in queries.items():
-        measured[name] = await measure(partial(ada.post, f"/databases/{tasks}/query", json=body))
+        query = partial(ada.post, f"/databases/{tasks}/query", json=body)
+        measured[name] = await measure(name, query, app, database)
     report(f"Database queries over {ROWS:,} rows", measured, 300)
