@@ -92,7 +92,9 @@ async def copy_page(database: Database, template: str, copies: int, number: str 
             ),
             {"template": template, "number": number or ""},
         )
-    async with database.engine.connect() as connection:
+    # Committed: statistics from an ANALYZE that is rolled back are thrown away, and the
+    # planner would think the new rows are not there.
+    async with database.engine.begin() as connection:
         await connection.execute(text("ANALYZE pages, row_values"))
 
 
@@ -232,8 +234,8 @@ async def add_chunks(database: Database, parent: str) -> str:
         await connection.execute(
             text("CREATE INDEX ix_search_chunks_tsv ON search_chunks USING gin (tsv)")
         )
-    async with database.engine.connect() as connection:
-        await connection.execute(text("ANALYZE search_chunks"))
+    async with database.engine.begin() as connection:
+        await connection.execute(text("ANALYZE pages, search_chunks"))
         common = await connection.scalar(text("SELECT substr(md5('42'), 1, 5 + 42 % 5)"))
     print(  # noqa: T201
         f"chunks: {inserted - started:.0f} s to insert, "
