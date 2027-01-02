@@ -508,6 +508,18 @@ Files are not copied when a page moves to another workspace; they stay readable 
 
 **Final report:** `docs/reports/phase-12-report.pdf`.
 
+### Changes made during Phase 12
+
+| Planned | Now | Why |
+|---|---|---|
+| Zero-downtime deploy | One container of each service, restarted in place; Caddy holds and retries requests for up to 30 s, and the editor reconnects | Two copies of every service with a switch between them would need about twice the memory on a 4 GB server; a pause of a few seconds loses no request or edit |
+| GHCR images by SHA | As planned, plus a Trivy scan that stops the release on a high or critical vulnerability with a fix | The open item from the Phase 11 review |
+| A staging server (M4.5) first | The same files run staging and production; both wait for a server to be chosen | No host is chosen yet (ADR-0017). Nothing in the files is specific to a provider |
+| GlitchTip | Optional error reports to GlitchTip or Sentry, through one setting | Either service works with the same SDK; hosting GlitchTip on the same server would need about 1 GB more |
+| Alerts | GitHub's failure emails (deploy, uptime, restore drill) and a backup ping; an outside uptime monitor is recommended | Works without another service; GitHub's scheduled runs can start late, so the guide adds an outside monitor |
+| Malware scanning (from Phase 11) | Documented as an optional ClamAV service, not included | About 1 GB of memory; files are never run or shown as HTML |
+| — | The app runs as a database role that can only add to `audit_logs` | The open item from M4.5 and the Phase 11 review |
+
 ---
 
 ## Documentation produced along the way

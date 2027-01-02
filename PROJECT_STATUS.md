@@ -1,9 +1,9 @@
 # Project Status
 
 **Last updated:** 2027-01-02
-**Current phase:** Phase 11 COMPLETED
-**Current milestone:** Phase 12 next. M4.5 waits for a host
-**Branch:** `feat/phase-11-hardening`
+**Current phase:** Phase 12 IN REVIEW
+**Current milestone:** Phase 12 files in review; M4.5 and M12.1–M12.3 wait for a host
+**Branch:** `feat/phase-12-production`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 
@@ -23,7 +23,15 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 9 | Collaboration | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-9-report.pdf) |
 | 10 | Export and import | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-10-report.pdf) |
 | 11 | Performance and security | COMPLETED | Merged 2027-01-02. [Report](docs/reports/phase-11-report.pdf), [SECURITY_REVIEW](docs/SECURITY_REVIEW.md), [PERFORMANCE](docs/PERFORMANCE.md) |
-| 12 | Production deployment | NOT STARTED | |
+| 12 | Production deployment | BLOCKED | Everything is in the repository ([DEPLOYMENT_GUIDE](docs/DEPLOYMENT_GUIDE.md)); the acceptance checks need a server. [Report](docs/reports/phase-12-report.pdf) |
+
+## Phase 12 milestones
+
+| Milestone | Status | Open point |
+|---|---|---|
+| M12.1 Production infrastructure and CD | BLOCKED | Compose, Caddy, host script, release and deploy with rollback are done and checked in CI. Deploying a release with a migration needs a server |
+| M12.2 Backups and monitoring | BLOCKED | WAL-G, dumps and file copies at a second provider, restore drill, error reports and uptime check are done. A passing drill and a firing alert need a server |
+| M12.3 Go-live verification | BLOCKED | DEPLOYMENT_GUIDE is done. Tests from outside, the screen-reader pass and the e2e suite against production need a server |
 
 ## Phase 11 milestones
 
@@ -144,10 +152,10 @@ See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0001 to ADR-0018
 | Item | Status | Blocks |
 |---|---|---|
 | Product name | Deferred by the owner. Research in [NAMING_RESEARCH.md](docs/NAMING_RESEARCH.md) | `BRAND_IDENTITY.md`, final branding. Development is **not** blocked (ADR-0016) |
-| Hosting provider | Deferred by the owner. Options in [HOSTING_EVALUATION.md](docs/HOSTING_EVALUATION.md) | M4.5 staging deployment |
+| Hosting provider | Deferred by the owner. Options in [HOSTING_EVALUATION.md](docs/HOSTING_EVALUATION.md) | M4.5 staging, M12.1–M12.3 go-live |
 | Open-source license | Proposed (ADR-0018): Apache-2.0 recommended, or AGPL-3.0 | Making the repository public / accepting contributions |
 
 ## Next actions
 
-1. Phase 7 pull request: fix what CI finds, merge, then the Phase 7 report.
-2. Owner chooses a host for M4.5.
+1. Owner chooses a server, domain, storage, second backup provider and SMTP service (DEPLOYMENT_GUIDE, "What you need").
+2. Follow DEPLOYMENT_GUIDE's first deployment, then the checks in the Phase 12 report.

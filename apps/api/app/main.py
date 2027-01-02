@@ -11,6 +11,7 @@ from app.core.celery import create_celery
 from app.core.config import Settings, get_settings
 from app.core.csrf import verify_csrf
 from app.core.db import Database
+from app.core.error_reporting import configure_error_reporting
 from app.core.errors import PROBLEM_MEDIA_TYPE, ProblemDetails, register_error_handlers
 from app.core.jobs import Jobs
 from app.core.logging import configure_logging
@@ -59,6 +60,7 @@ class Api(FastAPI):
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(level=settings.log_level, json=settings.log_json)
+    configure_error_reporting(settings, "api")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

@@ -1,0 +1,162 @@
+# Production on one server (docs/DEPLOYMENT_GUIDE.md). The deploy job copies this file and
+# infra/caddy/Caddyfile to /srv/app on the server, next to the settings that never leave it:
+#
+#   .env           the variables below: APP_DOMAIN, ACME_EMAIL, IMAGE_REGISTRY, IMAGE_TAG
+#   app.env        the API, worker and web settings (template: infra/compose/app.env.example)
+#   postgres.env   database passwords and backup storage (template: postgres.env.example)
+#   migrate.env    DATABASE_URL of the owner, for migrations
+#
+# Only Caddy publishes ports. Everything else is on the internal network.
+name: app
+
+x-logging: &logging
+  # Docker keeps at most 5 × 20 MB of logs per container.
+  driver: json-file
+  options: { max-size: 20m, max-file: "5" }
+
+x-api: &api
+  image: ${IMAGE_REGISTRY:?}/api:${IMAGE_TAG:?}
+  env_file: [app.env]
+  environment:
+    # Only Caddy can reach these containers, so the addresses it forwards are trusted.
+    FORWARDED_ALLOW_IPS: "*"
+  restart: unless-stopped
+  logging: *logging
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    valkey: { condition: service_healthy }
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./maintenance:/srv/maintenance:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [web, api, realtime]
+
+  postgres:
+    image: ${IMAGE_REGISTRY:?}/postgres:${IMAGE_TAG:?}
+    env_file: [postgres.env]
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      # WAL-G sends each segment to the backup storage; at least every 5 minutes.
+      - -c
+      - archive_command=archive-wal %p
+      - -c
+      - archive_timeout=300
+    volumes: ["postgres:/var/lib/postgresql"]
+    shm_size: 256m
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --host=127.0.0.1 --username=$${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    # Queued jobs survive a restart.
+    command: valkey-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction
+    volumes: ["valkey:/data"]
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Migrations and storage setup as the database owner, then the rights of the runtime role.
+  migrate:
+    image: ${IMAGE_REGISTRY:?}/api:${IMAGE_TAG:?}
+    env_file: [app.env, migrate.env]
+    command: >-
+      sh -c "alembic upgrade head && python -m app.integrations.storage
+      && python -m app.core.runtime_role app_runtime"
+    logging: *logging
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *api
+    command: >-
+      uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --workers 2
+      --no-access-log
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/readyz')
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  realtime:
+    <<: *api
+    command: >-
+      uvicorn app.realtime.main:create_app --factory --host 0.0.0.0 --port 8001
+      --ws-max-size 67108864 --ws-per-message-deflate false --no-access-log
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/readyz')
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    <<: *api
+    command: celery -A app.workers.main worker --loglevel INFO --concurrency 2
+    # PDF exports of long pages need memory; a runaway one must not take the server down.
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "celery", "-A", "app.workers.main", "inspect", "ping", "--timeout", "5"]
+      interval: 60s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+
+  # Starts the scheduled jobs. There must be exactly one.
+  beat:
+    <<: *api
+    command: celery -A app.workers.main beat --loglevel INFO --schedule /tmp/beat-schedule
+
+  web:
+    image: ${IMAGE_REGISTRY:?}/web:${IMAGE_TAG:?}
+    # Not app.env: the web app needs none of the API's secrets.
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      STORAGE_PUBLIC_URL: ${STORAGE_PUBLIC_URL:?}
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  postgres:
+  valkey:
+  caddy-data:
+  caddy-config:

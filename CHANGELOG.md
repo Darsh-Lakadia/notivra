@@ -7,12 +7,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Security
+- In production the app runs as a database role that cannot change the schema and can only add to the audit log, never change or delete its entries.
+- Release images are scanned for known vulnerabilities before they are deployed.
 - Passwords that appeared in data breaches are refused when deployed. Only the first characters of the password's hash leave the server.
 - A Content-Security-Policy with a new nonce for every page, and strict security headers on every answer of the API.
 - The sign-in and account forms always post, so a password never ends up in the address, even when the form is sent before the page has loaded.
 - CI scans the whole history for secrets and runs an OWASP ZAP baseline scan. The review against OWASP ASVS Level 2 is in `docs/SECURITY_REVIEW.md`.
 
 ### Added
+- Production on one server: a Compose file with Caddy (automatic HTTPS, HTTP/3, maintenance mode), PostgreSQL with WAL-G, Valkey, the API, realtime gateway, worker and scheduler, and the web app. A script prepares a fresh server. See `docs/DEPLOYMENT_GUIDE.md`.
+- Releases: after CI passes on `main`, images tagged with the commit are pushed to the GitHub container registry and deployed over SSH. A deploy that does not become healthy is rolled back to the previous release.
+- Backups: point-in-time recovery of the database for 7 days, encrypted nightly dumps and a weekly copy of the files at a second provider, and a weekly workflow that restores the latest backup and checks it.
+- Monitoring: optional error reports to GlitchTip or Sentry, an uptime check every 15 minutes, and a ping after each backup.
 - Export a page as PDF, Word, Markdown, HTML or JSON from its menu, with the pages inside it if wanted. PDFs have a cover and contents when there are several pages. Markdown and HTML with files or pages inside come as a ZIP file. The inbox says when an export is ready, and it can be downloaded for 7 days.
 - Import Markdown, HTML, Word and PDF files: from the sidebar as a new page, or into a page from its menu. Pictures in the file come along. What the page said before stays in its history.
 - Comments: select text and choose Comment, or comment on the whole page. Threads have replies, can be edited, deleted, resolved and opened again, and their text is highlighted while they are open.

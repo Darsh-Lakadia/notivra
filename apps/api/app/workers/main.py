@@ -8,6 +8,7 @@ from celery.signals import setup_logging, worker_process_shutdown
 import app.models  # noqa: F401
 from app.core.celery import QueueName, create_celery
 from app.core.config import get_settings
+from app.core.error_reporting import configure_error_reporting
 from app.core.logging import configure_logging
 from app.core.worker import close_worker
 
@@ -46,6 +47,7 @@ celery.conf.beat_schedule = {
 @setup_logging.connect
 def _configure_logging(**_: Any) -> None:
     configure_logging(level=settings.log_level, json=settings.log_json)
+    configure_error_reporting(settings, "worker")
 
 
 @worker_process_shutdown.connect

@@ -29,9 +29,9 @@ Run the API commands in `apps/api`. Add `--cov` for coverage. Before the first e
 ## Performance
 
 - `test_query_plans.py` explains the queries of the main screens with sequential scans turned off. A large table read in full means a missing index, and fails the test.
-- `test_scale.py` copies pages with SQL to 10,000 pages in the sidebar and 100,000 rows in a database, then measures the p95 of the main requests. It fails at four times the target, because CI machines are shared; the times are in the `api` job's summary.
+- `test_scale.py` copies pages with SQL to 10,000 pages in the sidebar, 1,000,000 search chunks and 100,000 rows in a database, then measures the p95 of the main requests. It fails at four times the target, because CI machines are shared. It runs only in the `scale` job (`pytest -m scale`), which prints the times.
 - The editor's typing test (`history.spec.ts`) measures 2,000, 5,000 and 20,000 blocks the same way.
-- Load tests run only against staging, with an account made for them. See [PERFORMANCE](PERFORMANCE.md).
+- Load tests run only against a server of their own (staging), with an account made for them. See [PERFORMANCE](PERFORMANCE.md).
 
 ## What CI runs
 
@@ -44,3 +44,8 @@ Run the API commands in `apps/api`. Add `--cov` for coverage. Before the first e
 | `images` | production Docker images build |
 | `e2e` | Playwright (Chromium and a phone) against the Compose stack, then a ZAP baseline scan |
 | `Browsers` (nightly) | Playwright in Chromium, Firefox, WebKit, Android and iPhone viewports |
+| `scale` | the scale tests; not required for merging |
+| `postgres-image` | the production database image builds, WAL-G runs, and the runtime role is created |
+| `Release` (after CI on `main`) | images pushed and scanned by Trivy, then deployed when deploying is turned on |
+| `Restore drill` (weekly) | the latest production backup restores and holds recent data |
+| `Uptime` (every 15 minutes) | the deployed app answers |

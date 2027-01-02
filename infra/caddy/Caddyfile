@@ -1,0 +1,55 @@
+# The public entry: HTTPS for APP_DOMAIN (certificates from Let's Encrypt), then the web app, the
+# API and the realtime server on one origin, so that cookies are first-party.
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Only a load balancer in the provider's private network may say who the client is;
+		# X-Forwarded-For from the internet is replaced with the real address, which the API's
+		# logs and rate limits use.
+		trusted_proxies static private_ranges
+	}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		-Server
+		-Via
+	}
+
+	# Maintenance mode: `touch /srv/maintenance/on` on the host (docs/DEPLOYMENT_GUIDE.md).
+	@maintenance file /srv/maintenance/on
+	handle @maintenance {
+		header Retry-After 300
+		respond "Down for maintenance. Back in a few minutes." 503
+	}
+
+	# While a container restarts during a deploy, requests wait for it instead of failing.
+	handle /api/* {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy api:8000 {
+			lb_try_duration 30s
+		}
+	}
+	handle /ws/* {
+		reverse_proxy realtime:8001 {
+			lb_try_duration 30s
+			# Open editors keep their connection through a reload of this file.
+			stream_close_delay 5m
+		}
+	}
+	handle {
+		reverse_proxy web:3000 {
+			lb_try_duration 30s
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

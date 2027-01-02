@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     # Refuse passwords known from data breaches (Pwned Passwords). On when deployed, if not set.
     check_leaked_passwords: bool | None = None
 
+    # Errors go to GlitchTip or Sentry when set. RELEASE is the image's commit, set at build time.
+    sentry_dsn: SecretStr | None = None
+    release: str | None = None
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
 

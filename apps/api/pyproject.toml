@@ -23,6 +23,7 @@ dependencies = [
   "pypdfium2>=5",
   "python-docx>=1.2",
   "redis>=6",
+  "sentry-sdk>=3.1",
   "sqlalchemy[asyncio]>=2.1",
   "structlog>=26.1",
   "tzdata>=2026.6",

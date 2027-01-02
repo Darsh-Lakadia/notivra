@@ -1,0 +1,123 @@
+name: Release
+
+# After CI passes on main: build the images, tag them with the commit, push them to the GitHub
+# container registry, scan them, and deploy them when deploying is turned on
+# (docs/DEPLOYMENT_GUIDE.md). Run it by hand to deploy an earlier commit again, as a rollback.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The commit to deploy (its full SHA). Its images must exist already.
+        required: true
+
+permissions:
+  contents: read
+
+# One release at a time; a newer one waits instead of cancelling a deploy halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.event.workflow_run.head_sha }}
+
+jobs:
+  images:
+    # Only CI runs on pushes to main; a pull request from a fork's branch named main also says main.
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: api, context: apps/api, file: apps/api/Dockerfile, target: prod }
+          - { name: web, context: ., file: apps/web/Dockerfile, target: prod }
+          - { name: postgres, context: infra/postgres, file: infra/postgres/Dockerfile, target: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+      - name: Registry
+        id: registry
+        # Image names must be lower case.
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Log in to the registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: true
+          tags: |
+            ${{ steps.registry.outputs.name }}/${{ matrix.name }}:${{ env.TAG }}
+            ${{ steps.registry.outputs.name }}/${{ matrix.name }}:main
+          build-args: |
+            RELEASE=${{ env.TAG }}
+            NEXT_PUBLIC_APP_NAME=${{ vars.APP_NAME || 'App' }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+      # Known vulnerabilities in the image's system packages and libraries. Fails on high and
+      # critical ones that have a fix, so that the fix is taken before the image is deployed.
+      - name: Scan
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          docker run --rm --env TRIVY_USERNAME --env TRIVY_PASSWORD
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress
+          ${{ steps.registry.outputs.name }}/${{ matrix.name }}:${{ env.TAG }}
+
+  deploy:
+    needs: images
+    # After a release, or by hand; only once deploying is turned on.
+    if: >-
+      always() && vars.DEPLOY_ENABLED == 'true'
+      && (needs.images.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://${{ vars.APP_DOMAIN }}
+    steps:
+      # The configuration of the release being deployed, so a rollback gets the matching files.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+      - name: SSH key
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy the configuration and deploy
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "The tag must be a full commit SHA."; exit 1; }
+          scp infra/compose/compose.prod.yaml infra/caddy/Caddyfile infra/host/deploy.sh \
+            infra/host/backup.sh "$TARGET:/srv/app/"
+          ssh "$TARGET" "sh /srv/app/deploy.sh $TAG"
+      - name: Check from outside
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 10 "https://${{ vars.APP_DOMAIN }}/api/readyz"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
