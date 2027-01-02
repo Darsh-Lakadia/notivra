@@ -35,7 +35,7 @@ uv sync --directory apps/api
 pnpm dev
 ```
 
-Then open http://localhost:3000. Details are in the [development guide](docs/DEVELOPMENT_GUIDE.md).
+Then open http://localhost:3000. Details are in the [development guide](docs/DEVELOPMENT_GUIDE.md). To run it on a server, see the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
 
 ---
 
@@ -230,12 +230,12 @@ The project follows OWASP guidance. It uses strong password hashing, secure cook
 | [`docs/HOSTING_EVALUATION.md`](docs/HOSTING_EVALUATION.md) | Hosting options and limits, all in one document | Available |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones, acceptance criteria, risks | Available |
 | [`docs/NAMING_RESEARCH.md`](docs/NAMING_RESEARCH.md) | Product name research | Available |
-| [`docs/reports/`](docs/reports/) | Phase reports (PDF), [Spike S1](docs/reports/spike-s1.md) | Phases 0–4 available |
+| [`docs/reports/`](docs/reports/) | Phase reports (PDF), [Spike S1](docs/reports/spike-s1.md) | Phases 0–12 available |
 | [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) | API conventions and reference | Available |
 | [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md) | Local setup and conventions | Available |
 | [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md) | Test strategy and commands | Available |
 | [`docs/SECURITY_GUIDE.md`](docs/SECURITY_GUIDE.md) | Security controls and known gaps | Available |
-| `docs/DEPLOYMENT_GUIDE.md` | Production deployment and remote access | Phase 4 |
+| [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md) | Running it on a server: setup, deploys, backups, monitoring | Available |
 | `docs/BRAND_IDENTITY.md` | Name, positioning and visual direction | After the name is approved |
 
 ## Contributing

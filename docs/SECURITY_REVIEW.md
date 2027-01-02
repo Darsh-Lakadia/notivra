@@ -93,9 +93,10 @@ No sign-in with other providers yet.
 - Module boundaries are enforced by import-linter and ESLint. Strict typing (mypy strict, TypeScript strict, no `any`).
 - Background work that parses untrusted files (imports, previews, PDF rendering) runs in workers with time limits, not in the API. WeasyPrint can only load assets of the export itself.
 
-### V16 Security logging and error handling: partly met
+### V16 Security logging and error handling: met
 - `audit_logs` records account, session, workspace, member, sharing and permission events with IP address and browser.
-- **Pending (M4.5):** the database does not yet stop the app from changing `audit_logs`. This needs a separate database role, set up with the production database.
+- In production the app connects as `app_runtime`, which can add entries to `audit_logs` but not change or delete them, and cannot change the schema (Phase 12, `app/core/runtime_role.py`, tested in `test_runtime_role.py`). Only migrations run as the owner.
+- Unexpected errors can go to GlitchTip or Sentry, without request bodies, cookies, query strings, local variables or user details.
 
 ### V17 WebRTC: not applicable
 
@@ -120,7 +121,6 @@ Result after the fix: 0 failures, 60 rules passed. The warnings left, and why th
 | Item | Severity | Plan |
 |---|---|---|
 | No multi-factor authentication | Medium; outside the V1 requirements | Later: TOTP and passkeys |
-| No malware scanning of uploads | Low: files are never run or shown as HTML | Phase 12, optional ClamAV service |
-| `audit_logs` can be changed by the app's database role | Low | M4.5, with the production database |
+| No malware scanning of uploads | Low: files are never run or shown as HTML | Documented as an optional ClamAV service (DEPLOYMENT_GUIDE); not included, because it needs about 1 GB of memory |
 | Pillow CVE without a fix | Low: the code is not reachable | Remove the exception when fixed |
-| Container images are not scanned for vulnerable OS packages | Low: slim official base images, rebuilt when Renovate updates their digests | Phase 12, when images are published to the registry |
+| Container images are scanned only when released | Low: Trivy stops a release on a high or critical vulnerability with a fix; images already deployed are not rescanned | Rescan the deployed images weekly if needed |

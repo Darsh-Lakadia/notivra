@@ -81,6 +81,7 @@ Limits are off in the local Compose stack (`RATE_LIMITS_ENABLED=false`). Staging
 - `audit_logs` records account events (logins, failed logins, password and email changes, ended sessions, deletion) and workspace events (settings, invitations, members, roles), with IP address and browser.
 - Ended sessions and email links are deleted every hour by a scheduled job.
 - Application logs redact credentials and leave out the arguments of background tasks, which contain email addresses.
+- Error reports (GlitchTip or Sentry, optional) carry the error and its stack, never request bodies, cookies, query strings, local variables or user details.
 
 ## Files
 
@@ -92,6 +93,17 @@ Limits are off in the local Compose stack (`RATE_LIMITS_ENABLED=false`). Staging
 - Uploads are rate limited (`file_upload`: 200 per minute, 3,000 per hour).
 - Locked pages are read-only for everybody, also on the realtime connection, until somebody with edit access unlocks them.
 
+## Production
+
+How the server is set up: [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md).
+
+- **Database roles.** Migrations run as the owner. The API, gateway and worker connect as `app_runtime`, which can read and write the app's tables but not change the schema, and can only add to `audit_logs`.
+- **Network.** Only Caddy publishes ports (80 and 443). The database, Valkey and the app containers are on an internal network. The firewall allows only SSH, HTTP and HTTPS.
+- **Server.** Key-only SSH, no root login, fail2ban, and security updates that install themselves.
+- **Secrets** stay in files on the server with mode 600, never in the repository or in the images. The deploy job's SSH key is a secret of the `production` environment, which can require approval.
+- **Images** are tagged with their commit and scanned by Trivy before they are deployed. A manually started deploy accepts only a full commit SHA.
+- **Backups** are encrypted on the server before they leave it (WAL-G with libsodium; dumps with AES-256). The guide asks for a key at the second provider that can add files but not delete them.
+
 ## Known gaps
 
 The review against OWASP ASVS Level 2 is in [SECURITY_REVIEW](SECURITY_REVIEW.md).
@@ -99,6 +111,5 @@ The review against OWASP ASVS Level 2 is in [SECURITY_REVIEW](SECURITY_REVIEW.md
 | Gap | Planned |
 |---|---|
 | No two-factor authentication (AUTH-09, a later feature) | Later: TOTP and passkeys |
-| The database does not yet stop the app from changing `audit_logs`. This needs a separate database role | M4.5 |
-| Uploaded files are not scanned for malware. ClamAV needs about 1 GB of memory; files are never run or shown as HTML | Phase 12, as an optional service |
+| Uploaded files are not scanned for malware. ClamAV needs about 1 GB of memory; files are never run or shown as HTML | Optional; see DEPLOYMENT_GUIDE |
 | CVE-2026-137940 in Pillow (ImageMath with crafted TIFF files) has no fix yet. CI ignores it: previews never use ImageMath, and Pillow is limited to PNG, JPEG, GIF, WebP and AVIF | Remove the exception when a fixed Pillow is released |
