@@ -1,8 +1,8 @@
 # Project Status
 
-**Last updated:** 2027-01-01
-**Current phase:** Phase 11 IN PROGRESS
-**Current milestone:** Phase 11 in review. M4.5 waits for a host
+**Last updated:** 2027-01-02
+**Current phase:** Phase 11 COMPLETED
+**Current milestone:** Phase 12 next. M4.5 waits for a host
 **Branch:** `feat/phase-11-hardening`
 
 Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
@@ -22,7 +22,7 @@ Status values: NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
 | 8 | Search and files completion | COMPLETED | Merged 2026-12-31. [Report](docs/reports/phase-8-report.pdf) |
 | 9 | Collaboration | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-9-report.pdf) |
 | 10 | Export and import | COMPLETED | Merged 2027-01-01. [Report](docs/reports/phase-10-report.pdf) |
-| 11 | Performance and security | IN REVIEW | [SECURITY_REVIEW](docs/SECURITY_REVIEW.md), [PERFORMANCE](docs/PERFORMANCE.md) |
+| 11 | Performance and security | COMPLETED | Merged 2027-01-02. [Report](docs/reports/phase-11-report.pdf), [SECURITY_REVIEW](docs/SECURITY_REVIEW.md), [PERFORMANCE](docs/PERFORMANCE.md) |
 | 12 | Production deployment | NOT STARTED | |
 
 ## Phase 11 milestones
