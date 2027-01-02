@@ -138,32 +138,58 @@ async def test_the_sidebar_with_10k_pages(ada: AsyncClient, team: str, database:
 
 
 async def add_chunks(database: Database, parent: str) -> str:
-    """CHUNKS_PER_PAGE chunks of 40 words for every page in `parent`. The words come from 5,000
-    made-up ones, so each is in about 8,000 chunks. Page 4242 also has "quartzite"."""
+    """CHUNKS_PER_PAGE chunks for every page in `parent`, and the word that is in about 8,000.
+
+    The chunks share 1,000 bodies of 40 words, taken from 5,000 made-up ones. One chunk of the
+    page "Row 4242" also has "quartzite". The search index is built once the rows are in, which
+    is many times faster than adding a million rows to it one by one.
+    """
+    started = time.perf_counter()
     async with database.engine.begin() as connection:
+        await connection.execute(text("SET LOCAL maintenance_work_mem = '256MB'"))
+        await connection.execute(text("DROP INDEX ix_search_chunks_tsv"))
         await connection.execute(
             text(
-                "CREATE TEMP TABLE words ON COMMIT DROP AS SELECT array_agg("
-                " substr(md5(i::text), 1, 5 + i % 5)) AS list FROM generate_series(1, 5000) AS i"
+                "CREATE TEMP TABLE words ON COMMIT DROP AS SELECT i,"
+                " substr(md5(i::text), 1, 5 + i % 5) AS word FROM generate_series(0, 4999) AS i"
+            )
+        )
+        await connection.execute(
+            text(
+                "CREATE TEMP TABLE bodies ON COMMIT DROP AS"
+                " SELECT picks.b, string_agg(words.word, ' ') AS body FROM ("
+                "  SELECT b, floor(random() * 5000)::int AS k"
+                "  FROM generate_series(0, 999) AS b, generate_series(1, 40) AS n"
+                " ) AS picks JOIN words ON words.i = picks.k GROUP BY picks.b"
             )
         )
         await connection.execute(
             text(
                 "INSERT INTO search_chunks (page_id, chunk_no, title, body)"
                 " SELECT p.id, c, CASE WHEN c = 0 THEN p.title END,"
-                "  (SELECT string_agg(w.list[1 + floor(random() * 5000)::int], ' ')"
-                "   FROM generate_series(1, 40 + 0 * c + 0 * length(p.title)) AS n, words AS w)"
+                "  bodies.body"
                 "  || CASE WHEN p.title = 'Row 4242' AND c = 7 THEN ' quartzite' ELSE '' END"
                 " FROM pages AS p CROSS JOIN generate_series(0, :last) AS c"
+                " JOIN bodies ON bodies.b = (hashtext(p.id::text || c) & 2147483647) % 1000"
                 " WHERE p.parent_id = :parent"
                 # The template page was indexed when it was made.
                 " ON CONFLICT (page_id, chunk_no) DO NOTHING"
             ),
             {"parent": parent, "last": CHUNKS_PER_PAGE - 1},
         )
+        inserted = time.perf_counter()
+        # As the model defines it.
+        await connection.execute(
+            text("CREATE INDEX ix_search_chunks_tsv ON search_chunks USING gin (tsv)")
+        )
     async with database.engine.connect() as connection:
         await connection.execute(text("ANALYZE search_chunks"))
         common = await connection.scalar(text("SELECT substr(md5('42'), 1, 5 + 42 % 5)"))
+    print(  # noqa: T201
+        f"chunks: {inserted - started:.0f} s to insert, "
+        f"{time.perf_counter() - inserted:.0f} s to index",
+        flush=True,
+    )
     return str(common)
 
 
