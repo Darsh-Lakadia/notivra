@@ -33,6 +33,9 @@ RUN chown -R app:app /srv/app /srv/migrations
 USER app
 
 FROM runtime AS prod
+# The commit the image was built from, for error reports.
+ARG RELEASE
+ENV RELEASE=${RELEASE}
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

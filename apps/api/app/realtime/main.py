@@ -12,6 +12,7 @@ from app.core.celery import create_celery
 from app.core.config import Settings, get_settings
 from app.core.csrf import SESSION_COOKIE
 from app.core.db import Database
+from app.core.error_reporting import configure_error_reporting
 from app.core.jobs import Jobs
 from app.core.logging import configure_logging
 from app.core.valkey import create_subscriber, create_valkey
@@ -54,6 +55,7 @@ async def listen_to_events(socket: WebSocket) -> None:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(level=settings.log_level, json=settings.log_json)
+    configure_error_reporting(settings, "realtime")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
