@@ -1,0 +1,6 @@
+# Findings the image scans (ci.yml, release.yml) skip, each with the reason. Review when updating.
+
+# WAL-G (infra/postgres): an advisory for WAL-G before 1.1, from 2021. WAL-G is built from its
+# v3.0.10 commit, but its module path has no /v3, so Go records a v0.0.0 pseudo-version and the
+# scanner takes it for an old release.
+CVE-2021-38599
